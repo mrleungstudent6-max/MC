@@ -1,23 +1,28 @@
-# Farmer's Delight – Fabric 26.4 port (work in progress)
+# Farmer's Delight – Fabric 26.4 port
 
 Unofficial Fabric port of https://github.com/vectorwing/FarmersDelight (NeoForge 1.21.1, MIT).
+Design notes: `docs/BLUEPRINT.md`. Data conversion scripts: `tools/convert_data/`, asset tools: `tools/`.
 
-## Status
-- [x] Fabric 26.4 template builds (Loom 1.19, Java 25, Gradle 9.8.2)
-- [x] Assets + data (incl. generated data) copied from upstream
-- [ ] Java source port (upstream copy kept in `port/neoforge-src/` until each class is ported)
+## Status (honest)
+- [x] Builds with Fabric Loom 1.19 / Java 25 (`./gradlew build`)
+- [x] Dedicated server boots, all registries + mixins + data packs load with no errors, `/reload` works
+- [x] Console smoke tests: block entities create/save (cooking pot, stove, cutting board, basket, cabinet), crops/soil/pie place, rotten tomato summons, cabbage loot table, chest loot works
+- [ ] **Client never launched** (models, textures, GUI, renderers, signs unverified)
+- [ ] No gameplay testing (cooking, hopper transfer, tools, food effects)
+- [ ] Wild crop features: `/place feature` failed when tested at arbitrary height; needs a surface test
 
-## NeoForge-specific data that needs a Fabric replacement
-| Data | Count | Plan |
-|---|---|---|
-| `data/farmersdelight/loot_modifiers/*` (global loot modifiers) | 14 | Replace with Fabric `LootTableEvents.MODIFY` |
-| `neoforge:can_item_perform_ability` loot condition | 17 | Custom loot condition (tool ability checks) |
-| `neoforge:loot_table_id` condition | 14 | Used by loot modifiers; goes away with them |
-| `neoforge:compound` / `neoforge:difference` ingredients | 17 / 4 | Fabric ingredient API or custom ingredient types |
-| `neoforge_data` in gleaming salad models | 4 | Remove (NeoForge model extension) |
-| Integration recipes (Create / Immersive Engineering / Silent Gear) | 29 | Removed for now; re-add per mod's Fabric format |
+## Known gaps / TODO
+- Mixins not written: backstab damage hook, knife knockback, nourishment exhaustion reset, dispenser hook for cutting board (`CuttingBoardDispenseBehavior.prependTo`), village pool accessor (currently reflection)
+- Skillet item rendering (ingredient on pan, flip animation/arm pose) is a placeholder
+- Cooking pot recipe book: server logic minimal, client UI missing
+- Villager trade data missing (see `common/event/VillagerEvents.java`)
+- Loot modifiers registry path may need `data/farmersdelight/farmersdelight/loot_modifiers/` (see D note in blueprint) – verify
+- Registry aliases (old save compatibility) have no 26.4 equivalent
+- Milk/hot cocoa remove any (harmful) effect (26.4 has no cure concept)
+- JEI/EMI/REI not ported; CraftTweaker and Create/IE/Silent Gear integration recipes dropped
+- Search `TODO(port)` / `TODO(verify)` in the source for item-level notes
 
-## Code areas to port (from 100 files importing `net.neoforged.*`)
-registries (DeferredRegister → Registry.register), events, item/fluid handlers & capabilities,
-network payloads, data generators (→ Fabric datagen), creative tabs, loot functions/modifiers,
-mixins (datafix mixins likely unnecessary), JEI/EMI integration (re-do for Fabric), CraftTweaker (dropped).
+## Layout
+- `src/main/java` common code; `compat/` = small shims replacing NeoForge APIs (DeferredRegister, item handlers)
+- `src/client` client-only code; `client_shared` = classes needed by both
+- `port/neoforge-src` upstream sources kept for reference while porting (safe to delete when done)
