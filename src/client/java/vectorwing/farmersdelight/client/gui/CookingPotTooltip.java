@@ -1,6 +1,5 @@
 package vectorwing.farmersdelight.client.gui;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -47,8 +46,7 @@ public class CookingPotTooltip implements ClientTooltipComponent
 
 	@Override
 	public void extractText(GuiGraphicsExtractor graphics, Font font, int x, int y) {
-		Integer color = ChatFormatting.GRAY.getColor();
-		int gray = color == null ? -1 : (0xFF000000 | color);
+		int gray = 0xFFAAAAAA; // ChatFormatting.GRAY
 		if (!mealStack.isEmpty()) {
 			MutableComponent textServingsOf = mealStack.getCount() == 1
 					? TextUtils.tooltip("cooking_pot.single_serving")

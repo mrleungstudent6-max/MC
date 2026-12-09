@@ -13,7 +13,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
-import net.minecraft.world.level.gamerules.GameRules;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.registry.ModEffects;
@@ -69,8 +68,8 @@ public class HUDOverlays
 		public void render(Minecraft minecraft, Player player, GuiGraphicsExtractor graphics, int left, int right, int top, int guiTicks) {
 			FoodData stats = player.getFoodData();
 			boolean isPlayerHealingWithSaturation =
-					player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)
-							&& player.isHurt()
+					// TODO(verify): upstream also checked the natural regeneration game rule; GameRules are server-side only in 26.4.
+					player.getHealth() < player.getMaxHealth()
 							&& stats.getSaturationLevel() > 0.0;
 
 			if (player.getEffect(ModEffects.NOURISHMENT) != null) {
@@ -92,7 +91,7 @@ public class HUDOverlays
 		public void render(Minecraft minecraft, Player player, GuiGraphicsExtractor graphics, int left, int right, int top, int guiTicks) {
 			FoodData stats = player.getFoodData();
 			boolean isPlayerEligibleForComfort = stats.getSaturationLevel() == 0.0F
-					&& player.isHurt()
+					&& player.getHealth() < player.getMaxHealth()
 					&& !player.hasEffect(MobEffects.REGENERATION);
 
 			if (player.getEffect(ModEffects.COMFORT) != null && isPlayerEligibleForComfort) {
