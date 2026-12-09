@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+issueTrackerURL="https://github.com/vectorwing/FarmersDelight/issues"
+
+[[mods]]
+modId="farmersdelight"
+version="${version}"
+displayName="Farmer's Delight"
+description="A cozy farming and cooking expansion for Minecraft! (Unofficial NeoForge 26.4 port of vectorwing's Farmer's Delight)"
+authors="vectorwing, port contributors"
+logoFile="assets/farmersdelight/logo.png"
+
+[[mixins]]
+config="farmersdelight.mixins.json"
+
+[[dependencies.farmersdelight]]
+modId="neoforge"
+type="required"
+versionRange="[26.4,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.farmersdelight]]
+modId="minecraft"
+type="required"
+versionRange="[26.4,)"
+ordering="NONE"
+side="BOTH"
