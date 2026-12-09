@@ -24,13 +24,12 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import vectorwing.farmersdelight.compat.items.HandlerStorage;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import vectorwing.farmersdelight.compat.items.IItemHandler;
 import vectorwing.farmersdelight.compat.items.ItemStackHandler;
 import vectorwing.farmersdelight.compat.items.RecipeWrapper;
@@ -53,22 +52,21 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 {
 	private final ItemStackHandler inventory;
 	private final RecipeManager.CachedCheck<CuttingBoardRecipeInput, CuttingBoardRecipe> quickCheck;
-	private final Storage<ItemVariant> storage;
 	private boolean isItemCarvingBoard;
 
 	public CuttingBoardBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntityTypes.CUTTING_BOARD.get(), pos, state);
 		inventory = createHandler();
-		storage = HandlerStorage.of(inventory, this::setChanged);
 		isItemCarvingBoard = false;
 		quickCheck = RecipeManager.createCheck(ModRecipeTypes.CUTTING.get());
 	}
 
 	/**
-	 * Fabric Transfer API view of the board's single slot (replaces the NeoForge item handler capability).
+	 * Item capability ({@code Capabilities.Item.BLOCK}, see {@link BlockEntityCapabilities}): the board's single slot,
+	 * insertable and extractable from every side.
 	 */
-	public Storage<ItemVariant> getStorage(@Nullable Direction side) {
-		return storage;
+	public ResourceHandler<ItemResource> getItemHandler(@Nullable Direction side) {
+		return inventory;
 	}
 
 	@Override

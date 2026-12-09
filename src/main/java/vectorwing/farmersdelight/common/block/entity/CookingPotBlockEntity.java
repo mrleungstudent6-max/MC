@@ -33,8 +33,6 @@ import net.minecraft.world.phys.Vec3;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -47,9 +45,9 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.slf4j.Logger;
-import vectorwing.farmersdelight.compat.items.HandlerSlotStorage;
-import vectorwing.farmersdelight.compat.items.HandlerStorage;
 import vectorwing.farmersdelight.compat.items.ItemStackHandler;
 import vectorwing.farmersdelight.compat.items.RecipeWrapper;
 import vectorwing.farmersdelight.common.block.CookingPotBlock;
@@ -96,9 +94,8 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements Extended
 	private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
 
 	private final ItemStackHandler inventory;
-	private final List<HandlerSlotStorage> slotStorages;
-	private final Storage<ItemVariant> inputStorage;
-	private final Storage<ItemVariant> outputStorage;
+	private final ResourceHandler<ItemResource> inputHandler;
+	private final ResourceHandler<ItemResource> outputHandler;
 
 	private int cookTime;
 	private int cookTimeTotal;
@@ -114,9 +111,8 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements Extended
 	public CookingPotBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntityTypes.COOKING_POT.get(), pos, state);
 		this.inventory = createHandler();
-		this.slotStorages = HandlerStorage.slots(inventory, this::setChanged);
-		this.inputStorage = CookingPotItemHandler.createStorage(slotStorages, Direction.UP);
-		this.outputStorage = CookingPotItemHandler.createStorage(slotStorages, Direction.DOWN);
+		this.inputHandler = new CookingPotItemHandler(inventory, Direction.UP);
+		this.outputHandler = new CookingPotItemHandler(inventory, Direction.DOWN);
 		this.mealContainerStack = ItemStack.EMPTY;
 		this.cookingPotData = createIntArray();
 		this.usedRecipeTracker = new Object2IntOpenHashMap<>();
@@ -124,11 +120,11 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements Extended
 	}
 
 	/**
-	 * Fabric Transfer API exposure (registered on {@code ItemStorage.SIDED}); same sided rules as upstream's capability:
-	 * the top face reaches the ingredient slots, every other face the container input and meal output.
+	 * Item capability ({@code Capabilities.Item.BLOCK}, see {@link BlockEntityCapabilities}); same sided rules as upstream:
+	 * the top face (or no side) reaches the ingredient slots, every other face the container input and meal output.
 	 */
-	public Storage<ItemVariant> getItemStorage(@Nullable Direction side) {
-		return (side == null || side == Direction.UP) ? inputStorage : outputStorage;
+	public ResourceHandler<ItemResource> getItemHandler(@Nullable Direction side) {
+		return (side == null || side == Direction.UP) ? inputHandler : outputHandler;
 	}
 
 	public static ItemStack getMealFromItem(ItemStack cookingPotStack) {

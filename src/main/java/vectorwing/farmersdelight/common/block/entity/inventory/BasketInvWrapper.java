@@ -1,31 +1,51 @@
 package vectorwing.farmersdelight.common.block.entity.inventory;
 
-import net.minecraft.world.item.ItemStack;
-import vectorwing.farmersdelight.compat.items.InvWrapper;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import vectorwing.farmersdelight.common.block.entity.Basket;
 
-public class BasketInvWrapper extends InvWrapper {
-    protected final Basket basket;
+/**
+ * Item capability for baskets: the vanilla container wrapper, plus upstream's rule that an external insertion into an
+ * empty basket puts it on a short transfer cooldown (applied when the outermost transaction commits).
+ */
+public class BasketInvWrapper extends DelegatingResourceHandler<ItemResource>
+{
+	protected final Basket basket;
+	private final RootCommitJournal cooldownJournal;
 
-    public BasketInvWrapper(Basket basket) {
-        super(basket);
-        this.basket = basket;
-    }
+	public BasketInvWrapper(Basket basket) {
+		super(VanillaContainerWrapper.of(basket));
+		this.basket = basket;
+		this.cooldownJournal = new RootCommitJournal(() -> {
+			if (!basket.isOnCustomCooldown()) {
+				basket.setCooldown(8);
+			}
+		});
+	}
 
-    @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (simulate) {
-            return super.insertItem(slot, stack, true);
-        } else {
-            boolean wasEmpty = basket.isEmpty();
-            int originalCount = stack.getCount();
-            stack = super.insertItem(slot, stack, false);
-            if (wasEmpty && originalCount > stack.getCount()) {
-                if (!basket.isOnCustomCooldown()) {
-                    basket.setCooldown(8);
-                }
-            }
-            return stack;
-        }
-    }
+	@Override
+	public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+		TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+		boolean wasEmpty = basket.isEmpty();
+		int inserted = super.insert(index, resource, amount, transaction);
+		if (wasEmpty && inserted > 0) {
+			cooldownJournal.updateSnapshots(transaction);
+		}
+		return inserted;
+	}
+
+	@Override
+	public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+		TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+		boolean wasEmpty = basket.isEmpty();
+		int inserted = super.insert(resource, amount, transaction);
+		if (wasEmpty && inserted > 0) {
+			cooldownJournal.updateSnapshots(transaction);
+		}
+		return inserted;
+	}
 }

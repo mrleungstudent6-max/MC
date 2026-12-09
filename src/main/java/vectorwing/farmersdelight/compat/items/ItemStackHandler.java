@@ -5,21 +5,30 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
-public class ItemStackHandler implements IItemHandlerModifiable
+/**
+ * Stack-based item inventory with the classic NeoForge 1.21.1 {@code ItemStackHandler} API (live stacks,
+ * {@code insertItem}/{@code extractItem} with a simulate flag), used internally by the block entities.
+ * <p>
+ * It is also a NeoForge 26.4 {@code ResourceHandler<ItemResource>} (via {@link ItemStacksResourceHandler}), so it can be
+ * exposed directly through {@code Capabilities.Item.BLOCK}. Transactional inserts/extracts go through NeoForge's
+ * snapshot journals; {@link #onContentsChanged(int)} runs once per changed slot when the root transaction commits.
+ * Capacity and validity for transactional access are derived from {@link #getStackLimit} and {@link #isItemValid}.
+ */
+public class ItemStackHandler extends ItemStacksResourceHandler implements IItemHandlerModifiable
 {
-	protected NonNullList<ItemStack> stacks;
-
 	public ItemStackHandler() {
 		this(1);
 	}
 
 	public ItemStackHandler(int size) {
-		this.stacks = NonNullList.withSize(size, ItemStack.EMPTY);
+		super(size);
 	}
 
 	public void setSize(int size) {
-		this.stacks = NonNullList.withSize(size, ItemStack.EMPTY);
+		setStacks(NonNullList.withSize(size, ItemStack.EMPTY));
 	}
 
 	@Override
@@ -114,13 +123,33 @@ public class ItemStackHandler implements IItemHandlerModifiable
 	protected void onContentsChanged(int slot) {
 	}
 
+	// ---- ResourceHandler<ItemResource> bridge (transactional access, e.g. hoppers and pipes) ----
+
+	@Override
+	public boolean isValid(int index, ItemResource resource) {
+		return resource.isEmpty() || isItemValid(index, resource.toStack());
+	}
+
+	@Override
+	protected int getCapacity(int index, ItemResource resource) {
+		return resource.isEmpty() ? getSlotLimit(index) : getStackLimit(index, resource.toStack());
+	}
+
+	@Override
+	protected void onContentsChanged(int index, ItemStack previousContents) {
+		onContentsChanged(index);
+	}
+
+	// ---- Persistence (vanilla "Items" list format, unchanged from previous versions) ----
+
 	/** Writes this inventory under the vanilla "Items" list of the given output. */
 	public void save(ValueOutput output) {
 		ContainerHelper.saveAllItems(output, this.stacks, true);
 	}
 
 	public void load(ValueInput input) {
-		this.stacks = NonNullList.withSize(this.stacks.size(), ItemStack.EMPTY);
-		ContainerHelper.loadAllItems(input, this.stacks);
+		NonNullList<ItemStack> loaded = NonNullList.withSize(this.stacks.size(), ItemStack.EMPTY);
+		ContainerHelper.loadAllItems(input, loaded);
+		setStacks(loaded);
 	}
 }
