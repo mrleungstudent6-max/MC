@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.registry;
 
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -14,7 +15,7 @@ public class ModCreativeTabs
 	public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FarmersDelight.MODID);
 
 	public static final Supplier<CreativeModeTab> TAB_FARMERS_DELIGHT = CREATIVE_TABS.register(FarmersDelight.MODID,
-			() -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+			() -> FabricCreativeModeTab.builder()
 					.title(Component.translatable("itemGroup.farmersdelight"))
 					.icon(() -> new ItemStack(ModBlocks.STOVE.get()))
 					.displayItems((parameters, output) -> ModItems.CREATIVE_TAB_ITEMS.forEach((item) -> output.accept(item.get())))
