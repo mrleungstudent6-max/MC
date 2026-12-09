@@ -37,5 +37,6 @@ public class FarmersDelight implements ModInitializer
 		ModBiomeModifiers.init();
 		VillageStructures.register();
 		EventsInit.init();
+		vectorwing.farmersdelight.common.selftest.SelfTest.init();
 	}
 }
