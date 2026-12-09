@@ -15,18 +15,15 @@
   "block.farmersdelight.bamboo_cabinet": "Bamboo Stuff Hole",
   "block.farmersdelight.crimson_cabinet": "Scary Stuff Hole",
   "block.farmersdelight.warped_cabinet": "Weird Stuff Hole",
-
   "block.farmersdelight.rope": "Hangin String",
   "block.farmersdelight.safety_net": "no fallz net",
   "block.farmersdelight.canvas_rug": "Fancy Paw Mat",
   "block.farmersdelight.tatami": "Squishy Floor",
   "block.farmersdelight.full_tatami_mat": "Big Squishy Floor",
   "block.farmersdelight.half_tatami_mat": "Tiny Squishy Floor",
-
   "block.farmersdelight.organic_compost": "Garbage Soup",
   "block.farmersdelight.rich_soil": "YUM DIRT",
   "block.farmersdelight.rich_soil_farmland": "Yum Dirt Farm",
-
   "block.farmersdelight.carrot_crate": "Rebbit Teetz Box",
   "block.farmersdelight.potato_crate": "Pootato Stash",
   "block.farmersdelight.beetroot_crate": "Betrut Box",
@@ -36,7 +33,6 @@
   "block.farmersdelight.rice_bale": "Rice Pile",
   "block.farmersdelight.rice_bag": "rice sack",
   "block.farmersdelight.straw_bale": "Hay Pile",
-
   "item.farmersdelight.tomato": "Red Sqwishy",
   "item.farmersdelight.cabbage": "discord mod food",
   "item.farmersdelight.onion": "Cry Ball",
@@ -45,7 +41,6 @@
   "item.farmersdelight.straw": "Dry Grass",
   "item.farmersdelight.canvas": "Fancy Cloth",
   "item.farmersdelight.tree_bark": "tree skin",
-
   "item.farmersdelight.tomato_sauce": "red Goo",
   "item.farmersdelight.fried_egg": "Sunny Side Up",
   "item.farmersdelight.milk_bottle": "Moo Juice",
@@ -70,7 +65,6 @@
   "item.farmersdelight.cooked_mutton_chops": "Yum Sheep Chunk",
   "item.farmersdelight.ham": "Pig Leg",
   "item.farmersdelight.smoked_ham": "Smoky Pig Leg",
-
   "item.farmersdelight.pie_crust": "Pie Shell",
   "item.farmersdelight.cake_slice": "slice of liez",
   "item.farmersdelight.apple_pie_slice": "Slice of Mapple Liez",
@@ -81,15 +75,12 @@
   "item.farmersdelight.honey_cookie": "Honey Biscuit",
   "item.farmersdelight.melon_popsicle": "mewlooon on stik but cold",
   "item.farmersdelight.glow_berry_custard": "Glow Pudding",
-
   "item.farmersdelight.earthworm": "Wriggle Noodle",
-
   "item.farmersdelight.flint_knife": "Pointy Rock",
   "item.farmersdelight.iron_knife": "Shiny Stabber",
   "item.farmersdelight.golden_knife": "GULDEN STABBER",
   "item.farmersdelight.diamond_knife": "Sparkly Stabber",
   "item.farmersdelight.netherite_knife": "Hot Stabber",
-
   "item.farmersdelight.barbecue_stick": "Meat Stick",
   "item.farmersdelight.egg_sandwich": "Egg Bread",
   "item.farmersdelight.chicken_sandwich": "Cluck Bread",
@@ -103,7 +94,6 @@
   "item.farmersdelight.cod_roll": "Fish Roll Lite",
   "item.farmersdelight.kelp_roll": "Seaweed Roll",
   "item.farmersdelight.kelp_roll_slice": "Seaweed Slice",
-
   "item.farmersdelight.cooked_rice": "Fluffy Rice",
   "item.farmersdelight.mixed_salad": "Leaf Mix",
   "item.farmersdelight.nether_salad": "Spicy Leaf Mix",
@@ -116,7 +106,6 @@
   "item.farmersdelight.baked_cod_stew": "Fish Goo",
   "item.farmersdelight.noodle_soup": "Worm Soup",
   "item.farmersdelight.bone_broth": "Bone Juice",
-
   "block.farmersdelight.roast_chicken_block": "Whole Clucker",
   "item.farmersdelight.roast_chicken": "Clucker Plate",
   "block.farmersdelight.stuffed_pumpkin_block": "Pumpkin Surprise",
@@ -126,20 +115,53 @@
   "block.farmersdelight.shepherds_pie_block": "Mashy Pie",
   "item.farmersdelight.shepherds_pie": "Mashy Plate",
   "block.farmersdelight.rice_roll_medley_block": "Rice Party",
-
   "item.farmersdelight.dog_food": "Woof Snax",
   "item.farmersdelight.horse_feed": "Horse Snax",
-
   "entity.farmersdelight.rotten_tomato": "Taestz Laik Brokali",
-
   "effect.farmersdelight.nourishment": "No Hungry",
   "effect.farmersdelight.comfort": "Happy Tummy",
-
   "enchantment.farmersdelight.backstabbing": "Sniky Stab",
   "enchantment.farmersdelight.backstabbing.description": "Moar hurt if u stab from behind!",
-
   "itemGroup.farmersdelight": "Yum Yum Mod",
-
   "death.attack.farmersdelight.stove": "%1$s got toasted!",
-  "death.attack.farmersdelight.stove.player": "%1$s wuz cooked by Chef %2$s!"
+  "death.attack.farmersdelight.stove.player": "%1$s wuz cooked by Chef %2$s!",
+  "item.farmersdelight.cherry_cabinet": "cherry stuff hole",
+  "item.farmersdelight.skillet": "sizzle pan",
+  "item.farmersdelight.oak_cabinet": "Oaky Stuff Hole",
+  "item.farmersdelight.carrot_crate": "Rebbit Teetz Box",
+  "item.farmersdelight.rope": "Hangin String",
+  "item.farmersdelight.birch_cabinet": "Birchy Stuff Hole",
+  "item.farmersdelight.tatami": "Squishy Floor",
+  "item.farmersdelight.half_tatami_mat": "Tiny Squishy Floor",
+  "item.farmersdelight.safety_net": "no fallz net",
+  "item.farmersdelight.potato_crate": "Pootato Stash",
+  "item.farmersdelight.rice_bale": "Rice Pile",
+  "item.farmersdelight.warped_cabinet": "Weird Stuff Hole",
+  "item.farmersdelight.roast_chicken_block": "Whole Clucker",
+  "item.farmersdelight.organic_compost": "Garbage Soup",
+  "item.farmersdelight.rice_bag": "rice sack",
+  "item.farmersdelight.dark_oak_cabinet": "Darky Stuff Hole",
+  "item.farmersdelight.tomato_crate": "Red Balls Box",
+  "item.farmersdelight.mangrove_cabinet": "Mangrovy Stuff Hole",
+  "item.farmersdelight.jungle_cabinet": "Jungly Stuff Hole",
+  "item.farmersdelight.honey_glazed_ham_block": "Glazed Pig Leg",
+  "item.farmersdelight.canvas_rug": "Fancy Paw Mat",
+  "item.farmersdelight.full_tatami_mat": "Big Squishy Floor",
+  "item.farmersdelight.cabbage_crate": "Leafy Stash",
+  "item.farmersdelight.bamboo_cabinet": "Bamboo Stuff Hole",
+  "item.farmersdelight.cooking_pot": "Soups Brewin Pot",
+  "item.farmersdelight.stove": "hottin furnaz",
+  "item.farmersdelight.beetroot_crate": "Betrut Box",
+  "item.farmersdelight.wooden_basket": "Quantum Container",
+  "item.farmersdelight.spruce_cabinet": "Sprucy Stuff Hole",
+  "item.farmersdelight.rich_soil_farmland": "Yum Dirt Farm",
+  "item.farmersdelight.rich_soil": "YUM DIRT",
+  "item.farmersdelight.shepherds_pie_block": "Mashy Pie",
+  "item.farmersdelight.onion_crate": "Cry Box",
+  "item.farmersdelight.rice_roll_medley_block": "Rice Party",
+  "item.farmersdelight.cutting_board": "CHOPPIN BORD",
+  "item.farmersdelight.straw_bale": "Hay Pile",
+  "item.farmersdelight.stuffed_pumpkin_block": "Pumpkin Surprise",
+  "item.farmersdelight.acacia_cabinet": "Acacy Stuff Hole",
+  "item.farmersdelight.crimson_cabinet": "Scary Stuff Hole"
 }
