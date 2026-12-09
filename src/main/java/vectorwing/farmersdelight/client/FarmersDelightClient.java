@@ -1,21 +1,20 @@
 package vectorwing.farmersdelight.client;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.BoneMealItem;
-import vectorwing.farmersdelight.common.network.payload.RichSoilBoostParticlesPayload;
-import vectorwing.farmersdelight.common.utility.ClientRenderUtils;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.client.event.KeybindEvents;
 import vectorwing.farmersdelight.client.event.TooltipEvents;
 import vectorwing.farmersdelight.client.gui.CookingPotScreen;
@@ -28,51 +27,49 @@ import vectorwing.farmersdelight.client.renderer.CuttingBoardRenderer;
 import vectorwing.farmersdelight.client.renderer.DefaultStoveRenderer;
 import vectorwing.farmersdelight.client.renderer.SkilletRenderer;
 import vectorwing.farmersdelight.client_shared.CookingPotTooltipComponent;
-import vectorwing.farmersdelight.common.registry.*;
+import vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu;
+import vectorwing.farmersdelight.common.utility.ClientRenderUtils;
+import vectorwing.farmersdelight.common.utility.RecipeUtils;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
-public class FarmersDelightClient implements ClientModInitializer
+public class FarmersDelightClient
 {
-	@Override
-	public void onInitializeClient() {
-		// Block entity renderers (render-state based in 26.4)
-		WritableRegistry beRenderers = (WritableRegistry) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
-		BlockEntityRenderers.register(beRenderers, ModBlockEntityTypes.STOVE.get(), DefaultStoveRenderer::new);
-		BlockEntityRenderers.register(beRenderers, ModBlockEntityTypes.CUTTING_BOARD.get(), CuttingBoardRenderer::new);
-		BlockEntityRenderers.register(beRenderers, ModBlockEntityTypes.SKILLET.get(), SkilletRenderer::new);
-		// Canvas signs: the sign body is a block model now (assets/farmersdelight/blockstates), vanilla renderers only draw the text.
-		BlockEntityRenderers.register(beRenderers, ModBlockEntityTypes.CANVAS_SIGN.get(), StandingSignRenderer::new);
-		BlockEntityRenderers.register(beRenderers, ModBlockEntityTypes.HANGING_CANVAS_SIGN.get(), HangingSignRenderer::new);
+	private static <T> DeferredHolder<T, T> holder(net.minecraft.resources.ResourceKey key, String name) {
+		return DeferredHolder.create(key, RecipeUtils.FDLocation(name));
+	}
 
-		// Entity renderers
-		EntityRenderers.register((WritableRegistry) BuiltInClientRegistries.ENTITY_RENDERER, ModEntityTypes.ROTTEN_TOMATO.get(), ThrownItemRenderer::new);
+	public static void init(IEventBus modBus) {
+		String id = FarmersDelight.MODID;
 
-		// Screens
-		MenuScreens.register((WritableRegistry) BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.COOKING_POT.get(), CookingPotScreen::new);
+		var beRenderers = new DeferredClientRegister.BlockEntityRenderers(id);
+		beRenderers.registerRenderer((DeferredHolder) holder(Registries.BLOCK_ENTITY_TYPE, "stove"), DefaultStoveRenderer::new);
+		beRenderers.registerRenderer((DeferredHolder) holder(Registries.BLOCK_ENTITY_TYPE, "cutting_board"), CuttingBoardRenderer::new);
+		beRenderers.registerRenderer((DeferredHolder) holder(Registries.BLOCK_ENTITY_TYPE, "skillet"), SkilletRenderer::new);
+		// Canvas signs: the sign body is a block model; vanilla renderers only draw the text.
+		beRenderers.registerRenderer((DeferredHolder) holder(Registries.BLOCK_ENTITY_TYPE, "canvas_sign"), StandingSignRenderer::new);
+		beRenderers.registerRenderer((DeferredHolder) holder(Registries.BLOCK_ENTITY_TYPE, "hanging_canvas_sign"), HangingSignRenderer::new);
+		beRenderers.register(modBus);
 
-		// Particles
-		ParticleProviderRegistry particles = ParticleProviderRegistry.getInstance();
-		particles.register(ModParticleTypes.STEAM.get(), SteamParticle.Factory::new);
-		particles.register(ModParticleTypes.STAR.get(), StarParticle.Factory::new);
-		particles.register(ModParticleTypes.SPARKLE.get(), SparkleParticle.Factory::new);
+		var entityRenderers = new DeferredClientRegister.EntityRenderers(id);
+		entityRenderers.registerRenderer((DeferredHolder) holder(Registries.ENTITY_TYPE, "rotten_tomato"), ThrownItemRenderer::new);
+		entityRenderers.register(modBus);
 
-		// Tooltip image
-		ClientTooltipComponentCallback.EVENT.register(component ->
-				component instanceof CookingPotTooltipComponent pot ? new CookingPotTooltip(pot) : null);
+		var screens = new DeferredClientRegister.MenuScreen(id);
+		screens.registerScreen((DeferredHolder<MenuType<?>, MenuType<CookingPotMenu>>) (DeferredHolder) holder(Registries.MENU, "cooking_pot"), CookingPotScreen::new);
+		screens.register(modBus);
+
+		var particles = new DeferredClientRegister.ParticleProviders(id);
+		particles.registerSpriteRegistration((DeferredHolder<ParticleType<?>, ParticleType<SimpleParticleType>>) (DeferredHolder) holder(Registries.PARTICLE_TYPE, "steam"), () -> SteamParticle.Factory::new);
+		particles.registerSpriteRegistration((DeferredHolder<ParticleType<?>, ParticleType<SimpleParticleType>>) (DeferredHolder) holder(Registries.PARTICLE_TYPE, "star"), () -> StarParticle.Factory::new);
+		particles.registerSpriteRegistration((DeferredHolder<ParticleType<?>, ParticleType<SimpleParticleType>>) (DeferredHolder) holder(Registries.PARTICLE_TYPE, "sparkle"), () -> SparkleParticle.Factory::new);
+		particles.register(modBus);
+
+		modBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class, event ->
+				event.register(CookingPotTooltipComponent.class, CookingPotTooltip::new));
+		modBus.addListener(HUDOverlays::registerLayers);
+
 		TooltipEvents.register();
-
-		// HUD
-		HUDOverlays.register();
-
-		// Input
 		KeybindEvents.register();
-
-		// Shared helpers that need the client player / client-side packet receivers
 		ClientRenderUtils.setClientPlayerSupplier(() -> Minecraft.getInstance().player);
-		ClientPlayNetworking.registerGlobalReceiver(RichSoilBoostParticlesPayload.TYPE,
-				(payload, context) -> BoneMealItem.addGrowthParticles(context.client().level, payload.pos(), 15));
-
-		// TODO(port): skillet ingredient rendering (SpecialModelRenderer), skillet flip arm pose (HumanoidModel mixin),
-		// cooking pot recipe book, block render layers (26.4 derives chunk layers from model textures; verify in game).
 	}
 }

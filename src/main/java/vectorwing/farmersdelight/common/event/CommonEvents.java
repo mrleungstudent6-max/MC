@@ -1,6 +1,6 @@
 package vectorwing.farmersdelight.common.event;
 
-import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -27,15 +27,7 @@ import java.util.Set;
  */
 public class CommonEvents
 {
-	private static boolean registered = false;
-
-	public static synchronized void register() {
-		if (registered) return;
-		registered = true;
-		DefaultItemComponentEvents.MODIFY.register(CommonEvents::onModifyDefaultComponents);
-	}
-
-	private static void onModifyDefaultComponents(DefaultItemComponentEvents.ModifyContext context) {
+	public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent context) {
 		if (Configuration.ENABLE_STACKABLE_SOUP_ITEMS.get()) {
 			Set<Identifier> soupIds = new HashSet<>();
 			for (String key : Configuration.SOUP_ITEM_LIST.get()) {
@@ -46,12 +38,12 @@ public class CommonEvents
 					FarmersDelight.LOGGER.warn("Invalid item id '{}' in config soupItemList", key);
 				}
 			}
-			context.modify(item -> soupIds.contains(BuiltInRegistries.ITEM.getKey(item)),
-					(builder, item) -> builder.set(DataComponents.MAX_STACK_SIZE, 16));
+			context.modifyMatching((item, comps) -> soupIds.contains(BuiltInRegistries.ITEM.getKey(item)),
+					(builder, ctx, item) -> builder.set(DataComponents.MAX_STACK_SIZE, 16));
 		}
 
 		if (Configuration.ENABLE_RABBIT_STEW_BUFF.get()) {
-			context.modify(Items.RABBIT_STEW, builder -> {
+			context.modify(Items.RABBIT_STEW, (builder, ctx, it) -> {
 				builder.set(DataComponents.FOOD, FoodValues.RABBIT_STEW_BUFF.food());
 				builder.set(DataComponents.CONSUMABLE, FoodValues.RABBIT_STEW_BUFF.consumable());
 			});
@@ -69,7 +61,7 @@ public class CommonEvents
 				List<ConsumeEffect> effects = new ArrayList<>(base.onConsumeEffects());
 				effects.addAll(entry.getValue().consumable().onConsumeEffects());
 				Consumable withEffects = new Consumable(base.consumeSeconds(), base.animation(), base.sound(), base.hasConsumeParticles(), List.copyOf(effects));
-				context.modify(soup, builder -> builder.set(DataComponents.CONSUMABLE, withEffects));
+				context.modify(soup, (builder, ctx, it) -> builder.set(DataComponents.CONSUMABLE, withEffects));
 			}
 		}
 	}

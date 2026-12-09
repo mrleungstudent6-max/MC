@@ -1,6 +1,7 @@
 package vectorwing.farmersdelight.client.event;
 
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -22,7 +23,7 @@ import java.util.List;
 public class TooltipEvents
 {
 	public static void register() {
-		ItemTooltipCallback.EVENT.register(TooltipEvents::addTooltipToVanillaSoups);
+		NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> addTooltipToVanillaSoups(e.getItemStack(), e.getContext(), e.getFlags(), e.getToolTip()));
 	}
 
 	public static void addTooltipToVanillaSoups(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> tooltip) {

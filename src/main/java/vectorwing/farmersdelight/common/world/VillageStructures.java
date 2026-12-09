@@ -1,7 +1,7 @@
 package vectorwing.farmersdelight.common.world;
 
 import com.mojang.datafixers.util.Pair;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import vectorwing.farmersdelight.compat.events.ServerLifecycleEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;

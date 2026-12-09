@@ -3,11 +3,11 @@ package vectorwing.farmersdelight.common.world.modifier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.biome.v1.BiomeModificationContext;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
-import net.fabricmc.fabric.api.biome.v1.data.BiomeModifier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
+import net.neoforged.neoforge.common.world.BiomeModifier;
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -39,22 +39,13 @@ public record AddFeaturesByFilterBiomeModifier(
 	}
 
 	@Override
-	public ModificationPhase getPhase() {
-		return ModificationPhase.ADDITIONS;
-	}
-
-	@Override
-	public boolean matches(BiomeSelectionContext context) {
-		if (!this.allowedBiomes.contains(context.getBiomeHolder())) return false;
-		if (this.deniedBiomes.isPresent() && this.deniedBiomes.get().contains(context.getBiomeHolder())) return false;
-		float temperature = context.getBiome().getBaseTemperature();
-		if (this.minimumTemperature.isPresent() && temperature < this.minimumTemperature.get()) return false;
-		return this.maximumTemperature.isEmpty() || !(temperature > this.maximumTemperature.get());
-	}
-
-	@Override
-	public void modify(BiomeSelectionContext selection, BiomeModificationContext context) {
-		this.features.forEach(holder -> holder.unwrapKey()
-				.ifPresent(key -> context.getGenerationSettings().addFeature(this.step, key)));
+	public void modify(RegistryAccess registries, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+		if (phase != Phase.ADD) return;
+		if (!this.allowedBiomes.contains(biome)) return;
+		if (this.deniedBiomes.isPresent() && this.deniedBiomes.get().contains(biome)) return;
+		float temperature = biome.value().getBaseTemperature();
+		if (this.minimumTemperature.isPresent() && temperature < this.minimumTemperature.get()) return;
+		if (this.maximumTemperature.isPresent() && temperature > this.maximumTemperature.get()) return;
+		this.features.forEach(holder -> builder.getGenerationSettings().addFeature(this.step, holder));
 	}
 }

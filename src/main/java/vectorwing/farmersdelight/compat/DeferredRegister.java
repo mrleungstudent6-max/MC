@@ -30,6 +30,16 @@ public class DeferredRegister<T>
 		if (this.registry == null) {
 			throw new IllegalStateException("Unknown built-in registry " + registryKey);
 		}
+		ALL.add(this);
+	}
+
+	private static final java.util.List<DeferredRegister<?>> ALL = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	/** Registers every queued DeferredRegister of the given registry. Call from NeoForge's RegisterEvent. */
+	public static void registerFor(ResourceKey<? extends Registry<?>> key) {
+		for (DeferredRegister<?> r : ALL) {
+			if (r.registryKey.equals(key)) r.register();
+		}
 	}
 
 	public static <T> DeferredRegister<T> create(ResourceKey<? extends Registry<T>> registryKey, String modId) {

@@ -1,20 +1,15 @@
 package vectorwing.farmersdelight.common.registry;
 
-import com.mojang.serialization.MapCodec;
-import net.fabricmc.fabric.api.biome.v1.data.BiomeModifiers;
-import net.minecraft.resources.Identifier;
-import vectorwing.farmersdelight.FarmersDelight;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import vectorwing.farmersdelight.common.utility.RecipeUtils;
 import vectorwing.farmersdelight.common.world.modifier.AddFeaturesByFilterBiomeModifier;
 
-/**
- * Biome modifiers are data-driven (data/farmersdelight/biome_modifier/*.json, registry fabric:biome_modifier).
- * Only the modifier TYPE needs registering in code.
- */
+/** Biome modifiers are data-driven (data/farmersdelight/neoforge/biome_modifier/*.json); only the TYPE is registered here. */
 public class ModBiomeModifiers
 {
-	public static final MapCodec<AddFeaturesByFilterBiomeModifier> ADD_FEATURES_BY_FILTER = BiomeModifiers.registerType(
-			Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "add_features_by_filter"), AddFeaturesByFilterBiomeModifier.CODEC);
-
-	public static void init() {
+	public static void register(RegisterEvent event) {
+		event.register(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, helper ->
+				helper.register(RecipeUtils.FDLocation("add_features_by_filter"), AddFeaturesByFilterBiomeModifier.CODEC));
 	}
 }

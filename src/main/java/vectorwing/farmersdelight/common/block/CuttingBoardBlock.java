@@ -1,6 +1,6 @@
 package vectorwing.farmersdelight.common.block;
 
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import vectorwing.farmersdelight.compat.events.UseBlockCallback;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;

@@ -1,9 +1,9 @@
 package vectorwing.farmersdelight.client.gui;
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
@@ -34,17 +34,17 @@ public class HUDOverlays
 
 	private static final Identifier MOD_ICONS_TEXTURE = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "textures/gui/fd_icons.png");
 
-	public static void register() {
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, ComfortOverlay.ID, new ComfortOverlay());
-		HudElementRegistry.attachElementAfter(VanillaHudElements.FOOD_BAR, NourishmentOverlay.ID, new NourishmentOverlay());
+	public static void registerLayers(RegisterGuiLayersEvent event) {
+		event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, ComfortOverlay.ID, new ComfortOverlay());
+		event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, NourishmentOverlay.ID, new NourishmentOverlay());
 	}
 
-	public static abstract class BaseOverlay implements HudElement
+	public static abstract class BaseOverlay implements GuiLayer
 	{
 		public abstract void render(Minecraft mc, Player player, GuiGraphicsExtractor graphics, int left, int right, int top, int guiTicks);
 
 		@Override
-		public final void extractRenderState(GuiGraphicsExtractor graphics) {
+		public final void render(GuiGraphicsExtractor graphics) {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.player == null || !shouldRenderOverlay(minecraft, minecraft.player, graphics))
 				return;

@@ -1,7 +1,7 @@
 package vectorwing.farmersdelight.common.item;
 
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import vectorwing.farmersdelight.compat.events.UseBlockCallback;
+import vectorwing.farmersdelight.compat.events.UseEntityCallback;
 import net.minecraft.world.InteractionResult;
 
 /**

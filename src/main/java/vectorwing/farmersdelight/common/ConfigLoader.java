@@ -7,8 +7,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 import vectorwing.farmersdelight.FarmersDelight;
 
 import java.io.IOException;
@@ -41,9 +41,9 @@ public final class ConfigLoader
 	public static synchronized void load() {
 		if (loaded) return;
 		loaded = true;
-		Path dir = FabricLoader.getInstance().getConfigDir();
+		Path dir = FMLPaths.CONFIGDIR.get();
 		load(dir.resolve(COMMON_FILE), Configuration.Side.COMMON);
-		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		if (FMLEnvironment.getDist().isClient()) {
 			load(dir.resolve(CLIENT_FILE), Configuration.Side.CLIENT);
 		}
 	}

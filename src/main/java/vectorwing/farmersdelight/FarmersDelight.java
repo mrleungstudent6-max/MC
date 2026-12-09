@@ -1,42 +1,83 @@
 package vectorwing.farmersdelight;
 
-import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import vectorwing.farmersdelight.common.BlockEntitiesInit;
 import vectorwing.farmersdelight.common.ConfigLoader;
-import vectorwing.farmersdelight.common.CraftingInit;
-import vectorwing.farmersdelight.common.EventsInit;
+import vectorwing.farmersdelight.common.block.entity.BlockEntityCapabilities;
 import vectorwing.farmersdelight.common.registry.*;
-import vectorwing.farmersdelight.common.world.VillageStructures;
+import vectorwing.farmersdelight.compat.DeferredRegister;
 
-public class FarmersDelight implements ModInitializer
+@Mod(FarmersDelight.MODID)
+public class FarmersDelight
 {
 	public static final String MODID = "farmersdelight";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
-	@Override
-	public void onInitialize() {
+	public FarmersDelight(IEventBus modBus, ModContainer container) {
 		ConfigLoader.load();
 
-		// Registration order matters: sounds before blocks (rope fence gate), blocks before items and block entities.
-		ModSounds.SOUNDS.register();
-		ModBlocks.BLOCKS.register();
-		ModEffects.EFFECTS.register();
-		ModParticleTypes.PARTICLE_TYPES.register();
-		ModItems.ITEMS.register();
-		ModDataComponents.DATA_COMPONENTS.register();
-		ModDataComponents.ENCHANTMENT_EFFECT_COMPONENTS.register();
-		ModEntityTypes.ENTITIES.register();
-		ModCreativeTabs.CREATIVE_TABS.register();
+		// Load the registry classes so their DeferredRegisters exist (entries are only built inside RegisterEvent).
+		// ModEffects is intentionally NOT touched here: it registers eagerly and must be loaded inside the event.
+		ModSounds.SOUNDS.hashCode();
+		ModBlocks.BLOCKS.hashCode();
+		ModParticleTypes.PARTICLE_TYPES.hashCode();
+		ModItems.ITEMS.hashCode();
+		ModDataComponents.DATA_COMPONENTS.hashCode();
+		ModDataComponents.ENCHANTMENT_EFFECT_COMPONENTS.hashCode();
+		ModEntityTypes.ENTITIES.hashCode();
+		ModCreativeTabs.CREATIVE_TABS.hashCode();
+		ModBlockEntityTypes.TILES.hashCode();
+		ModMenuTypes.MENU_TYPES.hashCode();
+		ModRecipeTypes.RECIPE_TYPES.hashCode();
+		ModRecipeTypes.RECIPE_BOOK_CATEGORIES.hashCode();
+		ModRecipeSerializers.RECIPE_SERIALIZERS.hashCode();
+		ModLootFunctions.LOOT_FUNCTIONS.hashCode();
 
-		BlockEntitiesInit.init();
-		CraftingInit.init();
-		ModBiomeFeatures.init();
-		ModPlacementModifiers.init();
-		ModBiomeModifiers.init();
-		VillageStructures.register();
-		EventsInit.init();
+		modBus.addListener(FarmersDelight::onRegister);
+		modBus.addListener(BlockEntityCapabilities::registerCapabilities);
+		modBus.addListener(FarmersDelight::onCommonSetup);
+		modBus.addListener(ModLootModifiers::registerDataPackRegistry);
+		modBus.addListener(vectorwing.farmersdelight.common.event.CommonEvents::onModifyDefaultComponents);
+		vectorwing.farmersdelight.compat.events.EventBridge.init();
+		vectorwing.farmersdelight.common.world.VillageStructures.register();
+		vectorwing.farmersdelight.common.network.ModNetworking.register(modBus);
+
+		if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+			vectorwing.farmersdelight.client.FarmersDelightClient.init(modBus);
+		}
 		vectorwing.farmersdelight.common.selftest.SelfTest.init();
+	}
+
+	private static void onRegister(RegisterEvent event) {
+		var key = event.getRegistryKey();
+		if (key.equals(Registries.MOB_EFFECT)) {
+			ModEffects.NOURISHMENT.hashCode(); // class init registers both effects inside the open registry
+		}
+		if (key.equals(Registries.TRIGGER_TYPE)) {
+			ModAdvancements.init();
+		}
+		if (key.equals(Registries.FEATURE_TYPE)) {
+			ModBiomeFeatures.init();
+		}
+		if (key.equals(Registries.PLACEMENT_MODIFIER_TYPE)) {
+			ModPlacementModifiers.init();
+		}
+		DeferredRegister.registerFor(key);
+		ModConditionCodecs.register(event);
+		ModBiomeModifiers.register(event);
+		ModLootModifiers.registerSerializers(event);
+	}
+
+	private static void onCommonSetup(FMLCommonSetupEvent event) {
+		event.enqueueWork(() -> {
+			vectorwing.farmersdelight.common.block.entity.dispenser.CuttingBoardDispenseBehavior.register();
+		});
 	}
 }

@@ -1,6 +1,5 @@
 package vectorwing.farmersdelight.common.registry;
 
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -54,25 +53,5 @@ public class ModChestLootTables
 
 	private static ResourceKey<LootTable> register(String id) {
 		return ResourceKey.create(Registries.LOOT_TABLE, RecipeUtils.FDLocation(id));
-	}
-
-	private static boolean registered = false;
-
-	public static synchronized void register() {
-		if (registered) return;
-		registered = true;
-
-		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-			ResourceKey<LootTable> fdTable = CHEST_INJECTIONS.get(key);
-			// Like the upstream GLM (matched by table id only), this also applies when a data pack replaced the vanilla table.
-			if (fdTable != null && Configuration.GENERATE_FD_CHEST_LOOT.get()) {
-				tableBuilder.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(lookupTable(registries, fdTable))));
-			}
-		});
-	}
-
-	private static net.minecraft.core.Holder<LootTable> lookupTable(HolderLookup.Provider registries, ResourceKey<LootTable> key) {
-		// Fabric passes a provider whose loot table lookup hands out (possibly not yet bound) references, like JSON references.
-		return registries.getOrThrow(key);
 	}
 }

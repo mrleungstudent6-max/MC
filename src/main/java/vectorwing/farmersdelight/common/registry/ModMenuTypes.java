@@ -1,6 +1,6 @@
 package vectorwing.farmersdelight.common.registry;
 
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -19,5 +19,5 @@ public class ModMenuTypes
 	 * {@code CookingPotBlockEntity#getScreenOpeningData}) and the client menu looks the block entity up by it.
 	 */
 	public static final Supplier<MenuType<CookingPotMenu>> COOKING_POT = MENU_TYPES
-			.register("cooking_pot", () -> new ExtendedMenuType<>(CookingPotMenu::new, BlockPos.STREAM_CODEC));
+			.register("cooking_pot", () -> IMenuTypeExtension.create(CookingPotMenu::new));
 }

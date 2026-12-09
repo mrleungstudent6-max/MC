@@ -2,7 +2,7 @@ package vectorwing.farmersdelight.common.crafting;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -48,7 +48,7 @@ public class DoughRecipe extends CustomRecipe
 					if (!wheatStack.isEmpty()) return false;
 					wheatStack = selectedStack;
 				} else {
-					if (!selectedStack.is(ConventionalItemTags.WATER_BUCKETS)) {
+					if (!selectedStack.is(Tags.Items.BUCKETS_WATER)) {
 						return false;
 					}
 					waterStack = selectedStack;
@@ -70,7 +70,7 @@ public class DoughRecipe extends CustomRecipe
 
 		for (int index = 0; index < remainders.size(); ++index) {
 			ItemStack selectedStack = container.getItem(index);
-			if (selectedStack.is(ConventionalItemTags.WATER_BUCKETS)) {
+			if (selectedStack.is(Tags.Items.BUCKETS_WATER)) {
 				remainders.set(index, selectedStack.copy());
 			}
 		}

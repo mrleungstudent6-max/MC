@@ -1,7 +1,8 @@
 package vectorwing.farmersdelight.client.event;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import vectorwing.farmersdelight.common.network.payload.FlipSkilletPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +14,7 @@ public class KeybindEvents
 {
 	public static void register() {
 		// Run on start tick so inputs don't get eaten up.
-		ClientTickEvents.START_CLIENT_TICK.register(KeybindEvents::preClientTick);
+		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Pre.class, e -> preClientTick(Minecraft.getInstance()));
 	}
 
 	private static void preClientTick(Minecraft mc) {
@@ -22,7 +23,7 @@ public class KeybindEvents
 			ItemStack useItem = player.getUseItem();
 			if (useItem.getItem() instanceof SkilletItem && !useItem.has(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get())) {
 				while (mc.options.keyAttack.consumeClick()) {
-					ClientPlayNetworking.send(FlipSkilletPayload.INSTANCE);
+					ClientPacketDistributor.sendToServer(FlipSkilletPayload.INSTANCE);
 				}
 			}
 		}
