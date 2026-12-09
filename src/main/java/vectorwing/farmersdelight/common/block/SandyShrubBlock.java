@@ -48,7 +48,7 @@ public class SandyShrubBlock extends BushBlock implements BonemealableBlock
 
 	@Override
 	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
-		level.registryAccess().lookup(Registries.CONFIGURED_FEATURE).flatMap((value) -> value.get(WildCropGeneration.FEATURE_PATCH_SANDY_SHRUB)).ifPresent((value) -> {
+		level.registryAccess().lookup(Registries.FEATURE).flatMap((value) -> value.get(WildCropGeneration.FEATURE_PATCH_SANDY_SHRUB)).ifPresent((value) -> {
 			value.value().place(level, level.getChunkSource().getGenerator(), random, pos.above());
 		});
 	}

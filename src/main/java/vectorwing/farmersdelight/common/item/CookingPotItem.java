@@ -8,7 +8,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
-import vectorwing.farmersdelight.client.gui.CookingPotTooltip;
+import vectorwing.farmersdelight.client_shared.CookingPotTooltipComponent;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 
 import java.util.Optional;
@@ -39,7 +39,7 @@ public class CookingPotItem extends BlockItem
 	@Override
 	public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
 		ItemStack mealStack = CookingPotBlockEntity.getMealFromItem(stack);
-		return Optional.of(new CookingPotTooltip.CookingPotTooltipComponent(mealStack));
+		return Optional.of(new CookingPotTooltipComponent(mealStack));
 	}
 
 	private static int getServingCount(ItemStack stack) {

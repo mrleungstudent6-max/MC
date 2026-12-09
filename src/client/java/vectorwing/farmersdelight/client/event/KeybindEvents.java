@@ -1,6 +1,8 @@
 package vectorwing.farmersdelight.client.event;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import vectorwing.farmersdelight.common.network.payload.FlipSkilletPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,8 +22,7 @@ public class KeybindEvents
 			ItemStack useItem = player.getUseItem();
 			if (useItem.getItem() instanceof SkilletItem && !useItem.has(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get())) {
 				while (mc.options.keyAttack.consumeClick()) {
-					// TODO(port): send the flip packet with ClientPlayNetworking.send(FlipSkilletPayload.INSTANCE) once the
-					// networking workstream provides the payload (upstream: common/network/payload/FlipSkilletPayload).
+					ClientPlayNetworking.send(FlipSkilletPayload.INSTANCE);
 				}
 			}
 		}

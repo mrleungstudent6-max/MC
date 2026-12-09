@@ -1,6 +1,11 @@
 package vectorwing.farmersdelight.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.BoneMealItem;
+import vectorwing.farmersdelight.common.network.payload.RichSoilBoostParticlesPayload;
+import vectorwing.farmersdelight.common.utility.ClientRenderUtils;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -61,6 +66,11 @@ public class FarmersDelightClient implements ClientModInitializer
 
 		// Input
 		KeybindEvents.register();
+
+		// Shared helpers that need the client player / client-side packet receivers
+		ClientRenderUtils.setClientPlayerSupplier(() -> Minecraft.getInstance().player);
+		ClientPlayNetworking.registerGlobalReceiver(RichSoilBoostParticlesPayload.TYPE,
+				(payload, context) -> BoneMealItem.addGrowthParticles(context.client().level, payload.pos(), 15));
 
 		// TODO(port): skillet ingredient rendering (SpecialModelRenderer), skillet flip arm pose (HumanoidModel mixin),
 		// cooking pot recipe book, block render layers (26.4 derives chunk layers from model textures; verify in game).
