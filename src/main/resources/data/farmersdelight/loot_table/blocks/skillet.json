@@ -2,24 +2,19 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "farmersdelight:copy_skillet"
-            }
-          ],
-          "name": "farmersdelight:skillet"
+          "name": "farmersdelight:skillet",
+          "modifier": {
+            "type": "farmersdelight:copy_skillet"
+          }
         }
       ],
-      "rolls": 1.0
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "farmersdelight:blocks/skillet"

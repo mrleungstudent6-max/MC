@@ -1,5 +1,8 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -24,7 +27,13 @@ public class RopeFenceGateBlock extends FenceGateBlock
 	protected static final VoxelShape X_COLLISION_SHAPE = Block.box(7.0D, 0.0D, 0.0D, 9.0D, 24.0D, 16.0D);
 
 	public RopeFenceGateBlock(Properties props) {
-		super(props, ModSounds.BLOCK_ROPE_FENCE_GATE_OPEN.get(), ModSounds.BLOCK_ROPE_FENCE_GATE_CLOSE.get());
+		super(createWoodType(), props);
+	}
+
+	private static WoodType createWoodType() {
+		// Fence gate sounds now come from the WoodType (26.4); this type is not registered since it has no signs/boats.
+		return new WoodType("farmersdelight_rope", BlockSetType.DEFAULT_WOOD, BlockSoundSets.WOOD, BlockSoundSets.HANGING_SIGN,
+				ModSounds.BLOCK_ROPE_FENCE_GATE_CLOSE.get(), ModSounds.BLOCK_ROPE_FENCE_GATE_OPEN.get());
 	}
 
 	@Override

@@ -59,7 +59,7 @@ public class TatamiBlock extends Block
 			BlockState facingState = level.getBlockState(facingPos);
 			if (facingState.getBlock() == this && !facingState.getValue(PAIRED)) {
 				level.setBlock(facingPos, state.setValue(FACING, state.getValue(FACING).getOpposite()).setValue(PAIRED, true), 3);
-				level.blockUpdated(pos, Blocks.AIR);
+				level.updateNeighborsAt(pos, Blocks.AIR, null);
 				state.updateNeighbourShapes(level, pos, 3);
 			}
 		}

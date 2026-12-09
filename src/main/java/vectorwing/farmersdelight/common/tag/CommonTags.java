@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.tag;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -80,10 +81,10 @@ public class CommonTags
 	}
 
 	private static TagKey<Block> commonBlockTag(String path) {
-		return BlockTags.create(Identifier.fromNamespaceAndPath("c", path));
+		return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", path));
 	}
 
 	private static TagKey<Item> commonItemTag(String path) {
-		return ItemTags.create(Identifier.fromNamespaceAndPath("c", path));
+		return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
 	}
 }

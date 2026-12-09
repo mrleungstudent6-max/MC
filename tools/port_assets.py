@@ -118,7 +118,7 @@ for p in sorted(glob.glob(f'{A}/textures/entity/signs/canvas*.png')):
     n = os.path.basename(p)[:-4]; c = n[len('canvas_'):] if n != 'canvas' else None
     im = Image.open(p).convert('RGBA')
     standing(im).save(f'{A}/textures/block/{pref(c)}canvas_sign.png')
-    gs = gui_sign(im); os.makedirs(f'{A}/textures/gui/signs', exist_ok=True); gs.save(f'{A}/textures/gui/signs/{pref(c)}canvas.png')
+    gs = gui_sign(im); os.makedirs(f'{A}/textures/gui/signs', exist_ok=True); gs.save(f'{A}/textures/gui/signs/canvas' + ('' if c is None else '_' + c) + '.png')
 for p in sorted(glob.glob(f'{A}/textures/entity/signs/hanging/canvas*.png')):
     n = os.path.basename(p)[:-4]; c = n[len('canvas_'):] if n != 'canvas' else None
     hanging(Image.open(p).convert('RGBA')).save(f'{A}/textures/block/{pref(c)}hanging_canvas_sign.png')

@@ -1,9 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "farmersdelight:vanilla_crates_enabled"
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_beetroot": {
@@ -18,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "farmersdelight:beetroot_crate"
+        "recipes": "farmersdelight:beetroot_crate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -33,5 +28,10 @@
     "recipes": [
       "farmersdelight:beetroot_crate"
     ]
-  }
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "farmersdelight:vanilla_crates_enabled"
+    }
+  ]
 }

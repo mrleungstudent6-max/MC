@@ -2,23 +2,20 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "block": "farmersdelight:stuffed_pumpkin_block",
-          "condition": "minecraft:block_state_property",
-          "properties": {
-            "servings": "4"
-          }
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",
           "name": "farmersdelight:stuffed_pumpkin_block"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "farmersdelight:stuffed_pumpkin_block",
+        "state": {
+          "servings": "4"
+        }
+      }
     }
   ],
   "random_sequence": "farmersdelight:blocks/stuffed_pumpkin_block"

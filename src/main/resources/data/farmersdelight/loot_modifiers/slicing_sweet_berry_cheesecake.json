@@ -2,14 +2,14 @@
   "type": "farmersdelight:pastry_slicing",
   "conditions": [
     {
-      "condition": "minecraft:match_tool",
+      "type": "minecraft:match_tool",
       "predicate": {
         "items": "#farmersdelight:tools/knives"
       }
     },
     {
-      "block": "farmersdelight:sweet_berry_cheesecake",
-      "condition": "minecraft:block_state_property"
+      "type": "minecraft:match_block",
+      "blocks": "farmersdelight:sweet_berry_cheesecake"
     }
   ],
   "slice": "farmersdelight:sweet_berry_cheesecake_slice"

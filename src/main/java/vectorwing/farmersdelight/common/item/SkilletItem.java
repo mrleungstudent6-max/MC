@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -21,6 +20,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -32,9 +33,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.SkilletBlock;
 import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
@@ -48,7 +46,7 @@ import vectorwing.farmersdelight.common.utility.ItemUtils;
 import vectorwing.farmersdelight.common.utility.TextUtils;
 
 import org.jspecify.annotations.Nullable;
-import java.util.List;
+import java.util.function.Consumer;
 import java.util.Optional;
 
 @SuppressWarnings({"deprecation", "unused"})
@@ -56,16 +54,15 @@ public class SkilletItem extends BlockItem
 {
 	public static final float FLIP_TIME = 12;
 
-	public static final Tiers SKILLET_TIER = Tiers.IRON;
+	public static final ToolMaterial SKILLET_TIER = ToolMaterial.IRON;
 	protected static final Identifier FD_ATTACK_KNOCKBACK_UUID = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "base_attack_knockback");
 
 	public SkilletItem(Block block, Item.Properties properties) {
-		super(block, properties.durability(SKILLET_TIER.getUses()));
-		float attackDamage = 5.0F + SKILLET_TIER.getAttackDamageBonus();
+		super(block, properties.durability(SKILLET_TIER.durability()).repairable(SKILLET_TIER.repairItems()).enchantable(SKILLET_TIER.enchantmentValue()));
 	}
 
 	@Override
-	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+	public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
 		if (oldStack.get(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get())
 			!= newStack.get(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get()) ||
 			oldStack.get(ModDataComponents.COOKING_TIME_LENGTH.get())
@@ -75,49 +72,38 @@ public class SkilletItem extends BlockItem
 			return false;
 		}
 
-		return super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
+		return super.allowComponentsUpdateAnimation(player, hand, oldStack, newStack);
 	}
 
-	public static ItemAttributeModifiers createAttributes(Tier tier, float attackDamage, float attackSpeed) {
+	public static ItemAttributeModifiers createAttributes(ToolMaterial tier, float attackDamage, float attackSpeed) {
 		return ItemAttributeModifiers.builder()
-			.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, attackDamage + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+			.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, attackDamage + tier.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 			.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 			.add(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(FD_ATTACK_KNOCKBACK_UUID, 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build();
 	}
 
-	@EventBusSubscriber(modid = FarmersDelight.MODID)
-	public static class SkilletEvents
-	{
-		@SubscribeEvent
-		public static void playSkilletAttackSound(LivingDamageEvent.Pre event) {
-			DamageSource damageSource = event.getSource();
-			Entity attacker = damageSource.getDirectEntity();
-
-			if (!(attacker instanceof LivingEntity livingEntity)) return;
-			if (!livingEntity.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.SKILLET.get())) return;
-
-			float pitch = 0.9F + (livingEntity.getRandom().nextFloat() * 0.2F);
-			if (livingEntity instanceof Player player) {
-				float attackPower = player.getAttackStrengthScale(0.0F);
-				if (attackPower > 0.8F) {
-					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
-				} else {
-					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_WEAK.get(), SoundSource.PLAYERS, 0.8F, 0.9F);
-				}
+	/**
+	 * Replaces the LivingDamageEvent.Pre subscriber: plays the attack sound when the skillet hits something.
+	 * TODO(verify): the attack strength scale may already be reset when hurtEnemy runs; compare with NeoForge's pre-damage event.
+	 */
+	@Override
+	public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+		float pitch = 0.9F + (attacker.getRandom().nextFloat() * 0.2F);
+		if (attacker instanceof Player player) {
+			float attackPower = player.getAttackStrengthScale(0.0F);
+			if (attackPower > 0.8F) {
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
 			} else {
-				livingEntity.level().playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_WEAK.get(), SoundSource.PLAYERS, 0.8F, 0.9F);
 			}
+		} else {
+			attacker.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
 		}
 	}
 
 	@Override
-	public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
-		return !player.isCreative();
-	}
-
-	@Override
-	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-		return true;
+	public boolean canDestroyBlock(ItemStack stack, BlockState state, Level level, BlockPos pos, LivingEntity user) {
+		return !(user instanceof Player player && player.isCreative());
 	}
 
 	@Override
@@ -139,8 +125,8 @@ public class SkilletItem extends BlockItem
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag isAdvanced) {
-		tooltip.add(TextUtils.PLACEABLE_SNEAKING);
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag isAdvanced) {
+		tooltip.accept(TextUtils.PLACEABLE_SNEAKING);
 	}
 
 	@Override
@@ -151,7 +137,7 @@ public class SkilletItem extends BlockItem
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack skilletStack = player.getItemInHand(hand);
 		if (isPlayerNearHeatSource(player, level)) {
 			InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -159,27 +145,27 @@ public class SkilletItem extends BlockItem
 
 			if (!skilletStack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT.get(), ItemStackWrapper.EMPTY).getStack().isEmpty()) {
 				player.startUsingItem(hand);
-				return InteractionResultHolder.pass(skilletStack);
+				return InteractionResult.PASS;
 			}
 
 			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = getCookingRecipe(cookingStack, level);
 			if (recipe.isPresent()) {
 				if (player.isUnderWater()) {
 					player.sendOverlayMessage(TextUtils.item("skillet.underwater"));
-					return InteractionResultHolder.pass(skilletStack);
+					return InteractionResult.PASS;
 				}
 				ItemStack cookingStackCopy = cookingStack.copy();
 				ItemStack cookingStackUnit = cookingStackCopy.split(1);
 				skilletStack.set(ModDataComponents.SKILLET_INGREDIENT.get(), new ItemStackWrapper(cookingStackUnit));
-				skilletStack.set(ModDataComponents.COOKING_TIME_LENGTH.get(), recipe.get().value().getCookingTime());
+				skilletStack.set(ModDataComponents.COOKING_TIME_LENGTH.get(), recipe.get().value().cookingTime());
 				player.startUsingItem(hand);
 				player.setItemInHand(otherHand, cookingStackCopy);
-				return InteractionResultHolder.consume(skilletStack);
+				return InteractionResult.CONSUME;
 			} else {
 				player.sendOverlayMessage(TextUtils.item("skillet.how_to_cook"));
 			}
 		}
-		return InteractionResultHolder.pass(skilletStack);
+		return InteractionResult.PASS;
 	}
 
 	@Override
@@ -205,18 +191,19 @@ public class SkilletItem extends BlockItem
 	}
 
 	@Override
-	public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
 		if (entity instanceof Player player) {
 			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT.get(), ItemStackWrapper.EMPTY);
 			if (!storedStack.getStack().isEmpty()) {
 				ItemStack cookingStack = storedStack.getStack();
-				player.getInventory().placeItemBackInInventory(cookingStack);
+				player.handleExtraItemsCreatedOnUse(cookingStack);
 				stack.remove(ModDataComponents.SKILLET_INGREDIENT.get());
 				stack.remove(ModDataComponents.COOKING_TIME_LENGTH.get());
 				stack.remove(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get());
 				stack.remove(ModDataComponents.SKILLET_FLIPPED.get());
 			}
 		}
+		return true;
 	}
 
 	@Override
@@ -228,10 +215,8 @@ public class SkilletItem extends BlockItem
 				Optional<RecipeHolder<CampfireCookingRecipe>> cookingRecipe = getCookingRecipe(cookingStack, level);
 
 				cookingRecipe.ifPresent((recipe) -> {
-					ItemStack resultStack = recipe.value().assemble(new SingleRecipeInput(cookingStack), level.registryAccess());
-					if (!player.getInventory().add(resultStack)) {
-						player.drop(resultStack, false);
-					}
+					ItemStack resultStack = recipe.value().assemble(new SingleRecipeInput(cookingStack));
+					player.handleExtraItemsCreatedOnUse(resultStack);
 					if (player instanceof ServerPlayer) {
 						CriteriaTriggers.CONSUME_ITEM.trigger((ServerPlayer) player, stack);
 					}
@@ -271,24 +256,24 @@ public class SkilletItem extends BlockItem
 		if (stack.isEmpty()) {
 			return Optional.empty();
 		}
-		return level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(stack), level);
-	}
-
-	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
-		super.updateCustomBlockEntityTag(pos, level, player, stack, state);
-		if (level.getBlockEntity(pos) instanceof SkilletBlockEntity skillet) {
-			skillet.setSkilletItem(stack);
-			return true;
+		// 26.4: recipes are only available server-side (ServerLevel#recipeAccess() is the RecipeManager).
+		// TODO(verify): client-side prediction in use() is lost; the server still starts the cooking use.
+		if (level instanceof ServerLevel serverLevel) {
+			return serverLevel.recipeAccess().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(stack), serverLevel);
 		}
-		return false;
+		return Optional.empty();
 	}
 
 	@Override
-	public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-		return SKILLET_TIER.getRepairIngredient().test(repair) || super.isValidRepairItem(toRepair, repair);
+	protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
+		boolean placed = super.placeBlock(context, state);
+		if (placed && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof SkilletBlockEntity skillet) {
+			skillet.setSkilletItem(context.getItemInHand());
+		}
+		return placed;
 	}
 
+	@Override
 	public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
 		if (!level.isClientSide() && state.getDestroySpeed(level, pos) != 0.0F) {
 			stack.hurtAndBreak(1, entity, EquipmentSlot.MAINHAND);
@@ -304,26 +289,5 @@ public class SkilletItem extends BlockItem
 			return super.place(context);
 		}
 		return InteractionResult.PASS;
-	}
-
-	@Override
-	public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
-		if (enchantment.is(Enchantments.SWEEPING_EDGE)) {
-			return false;
-		}
-		return super.isPrimaryItemFor(stack, enchantment);
-	}
-
-	@Override
-	public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-		if (enchantment.is(Enchantments.SWEEPING_EDGE)) {
-			return false;
-		}
-		return super.supportsEnchantment(stack, enchantment);
-	}
-
-	@Override
-	public int getEnchantmentValue() {
-		return SKILLET_TIER.getEnchantmentValue();
 	}
 }

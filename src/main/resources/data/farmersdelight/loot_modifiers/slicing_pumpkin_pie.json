@@ -2,14 +2,14 @@
   "type": "farmersdelight:pastry_slicing",
   "conditions": [
     {
-      "condition": "minecraft:match_tool",
+      "type": "minecraft:match_tool",
       "predicate": {
         "items": "#farmersdelight:tools/knives"
       }
     },
     {
-      "block": "farmersdelight:pumpkin_pie",
-      "condition": "minecraft:block_state_property"
+      "type": "minecraft:match_block",
+      "blocks": "farmersdelight:pumpkin_pie"
     }
   ],
   "slice": "farmersdelight:pumpkin_pie_slice"

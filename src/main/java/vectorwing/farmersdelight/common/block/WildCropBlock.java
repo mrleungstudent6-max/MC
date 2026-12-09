@@ -43,16 +43,6 @@ public class WildCropBlock extends FlowerBlock implements BonemealableBlock
 	}
 
 	@Override
-	public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
-		return 60;
-	}
-
-	@Override
-	public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
-		return 100;
-	}
-
-	@Override
 	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
 		return true;
 	}

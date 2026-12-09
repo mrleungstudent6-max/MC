@@ -3,22 +3,22 @@
   "added_item": "farmersdelight:pumpkin_slice",
   "conditions": [
     {
-      "block": "minecraft:pumpkin",
-      "condition": "minecraft:block_state_property"
+      "type": "minecraft:match_block",
+      "blocks": "minecraft:pumpkin"
     },
     {
-      "condition": "minecraft:all_of",
+      "type": "minecraft:all_of",
       "terms": [
         {
-          "condition": "minecraft:match_tool",
+          "type": "minecraft:match_tool",
           "predicate": {
             "items": "#farmersdelight:tools/knives"
           }
         },
         {
-          "condition": "minecraft:inverted",
+          "type": "minecraft:inverted",
           "term": {
-            "condition": "minecraft:match_tool",
+            "type": "minecraft:match_tool",
             "predicate": {
               "predicates": {
                 "minecraft:enchantments": [

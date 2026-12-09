@@ -163,7 +163,7 @@ public class RopeBlock extends IronBarsBlock
 
 		return facing.getAxis().isHorizontal()
 				? state.setValue(TIED_TO_BELL, tiedToBell).setValue(PROPERTY_BY_DIRECTION.get(facing), tieToRopeAndWalls(facingState))
-				: super.updateShape(state.setValue(TIED_TO_BELL, tiedToBell), facing, facingState, level, currentPos, facingPos);
+				: super.updateShape(state.setValue(TIED_TO_BELL, tiedToBell), level, ticks, currentPos, facing, facingPos, facingState, random);
 	}
 
 	@Override

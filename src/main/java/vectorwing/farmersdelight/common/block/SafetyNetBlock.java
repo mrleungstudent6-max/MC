@@ -68,28 +68,10 @@ public class SafetyNetBlock extends Block implements SimpleWaterloggedBlock
 	}
 
 	@Override
-	public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
-		if (entity.isSuppressingBounce()) {
-			super.fallOn(level, state, pos, entity, fallDistance);
-		} else {
+	public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+		// Bouncing is now data on the block: see Properties#bounceRestitution in ModBlocks (replaces updateEntityAfterFallOn).
+		if (!entity.isSuppressingBounce()) {
 			entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
-		}
-	}
-
-	@Override
-	public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
-		if (entity.isSuppressingBounce()) {
-			super.updateEntityAfterFallOn(level, entity);
-		} else {
-			this.bounceEntity(entity);
-		}
-	}
-
-	private void bounceEntity(Entity entity) {
-		Vec3 vec3d = entity.getDeltaMovement();
-		if (vec3d.y < 0.0D) {
-			double entityWeightOffset = entity instanceof LivingEntity ? 0.6D : 0.8D;
-			entity.setDeltaMovement(vec3d.x, -vec3d.y * entityWeightOffset, vec3d.z);
 		}
 	}
 }

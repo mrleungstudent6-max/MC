@@ -1,5 +1,8 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
@@ -125,15 +128,14 @@ public class PieBlock extends Block
 			return InteractionResult.PASS;
 		} else {
 			ItemStack sliceStack = this.getPieSliceItem();
-			FoodProperties sliceFood = sliceStack.getItem().getFoodProperties(sliceStack, player);
+			FoodProperties sliceFood = sliceStack.get(DataComponents.FOOD);
+			Consumable sliceConsumable = sliceStack.get(DataComponents.CONSUMABLE);
 
 			if (sliceFood != null) {
 				player.getFoodData().eat(sliceFood);
-				for (FoodProperties.PossibleEffect effect : sliceFood.effects()) {
-					if (!level.isClientSide() && effect != null && level.getRandom().nextFloat() < effect.probability()) {
-						player.addEffect(effect.effect());
-					}
-				}
+			}
+			if (sliceConsumable != null && !level.isClientSide()) {
+				sliceConsumable.onConsumeEffects().forEach(effect -> effect.apply(level, sliceStack, player));
 			}
 
 			int bites = state.getValue(BITES);

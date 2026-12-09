@@ -2,14 +2,11 @@ package vectorwing.farmersdelight.common.item;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
-import org.jspecify.annotations.Nullable;
 
 /**
- * Deprecated - Fuel is now defined in a NeoForge datamap: {@link NeoForgeDataMaps#FURNACE_FUELS}.
+ * Deprecated - Fuel is now defined in an item component: Item.Properties#cookingFuel.
  */
 @Deprecated(forRemoval = true)
 public class FuelBlockItem extends BlockItem
@@ -26,8 +23,4 @@ public class FuelBlockItem extends BlockItem
 		this.burnTime = burnTime;
 	}
 
-	@Override
-	public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-		return this.burnTime;
-	}
 }

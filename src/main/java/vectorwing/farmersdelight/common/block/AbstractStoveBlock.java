@@ -1,5 +1,7 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -54,7 +56,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 	public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-	private static final TagKey<Item> WATER_BUCKETS = ItemTags.create(Identifier.fromNamespaceAndPath("c", "buckets/water"));
+	private static final TagKey<Item> WATER_BUCKETS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "buckets/water"));
 	private static final VoxelShape GRILLING_AREA = Block.box(3.0F, 0.0F, 3.0F, 13.0F, 1.0F, 13.0F);
 
 	public AbstractStoveBlock(BlockBehaviour.Properties properties) {

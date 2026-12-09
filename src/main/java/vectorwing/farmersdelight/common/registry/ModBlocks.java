@@ -85,7 +85,7 @@ public class ModBlocks
 	public static final Supplier<Block> ROPE = BLOCKS.register("rope",
 			() -> new RopeBlock(Block.Properties.ofFullCopy(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)).noCollision().noOcclusion().strength(0.2F).sound(BlockSoundSets.WOOL)));
 	public static final Supplier<Block> SAFETY_NET = BLOCKS.register("safety_net",
-			() -> new SafetyNetBlock(Block.Properties.ofFullCopy(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)).strength(0.2F).sound(BlockSoundSets.WOOL)));
+			() -> new SafetyNetBlock(Block.Properties.ofFullCopy(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)).strength(0.2F).bounceRestitution(0.7F).sound(BlockSoundSets.WOOL)));
 	public static final Supplier<Block> ROPE_FENCE = BLOCKS.register("rope_fence",
 			() -> new RopeFenceBlock(Block.Properties.ofFullCopy(Blocks.OAK_FENCE).strength(1.0F)));
 	public static final Supplier<Block> ROPE_FENCE_GATE = BLOCKS.register("rope_fence_gate",
@@ -285,7 +285,7 @@ public class ModBlocks
 			{
 				@Override
 				@SuppressWarnings("deprecation")
-				public @NotNull ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+				public @NotNull ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 					return new ItemStack(Items.PUMPKIN_PIE);
 				}
 			});

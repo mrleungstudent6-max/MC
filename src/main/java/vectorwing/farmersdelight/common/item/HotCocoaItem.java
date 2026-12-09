@@ -8,10 +8,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.EffectCures;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 
 public class HotCocoaItem extends DrinkableItem
 {
@@ -21,21 +19,16 @@ public class HotCocoaItem extends DrinkableItem
 
 	@Override
 	public void affectConsumer(ItemStack stack, Level level, LivingEntity consumer) {
-		Iterator<MobEffectInstance> itr = consumer.getActiveEffects().iterator();
+		// 26.4 has no "cures"; every harmful effect is a candidate.
 		ArrayList<Holder<MobEffect>> compatibleEffects = new ArrayList<>();
-
-		while (itr.hasNext()) {
-			MobEffectInstance effect = itr.next();
-			if (effect.getEffect().value().getCategory().equals(MobEffectCategory.HARMFUL) && effect.getCures().contains(EffectCures.MILK)) {
+		for (MobEffectInstance effect : consumer.getActiveEffects()) {
+			if (effect.getEffect().value().getCategory().equals(MobEffectCategory.HARMFUL)) {
 				compatibleEffects.add(effect.getEffect());
 			}
 		}
 
 		if (!compatibleEffects.isEmpty()) {
-			MobEffectInstance selectedEffect = consumer.getEffect(compatibleEffects.get(level.getRandom().nextInt(compatibleEffects.size())));
-			if (selectedEffect != null && !net.neoforged.neoforge.event.EventHooks.onEffectRemoved(consumer, selectedEffect, EffectCures.MILK)) {
-				consumer.removeEffect(selectedEffect.getEffect());
-			}
+			consumer.removeEffect(compatibleEffects.get(level.getRandom().nextInt(compatibleEffects.size())));
 		}
 	}
 }

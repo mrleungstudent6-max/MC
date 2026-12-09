@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -10,12 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.network.PacketDistributor;
 import vectorwing.farmersdelight.common.Configuration;
-import vectorwing.farmersdelight.common.network.payload.RichSoilBoostParticlesPayload;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
@@ -62,10 +58,10 @@ public class RichSoilBlock extends Block
 			return false;
 		}
 		if (plantState.getBlock() instanceof BonemealableBlock growable) {
-			if (growable.isValidBonemealTarget(level, plantPos, plantState) && CommonHooks.canCropGrow(level, plantPos, plantState, true)) {
-				growable.performBonemeal(level, level.getRandom(), plantPos, plantState);
-				PacketDistributor.sendToPlayersTrackingChunk(level, level.getChunkAt(plantPos).getPos(), new RichSoilBoostParticlesPayload(plantPos));
-				CommonHooks.fireCropGrowPost(level, plantPos, plantState);
+			if (growable.isValidBonemealTarget(level, plantPos, plantState, BonemealSource.INTERACTION)) {
+				growable.performBonemeal(level, level.getRandom(), plantPos, plantState, BonemealSource.INTERACTION);
+				// TODO(port): upstream sent a RichSoilBoostParticlesPayload; use the vanilla bonemeal particle level event instead.
+				level.levelEvent(2005, plantPos, 0);
 				return true;
 			}
 		}
@@ -84,23 +80,5 @@ public class RichSoilBlock extends Block
 
 		return false;
 	}
-
-	@Override
-	@Nullable
-	public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate) {
-		if (toolAction.equals(ItemAbilities.HOE_TILL) && context.getLevel().getBlockState(context.getClickedPos().above()).isAir()) {
-			return ModBlocks.RICH_SOIL_FARMLAND.get().defaultBlockState();
-		}
-		return null;
-	}
-
-
-	@Override
-	public TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction facing, BlockState plantState) {
-		return TriState.DEFAULT;
-
-		// TODO: Figure out how to correctly configure Rich Soil's plant compatibility, since PlantType was removed
-//		PlantType plantType = plantState.getPlantType(level, pos.relative(facing));
-//		return plantType != PlantType.CROP && plantType != PlantType.NETHER && plantType != PlantType.WATER;
-	}
+	// Hoe tilling (rich soil -> rich soil farmland) is registered via BlockTransformerHelper.registerTilling at init; the canSustainPlant override is replaced by the supports_* block tags.
 }

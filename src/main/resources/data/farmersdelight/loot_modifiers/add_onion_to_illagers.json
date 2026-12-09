@@ -2,36 +2,36 @@
   "type": "farmersdelight:add_item",
   "conditions": [
     {
-      "condition": "minecraft:any_of",
+      "type": "minecraft:any_of",
       "terms": [
         {
-          "condition": "minecraft:entity_properties",
+          "type": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type": "minecraft:pillager"
+            "minecraft:entity_type": "minecraft:pillager"
           }
         },
         {
-          "condition": "minecraft:entity_properties",
+          "type": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type": "minecraft:evoker"
+            "minecraft:entity_type": "minecraft:evoker"
           }
         },
         {
-          "condition": "minecraft:entity_properties",
+          "type": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type": "minecraft:vindicator"
+            "minecraft:entity_type": "minecraft:vindicator"
           }
         }
       ]
     },
     {
-      "condition": "minecraft:killed_by_player"
+      "type": "minecraft:killed_by_player"
     },
     {
-      "condition": "minecraft:random_chance_with_enchanted_bonus",
+      "type": "minecraft:random_chance_with_enchanted_bonus",
       "enchanted_chance": {
         "type": "minecraft:linear",
         "base": 0.03,

@@ -1,4 +1,5 @@
 {
   "type": "minecraft:block",
-  "random_sequence": "farmersdelight:blocks/chocolate_pie"
+  "random_sequence": "farmersdelight:blocks/chocolate_pie",
+  "pools": []
 }

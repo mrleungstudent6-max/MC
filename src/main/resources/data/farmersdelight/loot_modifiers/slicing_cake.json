@@ -2,14 +2,14 @@
   "type": "farmersdelight:pastry_slicing",
   "conditions": [
     {
-      "condition": "minecraft:match_tool",
+      "type": "minecraft:match_tool",
       "predicate": {
         "items": "#farmersdelight:tools/knives"
       }
     },
     {
-      "block": "minecraft:cake",
-      "condition": "minecraft:block_state_property"
+      "type": "minecraft:match_block",
+      "blocks": "minecraft:cake"
     }
   ],
   "slice": "farmersdelight:cake_slice"

@@ -20,10 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import vectorwing.farmersdelight.FarmersDelight;
+import net.minecraft.world.phys.EntityHitResult;
 import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModParticleTypes;
@@ -33,6 +30,8 @@ import vectorwing.farmersdelight.common.utility.TextUtils;
 
 import org.jspecify.annotations.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class DogFoodItem extends ConsumableItem
 {
@@ -45,53 +44,48 @@ public class DogFoodItem extends ConsumableItem
 		super(properties);
 	}
 
-	@EventBusSubscriber(modid = FarmersDelight.MODID)
-	public static class DogFoodEvent
-	{
-		@SubscribeEvent
-		@SuppressWarnings("unused")
-		public static void onDogFoodApplied(PlayerInteractEvent.EntityInteract event) {
-			Player player = event.getEntity();
-			Entity target = event.getTarget();
-			ItemStack itemStack = event.getItemStack();
+	@SuppressWarnings("unused")
+	public static InteractionResult onDogFoodApplied(Player player, Level level, InteractionHand hand, Entity target, EntityHitResult hitResult) {
+	ItemStack itemStack = player.getItemInHand(hand);
 
-			if (target instanceof LivingEntity entity && target.getType().is(ModTags.EntityTypes.DOG_FOOD_USERS)) {
-				boolean isTameable = entity instanceof TamableAnimal;
+	if (target instanceof LivingEntity entity && target.is(ModTags.EntityTypes.DOG_FOOD_USERS)) {
+		boolean isTameable = entity instanceof TamableAnimal;
 
-				if (entity.isAlive() && (!isTameable || ((TamableAnimal) entity).isTame()) && itemStack.getItem().equals(ModItems.DOG_FOOD.get())) {
-					entity.setHealth(entity.getMaxHealth());
-					for (MobEffectInstance effect : EFFECTS) {
-						entity.addEffect(new MobEffectInstance(effect));
-					}
-					entity.level().playSound(null, target.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.8F, 0.8F);
+		if (entity.isAlive() && (!isTameable || ((TamableAnimal) entity).isTame()) && itemStack.getItem().equals(ModItems.DOG_FOOD.get())) {
+			entity.setHealth(entity.getMaxHealth());
+			for (MobEffectInstance effect : EFFECTS) {
+				entity.addEffect(new MobEffectInstance(effect));
+			}
+			entity.level().playSound(null, target.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.8F, 0.8F);
 
-					for (int i = 0; i < 5; ++i) {
-						double xSpeed = MathUtils.RAND.nextGaussian() * 0.02D;
-						double ySpeed = MathUtils.RAND.nextGaussian() * 0.02D;
-						double zSpeed = MathUtils.RAND.nextGaussian() * 0.02D;
-						entity.level().addParticle(ModParticleTypes.STAR.get(), entity.getRandomX(1.0D), entity.getRandomY() + 0.5D, entity.getRandomZ(1.0D), xSpeed, ySpeed, zSpeed);
-					}
+			for (int i = 0; i < 5; ++i) {
+				double xSpeed = MathUtils.RAND.nextGaussian() * 0.02D;
+				double ySpeed = MathUtils.RAND.nextGaussian() * 0.02D;
+				double zSpeed = MathUtils.RAND.nextGaussian() * 0.02D;
+				entity.level().addParticle(ModParticleTypes.STAR.get(), entity.getRandomX(1.0D), entity.getRandomY() + 0.5D, entity.getRandomZ(1.0D), xSpeed, ySpeed, zSpeed);
+			}
 
-					if (itemStack.getCraftingRemainingItem() != ItemStack.EMPTY && !player.isCreative()) {
-						player.addItem(itemStack.getCraftingRemainingItem());
-						itemStack.shrink(1);
-					}
-
-					event.setCancellationResult(InteractionResult.SUCCESS);
-					event.setCanceled(true);
+			if (itemStack.getItem().getCraftingRemainder() != null && !player.isCreative()) {
+				if (!level.isClientSide()) {
+					player.addItem(itemStack.getItem().getCraftingRemainder().create());
+					itemStack.shrink(1);
 				}
 			}
+
+			return InteractionResult.SUCCESS;
 		}
+	}
+	return InteractionResult.PASS;
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag isAdvanced) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag isAdvanced) {
 		if (!Configuration.ENABLE_FOOD_EFFECT_TOOLTIP.get()) {
 			return;
 		}
 
 		MutableComponent textWhenFeeding = TextUtils.tooltip("dog_food.when_feeding");
-		tooltip.add(textWhenFeeding.withStyle(ChatFormatting.GRAY));
+		tooltip.accept(textWhenFeeding.withStyle(ChatFormatting.GRAY));
 
 		for (MobEffectInstance effectInstance : EFFECTS) {
 			MutableComponent effectDescription = Component.literal(" ");
@@ -107,7 +101,7 @@ public class DogFoodItem extends ConsumableItem
 				effectDescription.append(" (").append(MobEffectUtil.formatDuration(effectInstance, 1.0F, context.tickRate())).append(")");
 			}
 
-			tooltip.add(effectDescription.withStyle(effect.getCategory().getTooltipFormatting()));
+			tooltip.accept(effectDescription.withStyle(effect.getCategory().getTooltipFormatting()));
 		}
 	}
 

@@ -1,9 +1,7 @@
 {
   "type": "farmersdelight:cutting",
   "ingredients": [
-    {
-      "item": "farmersdelight:bamboo_basket"
-    }
+    "farmersdelight:bamboo_basket"
   ],
   "result": [
     {
@@ -19,13 +17,5 @@
       }
     }
   ],
-  "tool": [
-    {
-      "type": "farmersdelight:item_ability",
-      "action": "axe_dig"
-    },
-    {
-      "tag": "minecraft:axes"
-    }
-  ]
+  "tool": "#minecraft:axes"
 }

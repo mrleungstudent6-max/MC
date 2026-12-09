@@ -2,26 +2,25 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "name": "farmersdelight:diamond_knife",
+          "modifier": [
             {
+              "type": "minecraft:set_damage",
               "add": false,
               "damage": {
                 "type": "minecraft:uniform",
                 "max": 1.0,
                 "min": 0.8
-              },
-              "function": "minecraft:set_damage"
+              }
             },
             {
-              "function": "minecraft:enchant_randomly",
+              "type": "minecraft:enchant_randomly",
               "options": "#minecraft:on_random_loot"
             }
-          ],
-          "name": "farmersdelight:diamond_knife"
+          ]
         },
         {
           "type": "minecraft:item",
@@ -32,7 +31,7 @@
           "weight": 6
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "farmersdelight:chests/fd_bastion_treasure"

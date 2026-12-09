@@ -1,14 +1,8 @@
 package vectorwing.farmersdelight.common.item;
 
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.ItemUseAnimation;
-import net.minecraft.world.level.Level;
-
+/**
+ * Drink animation, sound and use duration come from the Consumable component set in ModItems (drinkItem() / FoodDef.drink()).
+ */
 public class DrinkableItem extends ConsumableItem
 {
 	public DrinkableItem(Properties properties) {
@@ -21,29 +15,5 @@ public class DrinkableItem extends ConsumableItem
 
 	public DrinkableItem(Properties properties, boolean hasPotionEffectTooltip, boolean hasCustomTooltip) {
 		super(properties, hasPotionEffectTooltip, hasCustomTooltip);
-	}
-
-	@Override
-	public ItemUseAnimation getUseAnimation(ItemStack stack) {
-		return ItemUseAnimation.DRINK;
-	}
-
-	@Override
-	public int getUseDuration(ItemStack stack, LivingEntity entity) {
-		return 32;
-	}
-
-	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-		ItemStack heldStack = player.getItemInHand(hand);
-		if (heldStack.getFoodProperties(player) != null) {
-			if (player.canEat(heldStack.getFoodProperties(player).canAlwaysEat())) {
-				player.startUsingItem(hand);
-				return InteractionResultHolder.consume(heldStack);
-			} else {
-				return InteractionResultHolder.fail(heldStack);
-			}
-		}
-		return ItemUtils.startUsingInstantly(level, player, hand);
 	}
 }

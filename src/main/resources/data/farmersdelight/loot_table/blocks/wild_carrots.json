@@ -2,42 +2,41 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:alternatives",
           "children": [
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "ability": "shears_harvest",
-                  "condition": "neoforge:can_item_perform_ability"
+              "name": "farmersdelight:wild_carrots",
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "items": "#c:tools/shear"
                 }
-              ],
-              "name": "farmersdelight:wild_carrots"
+              }
             },
             {
               "type": "minecraft:item",
-              "functions": [
+              "name": "minecraft:carrot",
+              "modifier": [
                 {
-                  "function": "minecraft:explosion_decay"
+                  "type": "minecraft:explosion_decay"
                 },
                 {
+                  "type": "minecraft:apply_bonus",
                   "enchantment": "minecraft:fortune",
                   "formula": "minecraft:uniform_bonus_count",
-                  "function": "minecraft:apply_bonus",
                   "parameters": {
                     "bonusMultiplier": 2
                   }
                 }
-              ],
-              "name": "minecraft:carrot"
+              ]
             }
           ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "farmersdelight:blocks/wild_carrots"

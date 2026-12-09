@@ -1,5 +1,8 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.core.Direction;
 import com.mojang.serialization.MapCodec;
@@ -34,9 +37,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.Tags;
 import vectorwing.farmersdelight.common.tag.ModTags;
 import vectorwing.farmersdelight.common.utility.ItemUtils;
 
@@ -44,6 +44,7 @@ import vectorwing.farmersdelight.common.utility.ItemUtils;
 public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 {
 	public static final int PLACING_LIGHT_LEVEL = 13;
+	private static final TagKey<Item> SHEARS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "tools/shear"));
 	public final Holder<Item> mushroomType;
 
 	public static final IntegerProperty COLONY_AGE = BlockStateProperties.AGE_3;
@@ -65,8 +66,8 @@ public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 		int age = state.getValue(COLONY_AGE);
 
 		if (age > 0) {
-			ItemStack mushroomStack = getCloneItemStack(level, pos, state);
-			if (ItemUtils.isValidTool(heldStack, ItemAbilities.SHEARS_HARVEST, Tags.Items.TOOLS_SHEAR)) {
+			ItemStack mushroomStack = getCloneItemStack(level, pos, state, true);
+			if (heldStack.is(SHEARS)) {
 				level.setBlock(pos, state.setValue(COLONY_AGE, age - 1), 2);
 				level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
 				popResource(level, pos, mushroomStack);
@@ -81,7 +82,7 @@ public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 				int colonyAge = state.getValue(COLONY_AGE);
 				mushroomStack.setCount(colonyAge);
 				level.setBlock(pos, state.setValue(COLONY_AGE, 0), 2);
-				level.playSound(null, pos, this.soundType.getBreakSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.playSound(null, pos, state.getSounds(level).breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 				popResource(level, pos, mushroomStack);
 				if (!level.isClientSide()) {
 					heldStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
@@ -106,15 +107,14 @@ public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 
 	@Override
 	protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-		return state.isSolidRender(level, pos);
+		return state.isSolidRender();
 	}
 
 	@Override
 	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
 		BlockPos floorPos = pos.below();
 		BlockState floorState = level.getBlockState(floorPos);
-		net.neoforged.neoforge.common.util.TriState soilDecision = floorState.canSustainPlant(level, floorPos, net.minecraft.core.Direction.UP, state);
-		return floorState.is(BlockTags.MUSHROOM_GROW_BLOCK) || (soilDecision.isDefault() ? (level.getRawBrightness(pos, 0) < 13 && this.mayPlaceOn(floorState, level, floorPos)) : soilDecision.isTrue());
+		return floorState.is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT) || (level.getRawBrightness(pos, 0) < 13 && this.mayPlaceOn(floorState, level, floorPos));
 	}
 
 	public int getMaxAge() {
@@ -125,9 +125,8 @@ public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		int age = state.getValue(COLONY_AGE);
 		BlockState groundState = level.getBlockState(pos.below());
-		if (age < getMaxAge() && groundState.is(ModTags.Blocks.MUSHROOM_COLONY_GROWABLE_ON) && CommonHooks.canCropGrow(level, pos, state, random.nextInt(4) == 0)) {
+		if (age < getMaxAge() && groundState.is(ModTags.Blocks.MUSHROOM_COLONY_GROWABLE_ON) && random.nextInt(4) == 0) {
 			level.setBlock(pos, state.setValue(COLONY_AGE, age + 1), 2);
-			CommonHooks.fireCropGrowPost(level, pos, state);
 		}
 	}
 

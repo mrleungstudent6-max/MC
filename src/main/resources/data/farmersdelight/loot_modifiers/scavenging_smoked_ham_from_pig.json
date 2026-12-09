@@ -2,10 +2,10 @@
   "type": "farmersdelight:add_item",
   "conditions": [
     {
-      "condition": "minecraft:entity_properties",
+      "type": "minecraft:entity_properties",
       "entity": "attacker",
       "predicate": {
-        "equipment": {
+        "minecraft:equipment": {
           "mainhand": {
             "items": "#farmersdelight:tools/knives"
           }
@@ -13,23 +13,23 @@
       }
     },
     {
-      "condition": "minecraft:entity_properties",
+      "type": "minecraft:entity_properties",
       "entity": "this",
       "predicate": {
-        "type": "minecraft:pig"
+        "minecraft:entity_type": "minecraft:pig"
       }
     },
     {
-      "condition": "minecraft:entity_properties",
+      "type": "minecraft:entity_properties",
       "entity": "this",
       "predicate": {
-        "flags": {
+        "minecraft:flags": {
           "is_on_fire": true
         }
       }
     },
     {
-      "condition": "minecraft:random_chance_with_enchanted_bonus",
+      "type": "minecraft:random_chance_with_enchanted_bonus",
       "enchanted_chance": {
         "type": "minecraft:linear",
         "base": 0.6,

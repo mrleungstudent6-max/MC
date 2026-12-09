@@ -83,7 +83,7 @@ public class SkilletBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 				if (!player.isCreative()) {
 					player.setItemSlot(heldSlot, remainderStack);
 				}
-				level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.7F, 1.0F);
+				level.playSound(null, pos, SoundEvents.LANTERN.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.7F, 1.0F);
 				return InteractionResult.SUCCESS;
 			}
 		}
@@ -95,16 +95,7 @@ public class SkilletBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 		return RenderShape.MODEL;
 	}
 
-	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock())) {
-			if (level.getBlockEntity(pos) instanceof SkilletBlockEntity skillet) {
-				Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), skillet.getInventory().getStackInSlot(0));
-			}
-
-			super.onRemove(state, level, pos, newState, isMoving);
-		}
-	}
+	// The skillet contents are dropped by SkilletBlockEntity#preRemoveSideEffects (26.4: onRemove is gone).
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -144,7 +135,7 @@ public class SkilletBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 			return skillet.getSkilletAsItem();
 		}
 
-		return super.getCloneItemStack(level, pos, state);
+		return super.getCloneItemStack(level, pos, state, includeData);
 	}
 
 	@Override
@@ -186,7 +177,7 @@ public class SkilletBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 		}
 	}
 
-	private boolean getTrayState(LevelAccessor world, BlockPos pos) {
+	private boolean getTrayState(LevelReader world, BlockPos pos) {
 		return world.getBlockState(pos.below()).is(ModTags.Blocks.TRAY_HEAT_SOURCES);
 	}
 

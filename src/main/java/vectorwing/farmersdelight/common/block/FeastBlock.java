@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
@@ -106,7 +107,7 @@ public class FeastBlock extends Block
 		int servings = state.getValue(getServingsProperty());
 
 		if (servings == 0) {
-			level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
+			level.playSound(null, pos, SoundEvents.WOOD.breakSound().orElseThrow().value(), SoundSource.PLAYERS, 0.8F, 0.8F);
 			level.destroyBlock(pos, true);
 			return InteractionResult.SUCCESS;
 		}
@@ -115,15 +116,14 @@ public class FeastBlock extends Block
 		ItemStack heldStack = player.getItemInHand(hand);
 
 		if (servings > 0) {
-			if (!serving.hasCraftingRemainingItem() || ItemStack.isSameItem(heldStack, serving.getCraftingRemainingItem())) {
+			ItemStackTemplate remainder = serving.getItem().getCraftingRemainder();
+			if (remainder == null || ItemStack.isSameItem(heldStack, remainder.create())) {
 				level.setBlock(pos, state.setValue(getServingsProperty(), servings - 1), 3);
 				player.awardStat(Stats.ITEM_USED.get(heldStack.getItem()));
-				if (!player.getAbilities().instabuild && serving.hasCraftingRemainingItem()) {
+				if (!player.getAbilities().instabuild && remainder != null) {
 					heldStack.shrink(1);
 				}
-				if (!player.getInventory().add(serving)) {
-					player.drop(serving, false);
-				}
+				player.handleExtraItemsCreatedOnUse(serving);
 				if (level.getBlockState(pos).getValue(getServingsProperty()) == 0 && !this.hasLeftovers) {
 					level.destroyBlock(pos, true);
 				}
@@ -133,7 +133,7 @@ public class FeastBlock extends Block
 				}
 				return InteractionResult.SUCCESS;
 			} else {
-				player.sendOverlayMessage(TextUtils.block("feast.use_container", serving.getCraftingRemainingItem().getHoverName()));
+				player.sendOverlayMessage(TextUtils.block("feast.use_container", remainder.create().getHoverName()));
 			}
 		}
 		return InteractionResult.TRY_WITH_EMPTY_HAND;

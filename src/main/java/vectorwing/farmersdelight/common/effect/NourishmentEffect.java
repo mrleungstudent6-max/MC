@@ -25,10 +25,11 @@ public class NourishmentEffect extends MobEffect
 			FoodData foodData = player.getFoodData();
 			boolean isPlayerHealingWithSaturation =
 					level.getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)
-					&& player.isHurt()
+					&& player.getHealth() < player.getMaxHealth()
 					&& foodData.getSaturationLevel() > 0.0;
 			if (!isPlayerHealingWithSaturation) {
-				foodData.setExhaustion(0);
+				// TODO(port): FoodData#exhaustionLevel is private with no setter in 26.4; needs an accessor mixin (lead) to reset it to 0.
+				// foodData.setExhaustion(0);
 			}
 		}
 

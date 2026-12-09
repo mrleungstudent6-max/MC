@@ -2,18 +2,18 @@
   "type": "farmersdelight:add_item",
   "conditions": [
     {
-      "condition": "minecraft:match_tool",
+      "type": "minecraft:match_tool",
       "predicate": {
         "items": "#farmersdelight:straw_harvesters"
       }
     },
     {
-      "chance": 0.2,
-      "condition": "minecraft:random_chance"
+      "type": "minecraft:random_chance",
+      "chance": 0.2
     },
     {
-      "block": "minecraft:tall_grass",
-      "condition": "minecraft:block_state_property"
+      "type": "minecraft:match_block",
+      "blocks": "minecraft:tall_grass"
     }
   ],
   "item": "farmersdelight:straw"
