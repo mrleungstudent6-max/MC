@@ -67,6 +67,15 @@ public class SelfTest
 		for (String t : new String[]{"farmersdelight:cooking", "farmersdelight:cutting", "minecraft:crafting"})
 			check(byType.getOrDefault(t, 0) > 0, "no recipes of type " + t);
 
+		var fdMods = server.reloadableRegistries().lookup().lookup(vectorwing.farmersdelight.common.loot.modifier.FDLootModifier.REGISTRY_KEY);
+		int fdModCount = fdMods.map(l -> (int) l.listElements().count()).orElse(0);
+		System.out.println("[FD-TEST] FD loot modifiers loaded: " + fdModCount);
+		check(fdModCount >= 20, "FD loot modifiers loaded: " + fdModCount);
+		var biomeMods = server.registryAccess().lookup(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
+		int bm = biomeMods.map(l -> (int) l.listElements().filter(h -> h.key().identifier().getNamespace().equals(FarmersDelight.MODID)).count()).orElse(0);
+		System.out.println("[FD-TEST] FD biome modifiers loaded: " + bm);
+		check(bm >= 3, "FD biome modifiers loaded: " + bm);
+
 		int noLoot = 0;
 		for (var e : BuiltInRegistries.BLOCK.entrySet()) {
 			if (!e.getKey().identifier().getNamespace().equals(FarmersDelight.MODID)) continue;

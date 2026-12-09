@@ -13,7 +13,7 @@
     "#c:crops/potato",
     "#c:foods/berry",
     {
-      "fabric:type": "fabric:difference",
+      "neoforge:ingredient_type": "neoforge:difference",
       "base": "#c:foods/vegetable",
       "subtracted": "minecraft:melon_slice"
     }

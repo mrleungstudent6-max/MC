@@ -14,6 +14,9 @@ logoFile="assets/farmersdelight/logo.png"
 [[mixins]]
 config="farmersdelight.mixins.json"
 
+[[mixins]]
+config="farmersdelight.client.mixins.json"
+
 [[dependencies.farmersdelight]]
 modId="neoforge"
 type="required"

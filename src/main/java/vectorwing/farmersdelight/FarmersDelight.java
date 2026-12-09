@@ -59,6 +59,9 @@ public class FarmersDelight
 		if (key.equals(Registries.MOB_EFFECT)) {
 			ModEffects.NOURISHMENT.hashCode(); // class init registers both effects inside the open registry
 		}
+		if (key.equals(Registries.DISPENSE_BEHAVIOR_TYPE)) {
+			vectorwing.farmersdelight.common.block.entity.dispenser.CuttingBoardDispenseBehavior.register();
+		}
 		if (key.equals(Registries.TRIGGER_TYPE)) {
 			ModAdvancements.init();
 		}
@@ -75,8 +78,5 @@ public class FarmersDelight
 	}
 
 	private static void onCommonSetup(FMLCommonSetupEvent event) {
-		event.enqueueWork(() -> {
-			vectorwing.farmersdelight.common.block.entity.dispenser.CuttingBoardDispenseBehavior.register();
-		});
 	}
 }

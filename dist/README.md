@@ -1,9 +1,9 @@
-# Prebuilt jar (experimental)
+# Farmer's Delight — unofficial NeoForge 26.4 port
 
-`farmersdelight-1.3.4+fabric.26.4.jar` — unofficial Fabric port of Farmer's Delight for Minecraft 26.4.
-Based on https://github.com/vectorwing/FarmersDelight (MIT). Not affiliated with the original author.
+Install: put `farmersdelight-1.3.4+neoforge.26.4.jar` in your `mods` folder (NeoForge 26.4.0.2-beta, Minecraft 26.4, Java 25).
+The Fabric build lives on branch `claude/fabric-26.4-port`.
 
-Requires: Minecraft 26.4, Fabric Loader 0.20.1+, Java 25, Fabric API 0.169.3+26.4.
-
-Status: server side smoke-tested only. The client has never been launched. See ../PORTING.md for known gaps.
-Back up your worlds and test in a throwaway world.
+Tested: dedicated server boots, 185 items / 132 blocks register, recipes, loot modifiers and biome modifiers load,
+all 85 block entities save/load (run with `-Dfd.selftest=true`).
+NOT tested in a real client (no GPU in the build environment): rendering, GUIs, controls, item transfer with hoppers.
+Unofficial; not affiliated with vectorwing.

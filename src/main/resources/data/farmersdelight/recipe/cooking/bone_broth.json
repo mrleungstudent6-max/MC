@@ -4,7 +4,7 @@
   "ingredients": [
     "#c:bones",
     {
-      "fabric:type": "fabric:any",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
         "minecraft:glow_berries",
         "#c:mushrooms",

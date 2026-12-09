@@ -5,7 +5,7 @@
   "ingredients": [
     "#c:crops/cabbage",
     {
-      "fabric:type": "fabric:any",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
         "#c:foods/raw_meat",
         "#c:foods/safe_raw_fish",

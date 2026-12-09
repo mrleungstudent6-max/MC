@@ -6,7 +6,7 @@
     "#c:crops/cabbage",
     "#c:crops/onion",
     {
-      "fabric:type": "fabric:any",
+      "neoforge:ingredient_type": "neoforge:compound",
       "ingredients": [
         "#c:foods/raw_chicken",
         "#c:foods/raw_pork",
