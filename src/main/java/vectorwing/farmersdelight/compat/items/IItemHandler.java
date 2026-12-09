@@ -2,7 +2,11 @@ package vectorwing.farmersdelight.compat.items;
 
 import net.minecraft.world.item.ItemStack;
 
-/** Slot-based inventory view (Fabric stand-in for NeoForge's IItemHandler). */
+/**
+ * Slot-based ItemStack inventory view (the NeoForge 1.21.1 {@code IItemHandler} API, which NeoForge 26.4 replaced with
+ * {@code ResourceHandler<ItemResource>}). Kept for internal block entity / menu / recipe code; external access goes
+ * through {@code Capabilities.Item.BLOCK}, see {@code BlockEntityCapabilities}.
+ */
 public interface IItemHandler
 {
 	int getSlots();
