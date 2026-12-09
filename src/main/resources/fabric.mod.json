@@ -14,8 +14,8 @@
 	"icon": "assets/farmersdelight/logo.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["farmersdelight.FarmersDelight"],
-		"client": ["farmersdelight.client.FarmersDelightClient"]
+		"main": ["vectorwing.farmersdelight.FarmersDelight"],
+		"client": ["vectorwing.farmersdelight.client.FarmersDelightClient"]
 	},
 	"mixins": [
 		"farmersdelight.mixins.json",
