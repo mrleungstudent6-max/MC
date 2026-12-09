@@ -20,5 +20,6 @@ public class ModLootFunctions
 
 	/** Forces class loading (registration happens in the static initializers). */
 	public static void init() {
+		LOOT_FUNCTIONS.register();
 	}
 }

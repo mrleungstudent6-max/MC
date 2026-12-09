@@ -23,5 +23,6 @@ public class ModRecipeSerializers
 
 	/** Forces class loading (registration happens in the static initializers). */
 	public static void init() {
+		RECIPE_SERIALIZERS.register();
 	}
 }

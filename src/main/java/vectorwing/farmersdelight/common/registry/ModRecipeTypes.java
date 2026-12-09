@@ -40,5 +40,7 @@ public class ModRecipeTypes
 
 	/** Forces class loading (registration happens in the static initializers). */
 	public static void init() {
+		RECIPE_BOOK_CATEGORIES.register();
+		RECIPE_TYPES.register();
 	}
 }

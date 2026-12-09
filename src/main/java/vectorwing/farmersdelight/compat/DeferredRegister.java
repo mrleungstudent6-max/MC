@@ -40,32 +40,51 @@ public class DeferredRegister<T>
 		return new DataComponents(registryKey, modId);
 	}
 
-	@SuppressWarnings("unchecked")
+	private record Entry<T>(ResourceKey<T> key, Supplier<? extends T> supplier, DeferredHolder<T, T> holder) {}
+
+	private final java.util.List<Entry<T>> entries = new java.util.ArrayList<>();
+	private boolean registered;
+
+	/** Queues an entry; the object is only built when {@link #register()} runs (like NeoForge's registry event). */
+	@SuppressWarnings({"unchecked", "rawtypes"})
 	public <I extends T> DeferredHolder<T, I> register(String name, Supplier<? extends I> supplier) {
-		ResourceKey<T> key = ResourceKey.create(registryKey, Identifier.fromNamespaceAndPath(modId, name));
-		boolean isBlock = registryKey.equals(Registries.BLOCK);
-		boolean isItem = registryKey.equals(Registries.ITEM);
-		if (isBlock) PendingIds.block = (ResourceKey<Block>) (ResourceKey<?>) key;
-		if (isItem) PendingIds.item = (ResourceKey<Item>) (ResourceKey<?>) key;
-		try {
-			I value = supplier.get();
-			Holder.Reference<I> holder = Registry.registerForHolder(registry, key, value);
-			return new DeferredHolder<>(key, holder);
-		} finally {
-			if (isBlock) PendingIds.block = null;
-			if (isItem) PendingIds.item = null;
+		if (registered) {
+			throw new IllegalStateException("Cannot queue " + name + ": " + registryKey + " already registered");
 		}
+		ResourceKey<T> key = ResourceKey.create(registryKey, Identifier.fromNamespaceAndPath(modId, name));
+		DeferredHolder<T, I> holder = new DeferredHolder<>(key);
+		entries.add(new Entry(key, supplier, holder));
+		return holder;
 	}
 
-	/** For call sites that need a vanilla Holder (e.g. mob effects). */
+	/** Registers a value immediately and returns the vanilla Holder (for call sites that need one, e.g. mob effects). */
 	@SuppressWarnings("unchecked")
 	public <I extends T> Holder<T> registerHolder(String name, Supplier<? extends I> supplier) {
-		// The holder is a registry reference of the registry's element type; only the generic view is narrowed.
-		return (Holder<T>) (Holder<?>) register(name, supplier).holder();
+		ResourceKey<T> key = ResourceKey.create(registryKey, Identifier.fromNamespaceAndPath(modId, name));
+		return (Holder<T>) Registry.registerForHolder(registry, key, supplier.get());
 	}
 
+	/** Builds and registers every queued entry, in queue order. Safe to call once. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
 	public void register() {
-		// no-op: kept so ported code that calls register(bus) style hooks still reads naturally
+		if (registered) {
+			return;
+		}
+		registered = true;
+		boolean isBlock = registryKey.equals(Registries.BLOCK);
+		boolean isItem = registryKey.equals(Registries.ITEM);
+		for (Entry<T> entry : entries) {
+			if (isBlock) PendingIds.block = (ResourceKey<Block>) (ResourceKey<?>) entry.key();
+			if (isItem) PendingIds.item = (ResourceKey<Item>) (ResourceKey<?>) entry.key();
+			try {
+				Holder.Reference ref = Registry.registerForHolder(registry, entry.key(), entry.supplier().get());
+				((DeferredHolder) entry.holder()).bind(ref);
+			} finally {
+				PendingIds.block = null;
+				PendingIds.item = null;
+			}
+		}
+		entries.clear();
 	}
 
 	public static class DataComponents extends DeferredRegister<DataComponentType<?>>

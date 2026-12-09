@@ -37,6 +37,11 @@ public class ModBlocks
 		return (state) -> state.getValue(FeastBlock.SERVINGS) * 3;
 	}
 
+	/** Equivalent of vanilla wheat's properties, minus its age-dependent map color (these blocks lack wheat's AGE property). */
+	private static Block.Properties cropProperties() {
+		return Block.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
+	}
+
 	private static Block.Properties feastProperties() {
 		return BlockBehaviour.Properties.of().forceSolidOn().strength(0.5F).mapColor(MapColor.WOOD).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.POPPED);
 	}
@@ -311,19 +316,19 @@ public class ModBlocks
 
 	// Crops
 	public static final Supplier<Block> CABBAGE_CROP = BLOCKS.register("cabbages",
-			() -> new CabbageBlock(Block.Properties.ofFullCopy(Blocks.WHEAT)));
+			() -> new CabbageBlock(cropProperties()));
 	public static final Supplier<Block> ONION_CROP = BLOCKS.register("onions",
-			() -> new OnionBlock(Block.Properties.ofFullCopy(Blocks.WHEAT)));
+			() -> new OnionBlock(cropProperties()));
 	public static final Supplier<Block> BUDDING_TOMATO_CROP = BLOCKS.register("budding_tomatoes",
-			() -> new BuddingTomatoBlock(Block.Properties.ofFullCopy(Blocks.WHEAT)));
+			() -> new BuddingTomatoBlock(cropProperties()));
 	public static final DeferredHolder<Block, TomatoBlock> TOMATO_CROP = BLOCKS.register("tomatoes",
 			() -> new TomatoBlock(Block.Properties.of().noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP)));
 	public static final DeferredHolder<Block, HangingTomatoBlock> TOMATO_CROP_ON_ROPE = BLOCKS.register("tomatoes_on_rope",
 			() -> new HangingTomatoBlock(Block.Properties.ofFullCopy(ModBlocks.TOMATO_CROP.get()).pushReaction(PushReaction.PUSH_PULL)));
 	public static final Supplier<Block> RICE_CROP = BLOCKS.register("rice",
-			() -> new RiceBlock(Block.Properties.ofFullCopy(Blocks.WHEAT).strength(0.2F)));
+			() -> new RiceBlock(cropProperties().strength(0.2F)));
 	public static final Supplier<Block> RICE_CROP_PANICLES = BLOCKS.register("rice_panicles",
-			() -> new RicePaniclesBlock(Block.Properties.ofFullCopy(Blocks.WHEAT)));
+			() -> new RicePaniclesBlock(cropProperties()));
 
 	// Feasts
 	public static final Supplier<Block> ROAST_CHICKEN_BLOCK = BLOCKS.register("roast_chicken_block",
