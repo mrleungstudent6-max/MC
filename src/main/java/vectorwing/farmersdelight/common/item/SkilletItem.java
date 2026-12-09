@@ -62,7 +62,7 @@ public class SkilletItem extends BlockItem
 	}
 
 	@Override
-	public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		if (oldStack.get(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get())
 			!= newStack.get(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get()) ||
 			oldStack.get(ModDataComponents.COOKING_TIME_LENGTH.get())
@@ -72,7 +72,7 @@ public class SkilletItem extends BlockItem
 			return false;
 		}
 
-		return super.allowComponentsUpdateAnimation(player, hand, oldStack, newStack);
+		return super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
 	}
 
 	public static ItemAttributeModifiers createAttributes(ToolMaterial tier, float attackDamage, float attackSpeed) {

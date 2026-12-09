@@ -39,6 +39,6 @@ public final class ModNetworking
 	}
 
 	public static void sendRichSoilBoostParticles(ServerLevel level, BlockPos pos) {
-		PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(pos), new RichSoilBoostParticlesPayload(pos));
+		PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(pos), new RichSoilBoostParticlesPayload(pos));
 	}
 }

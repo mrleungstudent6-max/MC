@@ -76,7 +76,7 @@ public class CookingPotBlock extends Block implements SimpleWaterloggedBlock, En
 					player.handleExtraItemsCreatedOnUse(servingStack);
 					level.playSound(null, pos, ModSounds.BLOCK_FOOD_TAKE_PORTION.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 				} else {
-					player.openMenu(cookingPot); // TODO(port): CookingPotBlockEntity must provide extra opening data (pos) via Fabric ExtendedScreenHandlerFactory
+					player.openMenu(cookingPot);
 				}
 			}
 			return InteractionResult.SUCCESS;

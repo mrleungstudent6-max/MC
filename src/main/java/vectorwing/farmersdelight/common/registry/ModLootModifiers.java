@@ -6,7 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import vectorwing.farmersdelight.FarmersDelight;
@@ -21,8 +21,8 @@ public class ModLootModifiers
 {
 	public static final MapCodec<ApplyAll> APPLY_ALL_CODEC = MapCodec.unit(new ApplyAll());
 
-	public static void registerDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
-		event.dataPackRegistry(FDLootModifier.REGISTRY_KEY, FDLootModifier.CODEC);
+	public static void registerDataPackRegistry(NewDatapackRegistryEvent event) {
+		event.reloadableRegistry(FDLootModifier.REGISTRY_KEY, FDLootModifier.CODEC);
 	}
 
 	public static void registerSerializers(RegisterEvent event) {
@@ -36,7 +36,7 @@ public class ModLootModifiers
 		public ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
 			var server = context.getLevel().getServer();
 			if (server == null) return generatedLoot;
-			var lookup = server.registryAccess().lookup(FDLootModifier.REGISTRY_KEY);
+			var lookup = server.reloadableRegistries().lookup().lookup(FDLootModifier.REGISTRY_KEY);
 			if (lookup.isEmpty()) return generatedLoot;
 			lookup.get().listElements().forEach(holder -> {
 				try {
@@ -46,6 +46,11 @@ public class ModLootModifiers
 				}
 			});
 			return generatedLoot;
+		}
+
+		@Override
+		public int priority() {
+			return DEFAULT_PRIORITY;
 		}
 
 		@Override

@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -66,7 +65,7 @@ import java.util.Optional;
 
 import static java.util.Map.entry;
 
-public class CookingPotBlockEntity extends SyncedBlockEntity implements ExtendedMenuProvider<BlockPos>, HeatableBlockEntity, Nameable, RecipeCraftingHolder, Clearable
+public class CookingPotBlockEntity extends SyncedBlockEntity implements net.minecraft.world.MenuProvider, HeatableBlockEntity, Nameable, RecipeCraftingHolder, Clearable
 {
 	public static final int MEAL_DISPLAY_SLOT = 6;
 	public static final int CONTAINER_SLOT = 7;
@@ -494,16 +493,13 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements Extended
 	}
 
 	@Override
-	public AbstractContainerMenu createMenu(int id, Inventory player, Player entity) {
-		return new CookingPotMenu(id, player, this, cookingPotData);
+	public void writeClientSideData(net.minecraft.server.level.ServerPlayer player, AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buf) {
+		buf.writeBlockPos(worldPosition);
 	}
 
-	/**
-	 * Extra menu-opening data for the Fabric {@code ExtendedMenuType}: the client menu looks the pot up by position.
-	 */
 	@Override
-	public BlockPos getScreenOpeningData(ServerPlayer player) {
-		return worldPosition;
+	public AbstractContainerMenu createMenu(int id, Inventory player, Player entity) {
+		return new CookingPotMenu(id, player, this, cookingPotData);
 	}
 
 	@Override
