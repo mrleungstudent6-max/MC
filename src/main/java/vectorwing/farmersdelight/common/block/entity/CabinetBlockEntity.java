@@ -1,10 +1,8 @@
 package vectorwing.farmersdelight.common.block.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -19,37 +17,39 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import vectorwing.farmersdelight.compat.items.InvWrapper;
-import vectorwing.farmersdelight.FarmersDelight;
+
+import java.util.List;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import vectorwing.farmersdelight.common.block.CabinetBlock;
 import vectorwing.farmersdelight.common.registry.ModBlockEntityTypes;
 import vectorwing.farmersdelight.common.registry.ModSounds;
 import vectorwing.farmersdelight.common.utility.TextUtils;
 
-@EventBusSubscriber(modid = FarmersDelight.MODID)
 public class CabinetBlockEntity extends RandomizableContainerBlockEntity
 {
 	private NonNullList<ItemStack> contents = NonNullList.withSize(27, ItemStack.EMPTY);
 	private ContainerOpenersCounter openersCounter = new ContainerOpenersCounter()
 	{
+		@Override
 		protected void onOpen(Level level, BlockPos pos, BlockState state) {
 			CabinetBlockEntity.this.playSound(state, ModSounds.BLOCK_CABINET_OPEN.get());
 			CabinetBlockEntity.this.updateBlockState(state, true);
 		}
 
+		@Override
 		protected void onClose(Level level, BlockPos pos, BlockState state) {
 			CabinetBlockEntity.this.playSound(state, ModSounds.BLOCK_CABINET_CLOSE.get());
 			CabinetBlockEntity.this.updateBlockState(state, false);
 		}
 
+		@Override
 		protected void openerCountChanged(Level level, BlockPos pos, BlockState sta, int arg1, int arg2) {
 		}
 
-		protected boolean isOwnContainer(Player p_155060_) {
+		@Override
+		public boolean isOwnContainer(Player p_155060_) {
 			if (p_155060_.containerMenu instanceof ChestMenu) {
 				Container container = ((ChestMenu) p_155060_.containerMenu).getContainer();
 				return container == CabinetBlockEntity.this;
@@ -63,29 +63,22 @@ public class CabinetBlockEntity extends RandomizableContainerBlockEntity
 		super(ModBlockEntityTypes.CABINET.get(), pos, state);
 	}
 
-	@SubscribeEvent
-	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
-				ModBlockEntityTypes.CABINET.get(),
-				(be, context) -> new InvWrapper(be)
-		);
-	}
+	// Item transfer: Fabric's Transfer API wraps every vanilla Container block entity automatically (no capability needed).
 
 	@Override
-	public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-		super.saveAdditional(compound, registries);
-		if (!trySaveLootTable(compound)) {
-			ContainerHelper.saveAllItems(compound, contents, registries);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		if (!trySaveLootTable(output)) {
+			ContainerHelper.saveAllItems(output, contents);
 		}
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-		super.loadAdditional(compound, registries);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
 		contents = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-		if (!tryLoadLootTable(compound)) {
-			ContainerHelper.loadAllItems(compound, contents, registries);
+		if (!tryLoadLootTable(input)) {
+			ContainerHelper.loadAllItems(input, contents);
 		}
 	}
 
@@ -114,16 +107,24 @@ public class CabinetBlockEntity extends RandomizableContainerBlockEntity
 		return ChestMenu.threeRows(id, player, this);
 	}
 
-	public void startOpen(Player pPlayer) {
-		if (level != null && !this.remove && !pPlayer.isSpectator()) {
-			this.openersCounter.incrementOpeners(pPlayer, level, this.getBlockPos(), this.getBlockState());
+	@Override
+	public void startOpen(ContainerUser containerUser) {
+		if (level != null && !this.remove && !containerUser.getLivingEntity().isSpectator()) {
+			this.openersCounter.incrementOpeners(containerUser.getLivingEntity(), level, this.getBlockPos(), this.getBlockState(), containerUser.getContainerInteractionRange());
 		}
 	}
 
-	public void stopOpen(Player pPlayer) {
-		if (level != null && !this.remove && !pPlayer.isSpectator()) {
-			this.openersCounter.decrementOpeners(pPlayer, level, this.getBlockPos(), this.getBlockState());
+	@Override
+	public void stopOpen(ContainerUser containerUser) {
+		if (level != null && !this.remove && !containerUser.getLivingEntity().isSpectator()) {
+			this.openersCounter.decrementOpeners(containerUser.getLivingEntity(), level, this.getBlockPos(), this.getBlockState());
 		}
+	}
+
+	@Override
+	public List<ContainerUser> getEntitiesWithContainerOpen() {
+		if (level == null) return List.of();
+		return this.openersCounter.getEntitiesWithContainerOpen(level, this.getBlockPos());
 	}
 
 	public void recheckOpen() {

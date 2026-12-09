@@ -1,7 +1,11 @@
 package vectorwing.farmersdelight.common.crafting;
 
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -9,14 +13,27 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.Tags;
 import vectorwing.farmersdelight.common.registry.ModItems;
-import vectorwing.farmersdelight.common.registry.ModRecipeSerializers;
 
+/** JSON: {@code {"type": "farmersdelight:dough", "category"?: "misc"}}. Water buckets: {@code #c:buckets/water}. */
 public class DoughRecipe extends CustomRecipe
 {
+	public static final MapCodec<DoughRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+			CraftingBookCategory.CODEC.optionalFieldOf("category", CraftingBookCategory.MISC).forGetter(DoughRecipe::category)
+	).apply(inst, DoughRecipe::new));
+	public static final StreamCodec<RegistryFriendlyByteBuf, DoughRecipe> STREAM_CODEC = StreamCodec.composite(
+			CraftingBookCategory.STREAM_CODEC, DoughRecipe::category, DoughRecipe::new);
+	public static final RecipeSerializer<DoughRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+	private final CraftingBookCategory category;
+
 	public DoughRecipe(CraftingBookCategory category) {
-		super(category);
+		this.category = category;
+	}
+
+	@Override
+	public CraftingBookCategory category() {
+		return this.category;
 	}
 
 	@Override
@@ -31,7 +48,7 @@ public class DoughRecipe extends CustomRecipe
 					if (!wheatStack.isEmpty()) return false;
 					wheatStack = selectedStack;
 				} else {
-					if (!selectedStack.is(Tags.Items.BUCKETS_WATER)) {
+					if (!selectedStack.is(ConventionalItemTags.WATER_BUCKETS)) {
 						return false;
 					}
 					waterStack = selectedStack;
@@ -43,7 +60,7 @@ public class DoughRecipe extends CustomRecipe
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput container, HolderLookup.Provider registryAccess) {
+	public ItemStack assemble(CraftingInput container) {
 		return new ItemStack(ModItems.WHEAT_DOUGH.get());
 	}
 
@@ -53,7 +70,7 @@ public class DoughRecipe extends CustomRecipe
 
 		for (int index = 0; index < remainders.size(); ++index) {
 			ItemStack selectedStack = container.getItem(index);
-			if (selectedStack.is(Tags.Items.BUCKETS_WATER)) {
+			if (selectedStack.is(ConventionalItemTags.WATER_BUCKETS)) {
 				remainders.set(index, selectedStack.copy());
 			}
 		}
@@ -62,12 +79,7 @@ public class DoughRecipe extends CustomRecipe
 	}
 
 	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return width >= 2 && height >= 2;
-	}
-
-	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModRecipeSerializers.DOUGH.get();
+	public RecipeSerializer<DoughRecipe> getSerializer() {
+		return SERIALIZER;
 	}
 }

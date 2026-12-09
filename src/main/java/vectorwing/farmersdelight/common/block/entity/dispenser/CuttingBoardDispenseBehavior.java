@@ -1,55 +1,77 @@
 package vectorwing.farmersdelight.common.block.entity.dispenser;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
-import net.minecraft.world.item.Item;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import vectorwing.farmersdelight.FarmersDelight;
+import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.block.CuttingBoardBlock;
 import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Uses the given item as a tool when facing a Cutting Board.
+ * Uses the dispensed item as a tool when the dispenser faces a Cutting Board.
+ * <p>
+ * 26.4: dispenser behaviours are data-driven lists ({@code DataComponents.DISPENSE_BEHAVIOR} pointing into the
+ * {@code dispense_behavior} registry). This behaviour is registered as the type {@code farmersdelight:cutting_board}
+ * so data packs can reference it, and {@link #prependTo(List)} lets a {@code DispenserBlock#getDispenseMethods} hook
+ * put it in front of every item's own behaviours (upstream applied it to any item facing a cutting board).
+ * When the dispenser does not face a cutting board it returns {@code failure()}, so the next behaviour in the list runs.
  */
-public class CuttingBoardDispenseBehavior extends OptionalDispenseItemBehavior
+public class CuttingBoardDispenseBehavior implements DispenseBehavior
 {
-	private static final HashMap<Item, DispenseItemBehavior> DISPENSE_ITEM_BEHAVIOR_HASH_MAP = new HashMap<>();
 	public static final CuttingBoardDispenseBehavior INSTANCE = new CuttingBoardDispenseBehavior();
+	public static final MapCodec<CuttingBoardDispenseBehavior> MAP_CODEC = MapCodec.unit(INSTANCE);
+	public static final Identifier TYPE_ID = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "cutting_board");
 
-	public static void registerBehaviour(Item item, CuttingBoardDispenseBehavior behavior) {
-		DISPENSE_ITEM_BEHAVIOR_HASH_MAP.put(item, DispenserBlock.DISPENSER_REGISTRY.get(item)); // Save the old behaviours so they can be used later
-		DispenserBlock.registerBehavior(item, behavior);
+	private CuttingBoardDispenseBehavior() {
+	}
+
+	public static void register() {
+		Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, TYPE_ID, MAP_CODEC);
+	}
+
+	/**
+	 * Returns {@code behaviors} with this behaviour in front, if the config option is enabled.
+	 */
+	public static List<DispenseBehavior> prependTo(List<DispenseBehavior> behaviors) {
+		if (!Configuration.ENABLE_DISPENSER_TOOLS_CUTTING_BOARD.get() || behaviors.contains(INSTANCE)) {
+			return behaviors;
+		}
+		List<DispenseBehavior> result = new ArrayList<>(behaviors.size() + 1);
+		result.add(INSTANCE);
+		result.addAll(behaviors);
+		return result;
 	}
 
 	@Override
-	public final ItemStack dispense(BlockSource source, ItemStack stack) {
-		if (tryDispenseStackOnCuttingBoard(source, stack)) {
-			this.playSound(source); // I added this because i completely overrode the super implementation which had the sounds.
-			this.playAnimation(source, source.state().getValue(DispenserBlock.FACING)); // see above, same reasoning
-			return stack;
-		}
-		return DISPENSE_ITEM_BEHAVIOR_HASH_MAP.get(stack.getItem()).dispense(source, stack); // Not targetted on cutting board, use vanilla/other mods behaviour
-	}
-
-	public boolean tryDispenseStackOnCuttingBoard(BlockSource source, ItemStack stack) {
-		setSuccess(false);
-		Level level = source.level();
+	public DispenseResult execute(BlockSource source, ItemStack dispensed) {
+		ServerLevel level = source.level();
 		BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
 		BlockState state = level.getBlockState(pos);
-		Block block = state.getBlock();
-		if (block instanceof CuttingBoardBlock && level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard) {
-			if (!cuttingBoard.isEmpty() && cuttingBoard.processStoredItemUsingTool(stack, null)) {
-				setSuccess(true);
-			}
-			return true;
+		if (!(state.getBlock() instanceof CuttingBoardBlock) || !(level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard)) {
+			// Not targeted at a cutting board: let vanilla / other behaviours handle the item.
+			return DispenseResult.failure();
 		}
-		return false;
+		if (!cuttingBoard.isEmpty() && cuttingBoard.processStoredItemUsingTool(dispensed, null)) {
+			return DispenseResult.success(dispensed);
+		}
+		// Facing a cutting board but nothing to process: upstream kept the item and played the failure sound.
+		return DispenseResult.stoppingFailure();
+	}
+
+	@Override
+	public MapCodec<? extends DispenseBehavior> codec() {
+		return MAP_CODEC;
 	}
 }

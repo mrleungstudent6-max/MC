@@ -1,17 +1,18 @@
 package vectorwing.farmersdelight.common.block.entity.container;
 
 
-import com.mojang.datafixers.util.Pair;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 import vectorwing.farmersdelight.compat.items.ItemStackHandler;
 import vectorwing.farmersdelight.compat.items.SlotItemHandler;
 import vectorwing.farmersdelight.compat.items.RecipeWrapper;
@@ -22,11 +23,17 @@ import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModMenuTypes;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
-public class CookingPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPotRecipe>
+public class CookingPotMenu extends RecipeBookMenu
 {
-	public static final Identifier EMPTY_CONTAINER_SLOT_BOWL = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "item/empty_container_slot_bowl");
+	/**
+	 * 26.4: empty-slot icons are GUI sprites (gui atlas, {@code textures/gui/sprites/...}), no longer block-atlas textures.
+	 * The texture must live at {@code assets/farmersdelight/textures/gui/sprites/container/slot/empty_container_slot_bowl.png}.
+	 */
+	public static final Identifier EMPTY_CONTAINER_SLOT_BOWL = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "container/slot/empty_container_slot_bowl");
 
 	public static final int INDEX_MEAL = 6;
 	public static final int INDEX_CONTAINER = 7;
@@ -38,8 +45,11 @@ public class CookingPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPotReci
 	private final ContainerLevelAccess canInteractWithCallable;
 	protected final Level level;
 
-	public CookingPotMenu(final int windowId, final Inventory playerInventory, final FriendlyByteBuf data) {
-		this(windowId, playerInventory, getBlockEntity(playerInventory, data), new SimpleContainerData(4));
+	/**
+	 * Client-side constructor, used by the Fabric {@code ExtendedMenuType}: the opening data is the pot's position.
+	 */
+	public CookingPotMenu(final int windowId, final Inventory playerInventory, final BlockPos pos) {
+		this(windowId, playerInventory, getBlockEntity(playerInventory, pos), new SimpleContainerData(4));
 	}
 
 	public CookingPotMenu(final int windowId, final Inventory playerInventory, final CookingPotBlockEntity blockEntity, ContainerData cookingPotData) {
@@ -48,7 +58,7 @@ public class CookingPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPotReci
 		this.inventory = blockEntity.getInventory();
 		this.cookingPotData = cookingPotData;
 		this.level = playerInventory.player.level();
-		this.canInteractWithCallable = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
+		this.canInteractWithCallable = ContainerLevelAccess.create(Objects.requireNonNull(blockEntity.getLevel()), blockEntity.getBlockPos());
 
 		// Ingredient Slots - 2 Rows x 3 Columns
 		int startX = 8;
@@ -70,8 +80,9 @@ public class CookingPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPotReci
 		// Bowl Input
 		this.addSlot(new SlotItemHandler(inventory, 7, 92, 55)
 		{
-			public Pair<Identifier, Identifier> getNoItemIcon() {
-				return Pair.of(InventoryMenu.BLOCK_ATLAS, EMPTY_CONTAINER_SLOT_BOWL);
+			@Override
+			public @Nullable Identifier getNoItemIcon() {
+				return EMPTY_CONTAINER_SLOT_BOWL;
 			}
 		});
 
@@ -83,22 +94,22 @@ public class CookingPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPotReci
 		for (int row = 0; row < 3; ++row) {
 			for (int column = 0; column < 9; ++column) {
 				this.addSlot(new Slot(playerInventory, 9 + (row * 9) + column, startX + (column * borderSlotSize),
-						startPlayerInvY + (row * borderSlotSize)));
+						startPlayerInvY + (row * borderSlotSize), Slot.Section.INVENTORY));
 			}
 		}
 
 		// Hotbar
 		for (int column = 0; column < 9; ++column) {
-			this.addSlot(new Slot(playerInventory, column, startX + (column * borderSlotSize), 142));
+			this.addSlot(new Slot(playerInventory, column, startX + (column * borderSlotSize), 142, Slot.Section.HOTBAR));
 		}
 
 		this.addDataSlots(cookingPotData);
 	}
 
-	private static CookingPotBlockEntity getBlockEntity(final Inventory playerInventory, final FriendlyByteBuf data) {
+	private static CookingPotBlockEntity getBlockEntity(final Inventory playerInventory, final BlockPos pos) {
 		Objects.requireNonNull(playerInventory, "playerInventory cannot be null");
-		Objects.requireNonNull(data, "data cannot be null");
-		final BlockEntity blockEntity = playerInventory.player.level().getBlockEntity(data.readBlockPos());
+		Objects.requireNonNull(pos, "pos cannot be null");
+		final BlockEntity blockEntity = playerInventory.player.level().getBlockEntity(pos);
 		if (blockEntity instanceof CookingPotBlockEntity cookingPot) {
 			return cookingPot;
 		}
@@ -160,52 +171,55 @@ public class CookingPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPotReci
 		return blockEntity.isHeated();
 	}
 
+	// -- Recipe book (26.4: non-generic RecipeBookMenu). The client recipe book ships disabled (blueprint section 5);
+	// this server side placement is kept so the book can be enabled later without menu changes. --
+
 	@Override
-	public void fillCraftSlotsStackedContents(StackedContents helper) {
+	public void fillCraftSlotsStackedContents(StackedItemContents helper) {
 		for (int i = 0; i < inventory.getSlots(); i++) {
 			helper.accountSimpleStack(inventory.getStackInSlot(i));
 		}
 	}
 
 	@Override
-	public void clearCraftingContent() {
-		for (int i = 0; i < 6; i++) {
-			this.inventory.setStackInSlot(i, ItemStack.EMPTY);
+	@SuppressWarnings("unchecked")
+	public RecipeBookMenu.PostPlaceAction handlePlacement(boolean useMaxItems, boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, ServerLevel serverLevel, Inventory playerInventory) {
+		if (!(recipe.value() instanceof CookingPotRecipe)) {
+			return RecipeBookMenu.PostPlaceAction.NOTHING;
 		}
+		RecipeHolder<CookingPotRecipe> typedRecipe = (RecipeHolder<CookingPotRecipe>) recipe;
+		List<Slot> inputSlots = new ArrayList<>(INDEX_MEAL);
+		for (int i = 0; i < INDEX_MEAL; i++) {
+			inputSlots.add(this.getSlot(i));
+		}
+		// TODO(verify): ServerPlaceRecipe behaviour with a 3x2 shapeless grid backed by SlotItemHandler slots is untested.
+		return net.minecraft.recipebook.ServerPlaceRecipe.placeRecipe(new net.minecraft.recipebook.ServerPlaceRecipe.CraftingMenuAccess<CookingPotRecipe>()
+		{
+			@Override
+			public void fillCraftSlotsStackedContents(StackedItemContents stackedContents) {
+				CookingPotMenu.this.fillCraftSlotsStackedContents(stackedContents);
+			}
+
+			@Override
+			public void clearCraftingContent() {
+				for (int i = 0; i < INDEX_MEAL; i++) {
+					CookingPotMenu.this.inventory.setStackInSlot(i, ItemStack.EMPTY);
+				}
+			}
+
+			@Override
+			public boolean recipeMatches(RecipeHolder<CookingPotRecipe> holder) {
+				return holder.value().matches(new RecipeWrapper(inventory), serverLevel);
+			}
+		}, 3, 2, inputSlots, inputSlots, playerInventory, typedRecipe, useMaxItems, allowDroppingItemsToClear);
 	}
 
-	@Override
-	public boolean recipeMatches(RecipeHolder<CookingPotRecipe> recipe) {
-		return recipe.value().matches(new RecipeWrapper(inventory), level);
-	}
-
-	@Override
-	public int getResultSlotIndex() {
-		return 7;
-	}
-
-	@Override
-	public int getGridWidth() {
-		return 3;
-	}
-
-	@Override
-	public int getGridHeight() {
-		return 2;
-	}
-
-	@Override
-	public int getSize() {
-		return 7;
-	}
-
+	/**
+	 * 26.4's RecipeBookType is a closed vanilla enum (no enum extension on Fabric), so the furnace type is reused
+	 * as a deliberate shortcut (blueprint section 5): open/filter state is shared with the furnace book.
+	 */
 	@Override
 	public RecipeBookType getRecipeBookType() {
-		return RecipeBookType.valueOf("FARMERSDELIGHT_COOKING");
-	}
-
-	@Override
-	public boolean shouldMoveToInventory(int slot) {
-		return slot < (getGridWidth() * getGridHeight());
+		return RecipeBookType.FURNACE;
 	}
 }

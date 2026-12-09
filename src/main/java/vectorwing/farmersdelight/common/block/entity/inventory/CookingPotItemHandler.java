@@ -4,7 +4,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import vectorwing.farmersdelight.compat.items.IItemHandler;
 
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import vectorwing.farmersdelight.compat.items.HandlerSlotStorage;
+
+import java.util.List;
 
 public class CookingPotItemHandler implements IItemHandler
 {
@@ -53,6 +61,22 @@ public class CookingPotItemHandler implements IItemHandler
 		} else {
 			return slot == SLOT_MEAL_OUTPUT ? itemHandler.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
 		}
+	}
+
+	/**
+	 * Fabric Transfer API equivalent of this handler's sided rules (replaces the NeoForge capability):
+	 * from the top (or no side), ingredient slots 0-5 can be inserted and extracted;
+	 * from any other side, only the container slot (7) accepts insertion and only the meal output slot (8) can be extracted.
+	 *
+	 * @param slots one storage per pot slot, in slot order (see {@code HandlerStorage#slots})
+	 */
+	public static Storage<ItemVariant> createStorage(List<HandlerSlotStorage> slots, @Nullable Direction side) {
+		if (side == null || side.equals(Direction.UP)) {
+			return new CombinedStorage<>(slots.subList(0, SLOTS_INPUT));
+		}
+		return new CombinedStorage<>(List.of(
+				FilteringStorage.insertOnlyOf(slots.get(SLOT_CONTAINER_INPUT)),
+				FilteringStorage.extractOnlyOf(slots.get(SLOT_MEAL_OUTPUT))));
 	}
 
 	@Override

@@ -1,8 +1,12 @@
 package vectorwing.farmersdelight.common.crafting;
 
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -10,12 +14,26 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 import vectorwing.farmersdelight.common.registry.ModItems;
-import vectorwing.farmersdelight.common.registry.ModRecipeSerializers;
 
+/** JSON: {@code {"type": "farmersdelight:food_serving", "category"?: "misc"}}. */
 public class FoodServingRecipe extends CustomRecipe
 {
+	public static final MapCodec<FoodServingRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+			CraftingBookCategory.CODEC.optionalFieldOf("category", CraftingBookCategory.MISC).forGetter(FoodServingRecipe::category)
+	).apply(inst, FoodServingRecipe::new));
+	public static final StreamCodec<RegistryFriendlyByteBuf, FoodServingRecipe> STREAM_CODEC = StreamCodec.composite(
+			CraftingBookCategory.STREAM_CODEC, FoodServingRecipe::category, FoodServingRecipe::new);
+	public static final RecipeSerializer<FoodServingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+	private final CraftingBookCategory category;
+
 	public FoodServingRecipe(CraftingBookCategory category) {
-		super(category);
+		this.category = category;
+	}
+
+	@Override
+	public CraftingBookCategory category() {
+		return this.category;
 	}
 
 	@Override
@@ -47,7 +65,7 @@ public class FoodServingRecipe extends CustomRecipe
 	}
 
 	@Override
-	public ItemStack assemble(CraftingInput input, HolderLookup.Provider access) {
+	public ItemStack assemble(CraftingInput input) {
 		for (int i = 0; i < input.size(); ++i) {
 			ItemStack selectedStack = input.getItem(i);
 			if (!selectedStack.isEmpty() && selectedStack.is(ModItems.COOKING_POT.get())) {
@@ -66,11 +84,13 @@ public class FoodServingRecipe extends CustomRecipe
 
 		for (int i = 0; i < remainders.size(); ++i) {
 			ItemStack selectedStack = input.getItem(i);
-			if (selectedStack.hasCraftingRemainingItem()) {
-				remainders.set(i, selectedStack.getCraftingRemainingItem());
+			ItemStackTemplate remainder = selectedStack.getItem().getCraftingRemainder();
+			if (remainder != null) {
+				remainders.set(i, remainder.create());
 			} else if (selectedStack.is(ModItems.COOKING_POT.get())) {
-				CookingPotBlockEntity.takeServingFromItem(selectedStack);
+				// Upstream mutated the input stack before copying; taking the serving from the copy gives the same remainder.
 				ItemStack newCookingPotStack = selectedStack.copy();
+				CookingPotBlockEntity.takeServingFromItem(newCookingPotStack);
 				newCookingPotStack.setCount(1);
 				remainders.set(i, newCookingPotStack);
 				break;
@@ -81,12 +101,7 @@ public class FoodServingRecipe extends CustomRecipe
 	}
 
 	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return width >= 2 && height >= 2;
-	}
-
-	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return ModRecipeSerializers.FOOD_SERVING.get();
+	public RecipeSerializer<FoodServingRecipe> getSerializer() {
+		return SERIALIZER;
 	}
 }

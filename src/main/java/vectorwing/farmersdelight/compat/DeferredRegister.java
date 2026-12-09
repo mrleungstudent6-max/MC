@@ -58,8 +58,10 @@ public class DeferredRegister<T>
 	}
 
 	/** For call sites that need a vanilla Holder (e.g. mob effects). */
+	@SuppressWarnings("unchecked")
 	public <I extends T> Holder<T> registerHolder(String name, Supplier<? extends I> supplier) {
-		return register(name, supplier).holder().unwrap().map(k -> registry.getOrThrow(k), v -> Holder.direct(v));
+		// The holder is a registry reference of the registry's element type; only the generic view is narrowed.
+		return (Holder<T>) (Holder<?>) register(name, supplier).holder();
 	}
 
 	public void register() {

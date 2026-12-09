@@ -1,0 +1,27 @@
+package vectorwing.farmersdelight.common.network.payload;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import vectorwing.farmersdelight.FarmersDelight;
+
+/**
+ * Server to client: show bone-meal style growth particles for a rich-soil growth boost at {@code pos}.
+ */
+public record RichSoilBoostParticlesPayload(BlockPos pos) implements CustomPacketPayload
+{
+	public static final Identifier ID = Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "rich_soil_boost_particles");
+	public static final Type<RichSoilBoostParticlesPayload> TYPE = new Type<>(ID);
+	public static final StreamCodec<RegistryFriendlyByteBuf, RichSoilBoostParticlesPayload> STREAM_CODEC = StreamCodec.composite(
+			BlockPos.STREAM_CODEC,
+			RichSoilBoostParticlesPayload::pos,
+			RichSoilBoostParticlesPayload::new
+	);
+
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
+	}
+}

@@ -11,9 +11,10 @@ import vectorwing.farmersdelight.common.registry.ModBlockEntityTypes;
 public class CanvasSignBlockEntity extends SignBlockEntity
 {
 	public CanvasSignBlockEntity(BlockPos pos, BlockState state) {
-		super(pos, state);
+		super(ModBlockEntityTypes.CANVAS_SIGN.get(), pos, state);
 		if (state.getBlock() instanceof CanvasSign canvasSign && canvasSign.isDarkBackground()) {
-			this.frontText = createDefaultSignText().setColor(DyeColor.WHITE);
+			// Upstream only whitens the front text of standing/wall canvas signs.
+			CanvasSignText.setInitialColor(this, DyeColor.WHITE, true, false);
 		}
 	}
 

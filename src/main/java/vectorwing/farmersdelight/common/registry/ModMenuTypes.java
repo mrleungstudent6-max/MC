@@ -1,8 +1,9 @@
 package vectorwing.farmersdelight.common.registry;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import vectorwing.farmersdelight.compat.DeferredRegister;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu;
@@ -13,6 +14,10 @@ public class ModMenuTypes
 {
 	public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, FarmersDelight.MODID);
 
+	/**
+	 * Fabric extended menu type: the server sends the pot's {@link BlockPos} (from
+	 * {@code CookingPotBlockEntity#getScreenOpeningData}) and the client menu looks the block entity up by it.
+	 */
 	public static final Supplier<MenuType<CookingPotMenu>> COOKING_POT = MENU_TYPES
-			.register("cooking_pot", () -> IMenuTypeExtension.create(CookingPotMenu::new));
+			.register("cooking_pot", () -> new ExtendedMenuType<>(CookingPotMenu::new, BlockPos.STREAM_CODEC));
 }

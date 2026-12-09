@@ -2,6 +2,7 @@ package vectorwing.farmersdelight.common.block.entity.container;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 import vectorwing.farmersdelight.compat.items.IItemHandler;
 import vectorwing.farmersdelight.compat.items.SlotItemHandler;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
@@ -48,9 +49,9 @@ public class CookingPotResultSlot extends SlotItemHandler
 
 	@Override
 	protected void checkTakeAchievements(ItemStack stack) {
-		stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
+		stack.onCraftedBy(this.player, this.removeCount);
 
-		if (!this.player.level().isClientSide) {
+		if (!this.player.level().isClientSide()) {
 			cookingPot.awardUsedRecipes(this.player, cookingPot.getDroppableInventory());
 		}
 

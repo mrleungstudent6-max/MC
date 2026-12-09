@@ -13,8 +13,7 @@ public class HangingCanvasSignBlockEntity extends HangingSignBlockEntity
 	public HangingCanvasSignBlockEntity(BlockPos pos, BlockState state) {
 		super(pos, state);
 		if (state.getBlock() instanceof CanvasSign canvasSign && canvasSign.isDarkBackground()) {
-			this.frontText = createDefaultSignText().setColor(DyeColor.WHITE);
-			this.backText = createDefaultSignText().setColor(DyeColor.WHITE);
+			CanvasSignText.setInitialColor(this, DyeColor.WHITE, true, true);
 		}
 	}
 

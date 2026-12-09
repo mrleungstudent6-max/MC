@@ -45,10 +45,6 @@ public class SlotItemHandler extends Slot
 	}
 
 	@Override
-	public void onQuickCraft(ItemStack newItem, ItemStack oldItem) {
-	}
-
-	@Override
 	public int getMaxStackSize() {
 		return handler.getSlotLimit(index);
 	}
