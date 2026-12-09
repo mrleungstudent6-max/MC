@@ -1,7 +1,5 @@
 package vectorwing.farmersdelight.common.registry;
 
-import vectorwing.farmersdelight.common.utility.RecipeUtils;
-
 public class RegistryAliases
 {
 	public static void addRegistryAliases() {
@@ -10,10 +8,10 @@ public class RegistryAliases
 	}
 
 	public static void addBlockAlias(String oldName, String newName) {
-		ModBlocks.BLOCKS.addAlias(RecipeUtils.FDLocation(oldName), RecipeUtils.FDLocation(newName));
+		// TODO(port): 26.4 and Fabric API have no registry alias mechanism (NeoForge Registry#addAlias); old ids are not migrated.
 	}
 
 	public static void addItemAlias(String oldName, String newName) {
-		ModItems.ITEMS.addAlias(RecipeUtils.FDLocation(oldName), RecipeUtils.FDLocation(newName));
+		// TODO(port): see addBlockAlias.
 	}
 }

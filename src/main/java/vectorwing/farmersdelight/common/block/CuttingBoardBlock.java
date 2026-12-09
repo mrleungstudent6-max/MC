@@ -1,5 +1,9 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,9 +34,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import vectorwing.farmersdelight.FarmersDelight;
 import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
 import vectorwing.farmersdelight.common.registry.ModBlockEntityTypes;
@@ -43,8 +44,6 @@ import org.jspecify.annotations.Nullable;
 @SuppressWarnings("deprecation")
 public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
-	public static final MapCodec<CuttingBoardBlock> CODEC = simpleCodec(CuttingBoardBlock::new);
-
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
@@ -53,11 +52,6 @@ public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterlog
 	public CuttingBoardBlock(BlockBehaviour.Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
-	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return null;
 	}
 
 	@Override
@@ -100,17 +94,9 @@ public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterlog
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.is(newState.getBlock())) {
-			return;
-		}
-
-		if (level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard) {
-			Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), cuttingBoard.getStoredItem());
-			level.updateNeighbourForOutputSignal(pos, this);
-		}
-
-		super.onRemove(state, level, pos, newState, isMoving);
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		// The stored item is dropped by CuttingBoardBlockEntity#preRemoveSideEffects (the block entity is already gone here).
+		Containers.updateNeighboursAfterDestroy(state, level, pos);
 	}
 
 	@Override
@@ -126,13 +112,13 @@ public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterlog
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+	public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
 		if (state.getValue(WATERLOGGED)) {
-			level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+			ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 		}
 		return facing == Direction.DOWN && !state.canSurvive(level, currentPos)
 				? Blocks.AIR.defaultBlockState()
-				: super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+				: super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
 	}
 
 	@Override
@@ -158,7 +144,7 @@ public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterlog
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
 		if (!(level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard)) {
 			return 0;
 		}
@@ -196,24 +182,27 @@ public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterlog
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
 
-	@EventBusSubscriber(modid = FarmersDelight.MODID)
 	public static class ToolCarvingEvent
 	{
-		@SubscribeEvent
-		@SuppressWarnings("unused")
-		public static void onSneakPlaceTool(PlayerInteractEvent.RightClickBlock event) {
-			Level level = event.getLevel();
-			BlockPos pos = event.getPos();
+		/** Must be called once from mod initialization (replaces the NeoForge RightClickBlock subscriber). */
+		public static void register() {
+			UseBlockCallback.EVENT.register(ToolCarvingEvent::onSneakPlaceTool);
+		}
+
+		public static InteractionResult onSneakPlaceTool(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+			if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) {
+				return InteractionResult.PASS;
+			}
+			BlockPos pos = hit.getBlockPos();
 
 			if (!(level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity cuttingBoard)) {
-				return;
+				return InteractionResult.PASS;
 			}
 
-			Player player = event.getEntity();
 			ItemStack heldStack = player.getMainHandItem();
 
 			if (!player.isSecondaryUseActive() || heldStack.isEmpty()) {
-				return;
+				return InteractionResult.PASS;
 			}
 
 			if (cuttingBoard.carveToolOnBoard(player.getAbilities().instabuild ? heldStack.copy() : heldStack)) {
@@ -222,9 +211,9 @@ public class CuttingBoardBlock extends BaseEntityBlock implements SimpleWaterlog
 				}
 				Vec3 centerPos = pos.getCenter();
 				level.playSound(null, centerPos.x(), centerPos.y(), centerPos.z(), ModSounds.BLOCK_CUTTING_BOARD_CARVE.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
-				event.setCanceled(true);
-				event.setCancellationResult(InteractionResult.SUCCESS);
+				return InteractionResult.SUCCESS;
 			}
+			return InteractionResult.PASS;
 		}
 	}
 }

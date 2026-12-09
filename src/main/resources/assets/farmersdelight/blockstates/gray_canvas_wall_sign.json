@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "farmersdelight:block/canvas_sign"
+    "facing=south": {
+      "model": "farmersdelight:block/gray_canvas_wall_sign"
+    },
+    "facing=west": {
+      "model": "farmersdelight:block/gray_canvas_wall_sign",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "farmersdelight:block/gray_canvas_wall_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "farmersdelight:block/gray_canvas_wall_sign",
+      "y": 270
     }
   }
 }

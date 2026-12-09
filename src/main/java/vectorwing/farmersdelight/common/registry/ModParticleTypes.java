@@ -2,6 +2,7 @@ package vectorwing.farmersdelight.common.registry;
 
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.registries.Registries;
 import vectorwing.farmersdelight.compat.DeferredRegister;
 import vectorwing.farmersdelight.FarmersDelight;
@@ -13,9 +14,9 @@ public class ModParticleTypes
 	public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, FarmersDelight.MODID);
 
 	public static final Supplier<SimpleParticleType> STAR = PARTICLE_TYPES.register("star",
-			() -> new SimpleParticleType(true));
+			() -> FabricParticleTypes.simple());
 	public static final Supplier<SimpleParticleType> STEAM = PARTICLE_TYPES.register("steam",
-			() -> new SimpleParticleType(true));
+			() -> FabricParticleTypes.simple());
 	public static final Supplier<SimpleParticleType> SPARKLE = PARTICLE_TYPES.register("sparkle",
-			() -> new SimpleParticleType(true));
+			() -> FabricParticleTypes.simple());
 }

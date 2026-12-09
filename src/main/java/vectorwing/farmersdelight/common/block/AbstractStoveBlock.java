@@ -36,8 +36,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
 import vectorwing.farmersdelight.common.block.entity.AbstractStoveBlockEntity;
 import vectorwing.farmersdelight.common.registry.ModDamageTypes;
 import vectorwing.farmersdelight.common.tag.CommonTags;
@@ -53,6 +54,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 	public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
+	private static final TagKey<Item> WATER_BUCKETS = ItemTags.create(Identifier.fromNamespaceAndPath("c", "buckets/water"));
 	private static final VoxelShape GRILLING_AREA = Block.box(3.0F, 0.0F, 3.0F, 13.0F, 1.0F, 13.0F);
 
 	public AbstractStoveBlock(BlockBehaviour.Properties properties) {
@@ -103,7 +105,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 	}
 
 	protected InteractionResult tryToExtinguish(ItemStack heldStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (heldStack.canPerformAction(ItemAbilities.SHOVEL_DIG)) {
+		if (heldStack.is(ItemTags.SHOVELS)) {
 			if (!level.isClientSide()) {
 				level.levelEvent(null, LevelEvent.SOUND_EXTINGUISH_FIRE, pos, 0);
 			}
@@ -112,12 +114,12 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 			return InteractionResult.SUCCESS;
 		}
 
-		if (heldStack.is(Tags.Items.BUCKETS_WATER)) {
+		if (heldStack.is(WATER_BUCKETS)) {
 			if (!level.isClientSide()) {
 				level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1.0F, 1.0F);
 			}
 			extinguish(player, level, pos, state);
-			if (!player.getAbilities().instabuild) player.setItemInHand(hand, heldStack.getCraftingRemainingItem());
+			if (!player.getAbilities().instabuild) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
 			return InteractionResult.SUCCESS;
 		}
 
@@ -133,7 +135,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 		if (level.isClientSide()) return InteractionResult.CONSUME;
 		boolean placeFoodSuccess = stoveEntity.placeFood(player, player.getAbilities().instabuild ? heldStack.copy() : heldStack, maybeRecipe.get());
 		if (!placeFoodSuccess) return InteractionResult.CONSUME;
-		level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+		level.playSound(null, pos, SoundEvents.LANTERN.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.5F, 1.0F);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -185,14 +187,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 		entity.hurt(ModDamageTypes.getSimpleDamageSource(level, ModDamageTypes.STOVE_BURN), 1.0F);
 	}
 
-	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.is(newState.getBlock())) return;
-		if (level.getBlockEntity(pos) instanceof AbstractStoveBlockEntity stoveEntity) {
-			ItemUtils.dropItems(level, pos, stoveEntity.getItems());
-		}
-		super.onRemove(state, level, pos, newState, isMoving);
-	}
+	// Stove contents are dropped by AbstractStoveBlockEntity#preRemoveSideEffects (26.4: onRemove is gone).
 
 	/**
 	 * Checks if the state is a Stove, and if the grilling area is being obstructed by the block above.
@@ -216,11 +211,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 		return createTickerHelper(serverType, clientType, AbstractStoveBlockEntity::serverTick);
 	}
 
-	@Nullable
-	@Override
-	public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob entity) {
-		return state.getValue(LIT) ? PathType.DAMAGE_FIRE : null;
-	}
+	// TODO(port): fire path type is registered through LandPathTypeRegistry (PathType.FIRE) outside this class.
 
 	@Override
 	public BlockState rotate(BlockState state, Rotation rotation) {

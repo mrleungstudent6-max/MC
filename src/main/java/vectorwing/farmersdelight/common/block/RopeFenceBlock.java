@@ -1,5 +1,8 @@
 package vectorwing.farmersdelight.common.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,14 +30,7 @@ import vectorwing.farmersdelight.common.registry.ModBlocks;
 
 public class RopeFenceBlock extends CrossCollisionBlock
 {
-	public static final MapCodec<RopeFenceBlock> CODEC = simpleCodec(RopeFenceBlock::new);
-
 	public static final VoxelShape POST = Block.box(7.0F, 0.0F, 7.0F, 9.0F, 16.0F, 9.0F);
-
-	@Override
-	protected MapCodec<? extends CrossCollisionBlock> codec() {
-		return CODEC;
-	}
 
 	public RopeFenceBlock(Properties properties) {
 		super(1.0F, 1.0F, 16.0F, 16.0F, 24.0F, properties);
@@ -101,14 +97,14 @@ public class RopeFenceBlock extends CrossCollisionBlock
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+	public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
 		if (state.getValue(WATERLOGGED)) {
-			level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+			ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 		}
 
 		return facing.getAxis().getPlane() == Direction.Plane.HORIZONTAL
 			? state.setValue(PROPERTY_BY_DIRECTION.get(facing), this.connectsTo(facingState, facingState.isFaceSturdy(level, facingPos, facing.getOpposite()), facing.getOpposite()))
-			: super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+			: super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package vectorwing.farmersdelight.common.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,15 +19,12 @@ public class NourishmentEffect extends MobEffect
 		super(MobEffectCategory.BENEFICIAL, 0xF3B300);
 	}
 
-	public boolean applyEffectTick(LivingEntity entity, int amplifier) {
-		if (entity.level().isClientSide) {
-			return true;
-		}
-
+	@Override
+	public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
 		if (entity instanceof Player player) {
 			FoodData foodData = player.getFoodData();
 			boolean isPlayerHealingWithSaturation =
-					player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)
+					level.getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)
 					&& player.isHurt()
 					&& foodData.getSaturationLevel() > 0.0;
 			if (!isPlayerHealingWithSaturation) {

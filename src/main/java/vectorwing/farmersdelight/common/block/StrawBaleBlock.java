@@ -12,13 +12,4 @@ public class StrawBaleBlock extends HayBlock
 		super(properties);
 	}
 
-	@Override
-	public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
-		return 60;
-	}
-
-	@Override
-	public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
-		return 20;
-	}
 }
