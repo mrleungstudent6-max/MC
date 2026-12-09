@@ -26,6 +26,7 @@ public class FarmersDelight implements ModInitializer
 		ModParticleTypes.PARTICLE_TYPES.register();
 		ModItems.ITEMS.register();
 		ModDataComponents.DATA_COMPONENTS.register();
+		ModDataComponents.ENCHANTMENT_EFFECT_COMPONENTS.register();
 		ModEntityTypes.ENTITIES.register();
 		ModCreativeTabs.CREATIVE_TABS.register();
 
