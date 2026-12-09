@@ -4,8 +4,19 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "BlockPropertiesIdMixin",
-    "ItemPropertiesIdMixin"
+    "ItemPropertiesIdMixin",
+    "CampfireBaleMixin",
+    "CuttingBoardDispenserMixin",
+    "KeepRichSoilTreeMixin",
+    "NourishmentAlwaysEatMixin",
+    "PlacePumpkinPieMixin",
+    "RopeFenceConnectionMixin",
+    "VillagersTargetRichSoilMixin",
+    "FoodDataAccessor",
+    "LivingEntityCombatMixin"
   ],
-  "injectors": { "defaultRequire": 1 },
+  "injectors": {
+    "defaultRequire": 1
+  },
   "minVersion": "0.8"
 }
