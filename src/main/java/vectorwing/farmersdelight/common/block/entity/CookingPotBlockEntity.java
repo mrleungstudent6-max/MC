@@ -127,7 +127,7 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 			return ItemStack.EMPTY;
 		}
 
-		return cookingPotStack.getOrDefault(ModDataComponents.MEAL, ItemStackWrapper.EMPTY).getStack();
+		return cookingPotStack.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack();
 	}
 
 	public static void takeServingFromItem(ItemStack cookingPotStack) {
@@ -135,9 +135,9 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 			return;
 		}
 
-		ItemStack mealStack = cookingPotStack.getOrDefault(ModDataComponents.MEAL, ItemStackWrapper.EMPTY).getStack();
+		ItemStack mealStack = cookingPotStack.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack();
 		mealStack.shrink(1);
-		cookingPotStack.set(ModDataComponents.MEAL, new ItemStackWrapper(mealStack));
+		cookingPotStack.set(ModDataComponents.MEAL.get(), new ItemStackWrapper(mealStack));
 	}
 
 	public static ItemStack getContainerFromItem(ItemStack cookingPotStack) {
@@ -158,7 +158,7 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 			customName = Component.Serializer.fromJson(compound.getString("CustomName"), registries);
 		}
 		CompoundTag compoundRecipes = compound.getCompound("RecipesUsed");
-		for (String key : compoundRecipes.getAllKeys()) {
+		for (String key : compoundRecipes.keySet()) {
 			usedRecipeTracker.put(Identifier.parse(key), compoundRecipes.getInt(key));
 		}
 	}
@@ -215,10 +215,10 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 			if (recipe.isPresent() && cookingPot.canCook(recipe.get().value())) {
 				didInventoryChange = cookingPot.processCooking(recipe.get(), cookingPot);
 			} else {
-				cookingPot.cookTime = Mth.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
+				cookingPot.cookTime = Math.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
 			}
 		} else if (cookingPot.cookTime > 0) {
-			cookingPot.cookTime = Mth.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
+			cookingPot.cookTime = Math.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
 		}
 
 		ItemStack mealStack = cookingPot.getMeal();
@@ -494,8 +494,8 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 	protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
 		super.applyImplicitComponents(componentInput);
 		this.customName = componentInput.get(DataComponents.CUSTOM_NAME);
-		getInventory().setStackInSlot(MEAL_DISPLAY_SLOT, componentInput.getOrDefault(ModDataComponents.MEAL, ItemStackWrapper.EMPTY).getStack());
-		this.mealContainerStack = componentInput.getOrDefault(ModDataComponents.CONTAINER, ItemStackWrapper.EMPTY).getStack();
+		getInventory().setStackInSlot(MEAL_DISPLAY_SLOT, componentInput.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack());
+		this.mealContainerStack = componentInput.getOrDefault(ModDataComponents.CONTAINER.get(), ItemStackWrapper.EMPTY).getStack();
 	}
 
 	@Override
@@ -503,10 +503,10 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements MenuProv
 		super.collectImplicitComponents(components);
 		components.set(DataComponents.CUSTOM_NAME, this.customName);
 		if (!getMeal().isEmpty()) {
-			components.set(ModDataComponents.MEAL, new ItemStackWrapper(getMeal()));
+			components.set(ModDataComponents.MEAL.get(), new ItemStackWrapper(getMeal()));
 		}
 		if (!getContainer().isEmpty()) {
-			components.set(ModDataComponents.CONTAINER, new ItemStackWrapper(getContainer()));
+			components.set(ModDataComponents.CONTAINER.get(), new ItemStackWrapper(getContainer()));
 		}
 	}
 

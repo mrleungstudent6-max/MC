@@ -119,9 +119,9 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 			if (player instanceof ServerPlayer) {
 				ModAdvancements.USE_CUTTING_BOARD.get().trigger((ServerPlayer) player);
 				if (!getStoredItem().isEmpty()) {
-					player.displayClientMessage(TextUtils.block("cutting_board.remaining_items", getStoredItem().getCount()), true);
+					player.sendOverlayMessage(TextUtils.block("cutting_board.remaining_items", getStoredItem().getCount()));
 				} else {
-					player.displayClientMessage(Component.empty(), true);
+					player.sendOverlayMessage(Component.empty());
 				}
 			}
 		});
@@ -137,10 +137,10 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity implements Cleara
 			if (recipe.get().value().getTool().test(toolStack)) {
 				return recipe;
 			} else if (player != null) {
-				player.displayClientMessage(TextUtils.block("cutting_board.invalid_item"), true);
+				player.sendOverlayMessage(TextUtils.block("cutting_board.invalid_item"));
 			}
 		} else if (player != null) {
-			player.displayClientMessage(TextUtils.block("cutting_board.invalid_tool"), true);
+			player.sendOverlayMessage(TextUtils.block("cutting_board.invalid_tool"));
 		}
 
 		return Optional.empty();

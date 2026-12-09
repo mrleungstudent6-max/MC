@@ -20,7 +20,7 @@ public class CookingPotItemHandler implements IItemHandler
 	}
 
 	@Override
-	public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+	public boolean isItemValid(int slot, @NonNull ItemStack stack) {
 		return itemHandler.isItemValid(slot, stack);
 	}
 
@@ -30,14 +30,14 @@ public class CookingPotItemHandler implements IItemHandler
 	}
 
 	@Override
-	@Nonnull
+	@NonNull
 	public ItemStack getStackInSlot(int slot) {
 		return itemHandler.getStackInSlot(slot);
 	}
 
 	@Override
-	@Nonnull
-	public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+	@NonNull
+	public ItemStack insertItem(int slot, @NonNull ItemStack stack, boolean simulate) {
 		if (side == null || side.equals(Direction.UP)) {
 			return slot < SLOTS_INPUT ? itemHandler.insertItem(slot, stack, simulate) : stack;
 		} else {
@@ -46,7 +46,7 @@ public class CookingPotItemHandler implements IItemHandler
 	}
 
 	@Override
-	@Nonnull
+	@NonNull
 	public ItemStack extractItem(int slot, int amount, boolean simulate) {
 		if (side == null || side.equals(Direction.UP)) {
 			return slot < SLOTS_INPUT ? itemHandler.extractItem(slot, amount, simulate) : ItemStack.EMPTY;

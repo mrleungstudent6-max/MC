@@ -84,7 +84,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 				level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, MathUtils.RAND.nextFloat() * 0.4F + 0.8F);
 			}
 			ignite(player, level, pos, state);
-			heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+			heldStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 			return InteractionResult.SUCCESS;
 		}
 
@@ -108,8 +108,8 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 				level.levelEvent(null, LevelEvent.SOUND_EXTINGUISH_FIRE, pos, 0);
 			}
 			extinguish(player, level, pos, state);
-			heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-			return InteractionResult.sidedSuccess(level.isClientSide());
+			heldStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+			return InteractionResult.SUCCESS;
 		}
 
 		if (heldStack.is(Tags.Items.BUCKETS_WATER)) {
@@ -118,7 +118,7 @@ public abstract class AbstractStoveBlock extends BaseEntityBlock
 			}
 			extinguish(player, level, pos, state);
 			if (!player.getAbilities().instabuild) player.setItemInHand(hand, heldStack.getCraftingRemainingItem());
-			return InteractionResult.sidedSuccess(level.isClientSide());
+			return InteractionResult.SUCCESS;
 		}
 
 		return InteractionResult.TRY_WITH_EMPTY_HAND;

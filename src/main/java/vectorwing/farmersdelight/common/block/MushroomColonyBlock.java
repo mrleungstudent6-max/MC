@@ -74,11 +74,11 @@ public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 				level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
 				popResource(level, pos, mushroomStack);
 				if (!level.isClientSide()) {
-					heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+					heldStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 					((ServerLevel) level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3, 0.1, 0.1, 0.1, 0.001D);
 				}
 
-				return InteractionResult.sidedSuccess(level.isClientSide());
+				return InteractionResult.SUCCESS;
 			}
 			if (ItemUtils.isKnife(heldStack)) {
 				int colonyAge = state.getValue(COLONY_AGE);
@@ -87,11 +87,11 @@ public class MushroomColonyBlock extends BushBlock implements BonemealableBlock
 				level.playSound(null, pos, this.soundType.getBreakSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
 				popResource(level, pos, mushroomStack);
 				if (!level.isClientSide()) {
-					heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+					heldStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
 					((ServerLevel) level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.2, 0.2, 0.2, 0.1D);
 				}
 
-				return InteractionResult.sidedSuccess(level.isClientSide());
+				return InteractionResult.SUCCESS;
 			}
 		}
 

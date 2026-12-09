@@ -64,7 +64,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 				skillet.cookAndOutputItems(cookingStack, level);
 			}
 		} else if (skillet.cookingTime > 0) {
-			skillet.cookingTime = Mth.clamp(skillet.cookingTime - 2, 0, skillet.cookingTimeTotal);
+			skillet.cookingTime = Math.clamp(skillet.cookingTime - 2, 0, skillet.cookingTimeTotal);
 		}
 	}
 
@@ -159,7 +159,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 		Optional<RecipeHolder<CampfireCookingRecipe>> recipe = getMatchingRecipe(addedStack);
 		if (recipe.isPresent() && getStoredStack().isEmpty()) {
 			if (getBlockState().getValue(SkilletBlock.WATERLOGGED)) {
-				player.displayClientMessage(TextUtils.block("skillet.underwater"), true);
+				player.sendOverlayMessage(TextUtils.block("skillet.underwater"));
 				return addedStack;
 			}
 			boolean wasEmpty = getStoredStack().isEmpty();
@@ -173,7 +173,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 				return remainderStack;
 			}
 		} else {
-			player.displayClientMessage(TextUtils.block("skillet.invalid_item"), true);
+			player.sendOverlayMessage(TextUtils.block("skillet.invalid_item"));
 		}
 		return addedStack;
 	}

@@ -65,7 +65,7 @@ public class RopeBlock extends IronBarsBlock
 		if (Configuration.ENABLE_ROPE_REELING.get() && player.isSecondaryUseActive()) {
 			if (player.getAbilities().mayBuild && (player.getAbilities().instabuild || player.getInventory().add(new ItemStack(this.asItem())))) {
 				BlockPos.MutableBlockPos reelingPos = pos.mutable().move(Direction.DOWN);
-				int minBuildHeight = level.getMinBuildHeight();
+				int minBuildHeight = level.getMinY();
 
 				while (reelingPos.getY() >= minBuildHeight - 1) {
 					BlockState blockStateBelow = level.getBlockState(reelingPos);
@@ -74,7 +74,7 @@ public class RopeBlock extends IronBarsBlock
 					} else {
 						reelingPos.move(Direction.UP);
 						level.destroyBlock(reelingPos, false, player);
-						return InteractionResult.sidedSuccess(level.isClientSide());
+						return InteractionResult.SUCCESS;
 					}
 				}
 			}

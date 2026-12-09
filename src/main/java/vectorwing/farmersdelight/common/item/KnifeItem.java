@@ -167,7 +167,7 @@ public class KnifeItem extends DiggerItem
 				level.addFreshEntity(itemEntity);
 				toolStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
 			}
-			return InteractionResult.sidedSuccess(level.isClientSide());
+			return InteractionResult.SUCCESS;
 		} else {
 			return InteractionResult.PASS;
 		}

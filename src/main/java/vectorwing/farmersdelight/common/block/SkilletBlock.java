@@ -174,7 +174,7 @@ public class SkilletBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 
 	@Override
 	public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Nullable
@@ -212,6 +212,6 @@ public class SkilletBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 
 		int result = (int) (cookingSeconds * cookingTimeReduction) * 20;
 
-		return Mth.clamp(result, MINIMUM_COOKING_TIME, originalCookingTime);
+		return Math.clamp(result, MINIMUM_COOKING_TIME, originalCookingTime);
 	}
 }

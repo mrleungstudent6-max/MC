@@ -144,7 +144,7 @@ public abstract class AbstractStoveBlockEntity extends BlockEntity implements Cl
 			int thisItemCookingProgress = this.cookingProgress[i];
 			if (thisItemCookingProgress <= 0) continue;
 			didChange = true;
-			this.cookingProgress[i] = Mth.clamp(thisItemCookingProgress - 2, 0, this.cookingTime[i]);
+			this.cookingProgress[i] = Math.clamp(thisItemCookingProgress - 2, 0, this.cookingTime[i]);
 		}
 		if (didChange) this.setChanged();
 	}

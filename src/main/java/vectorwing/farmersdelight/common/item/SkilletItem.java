@@ -1,6 +1,6 @@
 package vectorwing.farmersdelight.common.item;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -100,12 +100,12 @@ public class SkilletItem extends BlockItem
 			if (livingEntity instanceof Player player) {
 				float attackPower = player.getAttackStrengthScale(0.0F);
 				if (attackPower > 0.8F) {
-					player.getCommandSenderWorld().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
 				} else {
-					player.getCommandSenderWorld().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_WEAK.get(), SoundSource.PLAYERS, 0.8F, 0.9F);
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ITEM_SKILLET_ATTACK_WEAK.get(), SoundSource.PLAYERS, 0.8F, 0.9F);
 				}
 			} else {
-				livingEntity.getCommandSenderWorld().playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
+				livingEntity.level().playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), ModSounds.ITEM_SKILLET_ATTACK_STRONG.get(), SoundSource.PLAYERS, 1.0F, pitch);
 			}
 		}
 	}
@@ -146,7 +146,7 @@ public class SkilletItem extends BlockItem
 	@Override
 	public int getUseDuration(ItemStack stack, LivingEntity entity) {
 		int fireAspectLevel = ItemUtils.getValidatedEnchantmentLevel(Enchantments.FIRE_ASPECT, entity.level().registryAccess(), stack);
-		int cookingTime = stack.getOrDefault(ModDataComponents.COOKING_TIME_LENGTH, 0);
+		int cookingTime = stack.getOrDefault(ModDataComponents.COOKING_TIME_LENGTH.get(), 0);
 		return SkilletBlock.getSkilletCookingTime(cookingTime, fireAspectLevel);
 	}
 
@@ -157,7 +157,7 @@ public class SkilletItem extends BlockItem
 			InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 			ItemStack cookingStack = player.getItemInHand(otherHand);
 
-			if (!skilletStack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY).getStack().isEmpty()) {
+			if (!skilletStack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT.get(), ItemStackWrapper.EMPTY).getStack().isEmpty()) {
 				player.startUsingItem(hand);
 				return InteractionResultHolder.pass(skilletStack);
 			}
@@ -165,18 +165,18 @@ public class SkilletItem extends BlockItem
 			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = getCookingRecipe(cookingStack, level);
 			if (recipe.isPresent()) {
 				if (player.isUnderWater()) {
-					player.displayClientMessage(TextUtils.item("skillet.underwater"), true);
+					player.sendOverlayMessage(TextUtils.item("skillet.underwater"));
 					return InteractionResultHolder.pass(skilletStack);
 				}
 				ItemStack cookingStackCopy = cookingStack.copy();
 				ItemStack cookingStackUnit = cookingStackCopy.split(1);
-				skilletStack.set(ModDataComponents.SKILLET_INGREDIENT, new ItemStackWrapper(cookingStackUnit));
-				skilletStack.set(ModDataComponents.COOKING_TIME_LENGTH, recipe.get().value().getCookingTime());
+				skilletStack.set(ModDataComponents.SKILLET_INGREDIENT.get(), new ItemStackWrapper(cookingStackUnit));
+				skilletStack.set(ModDataComponents.COOKING_TIME_LENGTH.get(), recipe.get().value().getCookingTime());
 				player.startUsingItem(hand);
 				player.setItemInHand(otherHand, cookingStackCopy);
 				return InteractionResultHolder.consume(skilletStack);
 			} else {
-				player.displayClientMessage(TextUtils.item("skillet.how_to_cook"), true);
+				player.sendOverlayMessage(TextUtils.item("skillet.how_to_cook"));
 			}
 		}
 		return InteractionResultHolder.pass(skilletStack);
@@ -207,12 +207,12 @@ public class SkilletItem extends BlockItem
 	@Override
 	public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
 		if (entity instanceof Player player) {
-			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY);
+			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT.get(), ItemStackWrapper.EMPTY);
 			if (!storedStack.getStack().isEmpty()) {
 				ItemStack cookingStack = storedStack.getStack();
 				player.getInventory().placeItemBackInInventory(cookingStack);
-				stack.remove(ModDataComponents.SKILLET_INGREDIENT);
-				stack.remove(ModDataComponents.COOKING_TIME_LENGTH);
+				stack.remove(ModDataComponents.SKILLET_INGREDIENT.get());
+				stack.remove(ModDataComponents.COOKING_TIME_LENGTH.get());
 				stack.remove(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get());
 				stack.remove(ModDataComponents.SKILLET_FLIPPED.get());
 			}
@@ -222,7 +222,7 @@ public class SkilletItem extends BlockItem
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
 		if (entity instanceof Player player) {
-			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY);
+			ItemStackWrapper storedStack = stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT.get(), ItemStackWrapper.EMPTY);
 			if (!storedStack.getStack().isEmpty()) {
 				ItemStack cookingStack = storedStack.getStack();
 				Optional<RecipeHolder<CampfireCookingRecipe>> cookingRecipe = getCookingRecipe(cookingStack, level);
@@ -236,8 +236,8 @@ public class SkilletItem extends BlockItem
 						CriteriaTriggers.CONSUME_ITEM.trigger((ServerPlayer) player, stack);
 					}
 				});
-				stack.remove(ModDataComponents.SKILLET_INGREDIENT);
-				stack.remove(ModDataComponents.COOKING_TIME_LENGTH);
+				stack.remove(ModDataComponents.SKILLET_INGREDIENT.get());
+				stack.remove(ModDataComponents.COOKING_TIME_LENGTH.get());
 				stack.remove(ModDataComponents.SKILLET_FLIP_TIMESTAMP.get());
 				stack.remove(ModDataComponents.SKILLET_FLIPPED.get());
 			}

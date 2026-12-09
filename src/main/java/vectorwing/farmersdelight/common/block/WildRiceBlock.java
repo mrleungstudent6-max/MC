@@ -86,7 +86,7 @@ public class WildRiceBlock extends DoublePlantBlock implements SimpleWaterlogged
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		BlockPos pos = context.getClickedPos();
 		FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-		return pos.getY() < context.getLevel().getMaxBuildHeight() - 1
+		return pos.getY() < context.getLevel().getMaxY() - 1
 				&& fluid.is(FluidTags.WATER)
 				&& fluid.getAmount() == 8
 				&& context.getLevel().getBlockState(pos.above()).isAir()
@@ -101,7 +101,7 @@ public class WildRiceBlock extends DoublePlantBlock implements SimpleWaterlogged
 	@Override
 	public FluidState getFluidState(BlockState state) {
 		return state.getValue(HALF) == DoubleBlockHalf.LOWER
-				? Fluids.WATER.getSource(false)
+				? Fluids.WATER.getSource()
 				: Fluids.EMPTY.defaultFluidState();
 	}
 

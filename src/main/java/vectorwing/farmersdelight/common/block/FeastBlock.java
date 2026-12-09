@@ -131,7 +131,7 @@ public class FeastBlock extends Block
 				}
 				return InteractionResult.SUCCESS;
 			} else {
-				player.displayClientMessage(TextUtils.block("feast.use_container", serving.getCraftingRemainingItem().getHoverName()), true);
+				player.sendOverlayMessage(TextUtils.block("feast.use_container", serving.getCraftingRemainingItem().getHoverName()));
 			}
 		}
 		return InteractionResult.TRY_WITH_EMPTY_HAND;

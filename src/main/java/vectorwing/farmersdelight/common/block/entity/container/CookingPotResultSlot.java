@@ -25,7 +25,7 @@ public class CookingPotResultSlot extends SlotItemHandler
 	}
 
 	@Override
-	@Nonnull
+	@NonNull
 	public ItemStack remove(int amount) {
 		if (this.hasItem()) {
 			this.removeCount += Math.min(amount, this.getItem().getCount());
