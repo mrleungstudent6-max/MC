@@ -2,7 +2,9 @@
   "required": true,
   "package": "vectorwing.farmersdelight.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "CanvasSignEditScreenMixin"
+  ],
   "injectors": { "defaultRequire": 1 },
   "minVersion": "0.8"
 }

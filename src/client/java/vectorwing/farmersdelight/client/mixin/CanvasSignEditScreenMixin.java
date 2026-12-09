@@ -1,0 +1,35 @@
+package vectorwing.farmersdelight.client.mixin;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import vectorwing.farmersdelight.client.gui.CanvasSignEditScreen;
+import vectorwing.farmersdelight.client.gui.HangingCanvasSignEditScreen;
+import vectorwing.farmersdelight.common.block.entity.CanvasSignBlockEntity;
+import vectorwing.farmersdelight.common.block.entity.HangingCanvasSignBlockEntity;
+
+@Mixin(LocalPlayer.class)
+public class CanvasSignEditScreenMixin
+{
+	@Shadow
+	@Final
+	protected Minecraft minecraft;
+
+	@Inject(at = @At("HEAD"), method = "openTextEdit", cancellable = true)
+	private void farmersdelight$openCanvasSignEditScreen(SignBlockEntity sign, SignTextSlot slot, CallbackInfo ci) {
+		if (sign instanceof CanvasSignBlockEntity) {
+			this.minecraft.gui.setScreen(new CanvasSignEditScreen(sign, slot, this.minecraft.isTextFilteringEnabled()));
+			ci.cancel();
+		} else if (sign instanceof HangingCanvasSignBlockEntity) {
+			this.minecraft.gui.setScreen(new HangingCanvasSignEditScreen(sign, slot, this.minecraft.isTextFilteringEnabled()));
+			ci.cancel();
+		}
+	}
+}
