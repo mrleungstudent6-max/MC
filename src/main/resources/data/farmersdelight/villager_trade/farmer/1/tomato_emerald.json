@@ -1,0 +1,17 @@
+{
+  "wants": {
+    "id": "farmersdelight:tomato",
+    "count": 26
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 2,
+  "reputation_discount": 0.05,
+  "fabric:load_conditions": [
+    {
+      "condition": "farmersdelight:farmer_trades_enabled"
+    }
+  ]
+}

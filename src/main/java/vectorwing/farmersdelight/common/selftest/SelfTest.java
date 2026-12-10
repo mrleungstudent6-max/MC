@@ -46,6 +46,7 @@ public class SelfTest
 		cuttingBoardGameplay(server, level);
 		lootGameplay(server, level);
 		cropGameplay(level);
+		tradeGameplay(server);
 		worldgenGameplay(level);
 		featureGameplay(server, level);
 
@@ -331,5 +332,17 @@ public class SelfTest
 			check(placedBlocks > 0, "feature[" + name + "]: 30 placement attempts on suitable ground created no blocks");
 			System.out.println("[FD-TEST] feature " + name + ": " + placedBlocks + " blocks placed");
 		}
+	}
+
+	private static void tradeGameplay(MinecraftServer server) {
+		var trades = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.VILLAGER_TRADE);
+		long fd = trades.listElementIds().filter(k -> k.identifier().getNamespace().equals(FarmersDelight.MODID)).count();
+		check(fd == 8, "trades: " + fd + " Farmer's Delight villager trades loaded, expected 8 (4 farmer + 4 wandering trader)");
+		for (String tag : new String[]{"farmer/level_1", "farmer/level_2", "wandering_trader/common"}) {
+			var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.VILLAGER_TRADE, net.minecraft.resources.Identifier.withDefaultNamespace(tag));
+			boolean has = trades.get(tagKey).map(set -> set.stream().anyMatch(h -> h.unwrapKey().map(k -> k.identifier().getNamespace().equals(FarmersDelight.MODID)).orElse(false))).orElse(false);
+			check(has, "trades: tag minecraft:" + tag + " does not contain Farmer's Delight trades");
+		}
+		System.out.println("[FD-TEST] trades loaded: " + fd);
 	}
 }

@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "farmersdelight:wandering_trader/emerald_cabbage_seeds",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:wandering_trader/emerald_tomato_seeds",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:wandering_trader/emerald_rice",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:wandering_trader/emerald_onion",
+      "required": false
+    }
+  ]
+}
