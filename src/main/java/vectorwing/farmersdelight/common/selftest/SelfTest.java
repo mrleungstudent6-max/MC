@@ -42,6 +42,8 @@ public class SelfTest
 
 	private static void run(MinecraftServer server) throws Exception {
 		ServerLevel level = server.overworld();
+		cookingPotGameplay(server, level);
+		cuttingBoardGameplay(server, level);
 
 		JsonObject lang = JsonParser.parseReader(new InputStreamReader(
 				SelfTest.class.getResourceAsStream("/assets/farmersdelight/lang/en_us.json"))).getAsJsonObject();
@@ -104,5 +106,83 @@ public class SelfTest
 		}
 		System.out.println("[FD-TEST] placed " + i + " blocks, " + bes + " block entities round-tripped");
 		check(bes >= 10, "block entities placed: " + bes);
+	}
+
+	/** For every cooking recipe: build a pot on a lit stove, insert the ingredients, tick, expect the recipe's result. */
+	private static void cookingPotGameplay(MinecraftServer server, ServerLevel level) {
+		BlockPos base = new BlockPos(0, 150, 0);
+		int n = 0, ok = 0;
+		for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+			if (!(holder.value() instanceof vectorwing.farmersdelight.common.crafting.CookingPotRecipe recipe)) continue;
+			String name = holder.id().identifier().getPath();
+			BlockPos pos = base.offset((n % 16) * 3, 1, (n / 16) * 3);
+			n++;
+			try {
+				level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+				level.setBlock(pos.below(), vectorwing.farmersdelight.common.registry.ModBlocks.STOVE.get().defaultBlockState()
+						.setValue(vectorwing.farmersdelight.common.block.StoveBlock.LIT, true), 3);
+				level.setBlock(pos, vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get().defaultBlockState(), 3);
+				var be = (vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity) level.getBlockEntity(pos);
+				if (be == null) { check(false, "cooking[" + name + "]: no block entity"); continue; }
+				int slot = 0;
+				boolean resolvable = true;
+				for (var ing : recipe.getIngredients()) {
+					var first = ing.items().findFirst();
+					if (first.isEmpty()) { resolvable = false; break; }
+					be.getInventory().setStackInSlot(slot++, new net.minecraft.world.item.ItemStack(first.get().value()));
+				}
+				if (!resolvable) { check(false, "cooking[" + name + "]: an ingredient resolves to no item (tag empty?)"); continue; }
+				var container = recipe.getOutputContainer();
+				if (!container.isEmpty()) be.getInventory().setStackInSlot(vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity.CONTAINER_SLOT, container.copy());
+				check(be.isHeated(), "cooking[" + name + "]: pot is not heated by the lit stove");
+				int ticks = recipe.getCookTime() + 20;
+				for (int t = 0; t < ticks; t++) {
+					vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity.cookingTick(level, pos, level.getBlockState(pos), be);
+				}
+				var want = recipe.getResultItem().getItem();
+				boolean got = be.getInventory().getStackInSlot(vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity.MEAL_DISPLAY_SLOT).is(want)
+						|| be.getInventory().getStackInSlot(vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity.OUTPUT_SLOT).is(want);
+				check(got, "cooking[" + name + "]: expected " + BuiltInRegistries.ITEM.getKey(want) + " after " + ticks + " ticks");
+				if (got) ok++;
+			} catch (Throwable t) {
+				check(false, "cooking[" + name + "]: exception " + t);
+			}
+		}
+		System.out.println("[FD-TEST] cooking pot gameplay: " + ok + "/" + n + " recipes cooked correctly");
+	}
+
+	/** For every cutting recipe: put the input on a board, process with the recipe's tool, expect the guaranteed results as item entities. */
+	private static void cuttingBoardGameplay(MinecraftServer server, ServerLevel level) {
+		BlockPos base = new BlockPos(0, 170, 0);
+		int n = 0, ok = 0;
+		for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+			if (!(holder.value() instanceof vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe recipe)) continue;
+			String name = holder.id().identifier().getPath();
+			BlockPos pos = base.offset((n % 16) * 3, 1, (n / 16) * 3);
+			n++;
+			try {
+				level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+				level.setBlock(pos, vectorwing.farmersdelight.common.registry.ModBlocks.CUTTING_BOARD.get().defaultBlockState(), 3);
+				var be = (vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity) level.getBlockEntity(pos);
+				var in = recipe.getInput().items().findFirst();
+				var tool = recipe.getTool().items().findFirst();
+				if (be == null || in.isEmpty() || tool.isEmpty()) { check(false, "cutting[" + name + "]: missing board/input/tool item"); continue; }
+				be.addItem(new net.minecraft.world.item.ItemStack(in.get().value()));
+				boolean processed = be.processStoredItemUsingTool(new net.minecraft.world.item.ItemStack(tool.get().value()), null);
+				boolean consumed = be.getStoredItem().isEmpty();
+				var box = new net.minecraft.world.phys.AABB(pos).inflate(2);
+				var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box);
+				boolean allGuaranteed = true;
+				for (var r : recipe.getRollableResults()) {
+					if (r.chance() >= 1.0F && drops.stream().noneMatch(e -> e.getItem().is(r.item().item().value()))) allGuaranteed = false;
+				}
+				check(processed && consumed && allGuaranteed, "cutting[" + name + "]: processed=" + processed + " consumed=" + consumed + " guaranteedDrops=" + allGuaranteed);
+				if (processed && consumed && allGuaranteed) ok++;
+				drops.forEach(net.minecraft.world.entity.Entity::discard);
+			} catch (Throwable t) {
+				check(false, "cutting[" + name + "]: exception " + t);
+			}
+		}
+		System.out.println("[FD-TEST] cutting board gameplay: " + ok + "/" + n + " recipes cut correctly");
 	}
 }
