@@ -14,9 +14,13 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import vectorwing.farmersdelight.client_shared.CookingPotRecipeBookTab;
+import vectorwing.farmersdelight.common.crafting.display.CookingPotRecipeDisplay;
+import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 import vectorwing.farmersdelight.common.utility.RecipeUtils;
 import vectorwing.farmersdelight.compat.items.RecipeWrapper;
@@ -162,6 +166,22 @@ public class CookingPotRecipe implements Recipe<RecipeWrapper>
 			this.placementInfo = PlacementInfo.create(this.inputItems);
 		}
 		return this.placementInfo;
+	}
+
+	/**
+	 * 26.4 recipe book: without a display the recipe is never sent to the client recipe book.
+	 * Ingredients map in order onto the 3x2 input grid (slots 0-5).
+	 */
+	@Override
+	public List<RecipeDisplay> display() {
+		return List.of(new CookingPotRecipeDisplay(
+				this.inputItems.stream().map(Ingredient::display).toList(),
+				this.container != null ? new SlotDisplay.ItemStackSlotDisplay(this.container) : SlotDisplay.Empty.INSTANCE,
+				new SlotDisplay.ItemStackSlotDisplay(this.output),
+				new SlotDisplay.ItemSlotDisplay(ModItems.COOKING_POT.get()),
+				this.cookTime,
+				this.experience
+		));
 	}
 
 	@Override

@@ -3,7 +3,10 @@
   "package": "vectorwing.farmersdelight.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "CanvasSignEditScreenMixin"
+    "CanvasSignEditScreenMixin",
+    "HideBlockBreakProgressMixin",
+    "SkilletArmPoseMixin",
+    "RecipeBookComponentMixin"
   ],
   "injectors": { "defaultRequire": 1 },
   "minVersion": "0.8"

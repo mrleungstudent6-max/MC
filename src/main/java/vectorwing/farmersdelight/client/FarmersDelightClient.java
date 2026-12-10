@@ -12,6 +12,10 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterRecipeBookSearchCategoriesEvent;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import vectorwing.farmersdelight.client.recipebook.CookingPotSearchCategory;
+import vectorwing.farmersdelight.client.renderer.SkilletItemModel;
 import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import vectorwing.farmersdelight.FarmersDelight;
@@ -67,6 +71,15 @@ public class FarmersDelightClient
 		modBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class, event ->
 				event.register(CookingPotTooltipComponent.class, CookingPotTooltip::new));
 		modBus.addListener(HUDOverlays::registerLayers);
+
+		// Skillet item model type ("farmersdelight:skillet" in items/skillet.json): ingredient on the pan + flip animation.
+		var itemModels = net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.client.core.registries.ClientRegistries.ITEM_MODEL_TYPE, id);
+		itemModels.register("skillet", () -> SkilletItemModel.Unbaked.MAP_CODEC);
+		itemModels.register(modBus);
+
+		// Cooking pot recipe book: "all" tab aggregating the three cooking categories.
+		modBus.addListener(RegisterRecipeBookSearchCategoriesEvent.class, event ->
+				event.register(CookingPotSearchCategory.INSTANCE, CookingPotSearchCategory.INSTANCE.includedCategories().toArray(new RecipeBookCategory[0])));
 
 		TooltipEvents.register();
 		KeybindEvents.register();

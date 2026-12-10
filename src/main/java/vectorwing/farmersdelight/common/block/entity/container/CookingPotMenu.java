@@ -171,14 +171,19 @@ public class CookingPotMenu extends RecipeBookMenu
 		return blockEntity.isHeated();
 	}
 
-	// -- Recipe book (26.4: non-generic RecipeBookMenu). The client recipe book ships disabled (blueprint section 5);
-	// this server side placement is kept so the book can be enabled later without menu changes. --
+	// -- Recipe book (26.4: non-generic RecipeBookMenu). Client side: CookingPotScreen / CookingPotRecipeBookComponent. --
 
+	/** Only the six ingredient slots count as "already placed" items; the meal, container and output slots are not recipe inputs. */
 	@Override
 	public void fillCraftSlotsStackedContents(StackedItemContents helper) {
-		for (int i = 0; i < inventory.getSlots(); i++) {
+		for (int i = 0; i < INDEX_MEAL; i++) {
 			helper.accountSimpleStack(inventory.getStackInSlot(i));
 		}
+	}
+
+	/** The 3x2 ingredient grid (menu slots 0-5), in recipe placement order. */
+	public List<Slot> getInputGridSlots() {
+		return this.slots.subList(0, INDEX_MEAL);
 	}
 
 	@Override
@@ -188,11 +193,9 @@ public class CookingPotMenu extends RecipeBookMenu
 			return RecipeBookMenu.PostPlaceAction.NOTHING;
 		}
 		RecipeHolder<CookingPotRecipe> typedRecipe = (RecipeHolder<CookingPotRecipe>) recipe;
-		List<Slot> inputSlots = new ArrayList<>(INDEX_MEAL);
-		for (int i = 0; i < INDEX_MEAL; i++) {
-			inputSlots.add(this.getSlot(i));
-		}
-		// TODO(verify): ServerPlaceRecipe behaviour with a 3x2 shapeless grid backed by SlotItemHandler slots is untested.
+		List<Slot> inputSlots = new ArrayList<>(this.getInputGridSlots());
+		// Vanilla ServerPlaceRecipe: returns grid contents to the inventory, then moves matching items into slots 0-5
+		// (shapeless, filled in ingredient order). Exercised by the server self-test (recipe book placement checks).
 		return net.minecraft.recipebook.ServerPlaceRecipe.placeRecipe(new net.minecraft.recipebook.ServerPlaceRecipe.CraftingMenuAccess<CookingPotRecipe>()
 		{
 			@Override

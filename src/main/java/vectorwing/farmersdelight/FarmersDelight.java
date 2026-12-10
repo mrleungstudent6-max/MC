@@ -36,7 +36,7 @@ public class FarmersDelight
 		ModMenuTypes.MENU_TYPES.hashCode();
 		ModRecipeTypes.RECIPE_TYPES.hashCode();
 		ModRecipeTypes.RECIPE_BOOK_CATEGORIES.hashCode();
-		ModRecipeSerializers.RECIPE_SERIALIZERS.hashCode();
+		ModRecipeSerializers.RECIPE_SERIALIZERS.hashCode(); // also creates RECIPE_DISPLAYS
 		ModLootFunctions.LOOT_FUNCTIONS.hashCode();
 
 		modBus.addListener(FarmersDelight::onRegister);
