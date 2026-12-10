@@ -13,7 +13,7 @@ Design notes: `docs/BLUEPRINT.md`. Data conversion scripts: `tools/convert_data/
 - 3 datafix mixins skipped; knife knockback, nourishment exhaustion, rope fence, pumpkin pie mixins not specifically tested
 - Registry aliases (old save compatibility) have no 26.4 equivalent
 - Milk/hot cocoa remove one random effect (as upstream)
-- JEI/EMI/REI not ported; CraftTweaker and Create/IE/Silent Gear integration recipes dropped
+- JEI/EMI/REI not ported (viewer mavens blocked from sandbox, see `docs/RECIPE_VIEWERS.md`); CraftTweaker and Create/IE/Silent Gear integration recipes dropped
 - Search `TODO(verify)` in the source for item-level notes
 
 ## Layout
