@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,6 +44,7 @@ public class SelfTest
 	private static void run(MinecraftServer server) throws Exception {
 		ServerLevel level = server.overworld();
 		cookingPotGameplay(server, level);
+		cookingPotRecipeBook(server, level);
 		cuttingBoardGameplay(server, level);
 		lootGameplay(server, level);
 		cropGameplay(level);
@@ -155,6 +157,199 @@ public class SelfTest
 			}
 		}
 		System.out.println("[FD-TEST] cooking pot gameplay: " + ok + "/" + n + " recipes cooked correctly");
+	}
+
+	/**
+	 * Cooking pot recipe book (server side): recipe display type + categories registered, a display for every cooking
+	 * recipe (network round-trip), and recipe placement into the pot's 3x2 grid, both via CookingPotMenu#handlePlacement
+	 * and end-to-end through the vanilla ServerboundPlaceRecipePacket handler with a fake player.
+	 */
+	private static void cookingPotRecipeBook(MinecraftServer server, ServerLevel level) {
+		final String MODID = FarmersDelight.MODID;
+		check(BuiltInRegistries.RECIPE_DISPLAY.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MODID, "cooking_pot"))
+				== vectorwing.farmersdelight.common.crafting.display.CookingPotRecipeDisplay.TYPE, "recipebook: recipe display type farmersdelight:cooking_pot not registered");
+		var categories = List.of(vectorwing.farmersdelight.common.registry.ModRecipeTypes.COOKING_MEALS.get(),
+				vectorwing.farmersdelight.common.registry.ModRecipeTypes.COOKING_DRINKS.get(),
+				vectorwing.farmersdelight.common.registry.ModRecipeTypes.COOKING_MISC.get());
+		for (String c : new String[]{"cooking_meals", "cooking_drinks", "cooking_misc"}) {
+			var cat = BuiltInRegistries.RECIPE_BOOK_CATEGORY.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MODID, c));
+			check(cat != null && categories.contains(cat), "recipebook: recipe book category " + MODID + ":" + c + " not registered");
+		}
+
+		var context = net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(level);
+		var recipeManager = server.getRecipeManager();
+		Map<String, Integer> perCategory = new TreeMap<>();
+		List<RecipeHolder<vectorwing.farmersdelight.common.crafting.CookingPotRecipe>> cooking = new ArrayList<>();
+		int displaysOk = 0;
+		for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
+			if (!(holder.value() instanceof vectorwing.farmersdelight.common.crafting.CookingPotRecipe recipe)) continue;
+			@SuppressWarnings("unchecked")
+			var typed = (RecipeHolder<vectorwing.farmersdelight.common.crafting.CookingPotRecipe>) holder;
+			cooking.add(typed);
+			String name = "recipebook[" + holder.id().identifier().getPath() + "]";
+			try {
+				var displays = recipe.display();
+				if (displays.size() != 1 || !(displays.get(0) instanceof vectorwing.farmersdelight.common.crafting.display.CookingPotRecipeDisplay display)) {
+					check(false, name + ": expected exactly one CookingPotRecipeDisplay, got " + displays);
+					continue;
+				}
+				boolean ok = display.ingredients().size() == recipe.getIngredients().size()
+						&& display.result().resolveForFirstStack(context).is(recipe.getResultItem().getItem())
+						&& display.craftingStation().resolveForFirstStack(context).is(vectorwing.farmersdelight.common.registry.ModItems.COOKING_POT.get())
+						&& ItemStack.isSameItem(display.container().resolveForFirstStack(context), recipe.getOutputContainer());
+				for (int k = 0; ok && k < display.ingredients().size(); k++) {
+					var shown = display.ingredients().get(k).resolveForStacks(context);
+					var ing = recipe.getIngredients().get(k);
+					ok = !shown.isEmpty() && shown.stream().allMatch(ing::test);
+				}
+				check(ok, name + ": display contents do not match the recipe");
+				check(categories.contains(recipe.recipeBookCategory()), name + ": category is not a cooking pot category");
+				check(!recipe.placementInfo().isImpossibleToPlace(), name + ": placement info is impossible to place");
+
+				// Network round trip of the display (what the client recipe book receives).
+				var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+				net.minecraft.world.item.crafting.display.RecipeDisplay.STREAM_CODEC.encode(buf, display);
+				var decoded = net.minecraft.world.item.crafting.display.RecipeDisplay.STREAM_CODEC.decode(buf);
+				boolean rt = decoded instanceof vectorwing.farmersdelight.common.crafting.display.CookingPotRecipeDisplay d
+						&& d.ingredients().size() == display.ingredients().size()
+						&& d.cookingTime() == recipe.getCookTime()
+						&& ItemStack.matches(d.result().resolveForFirstStack(context), display.result().resolveForFirstStack(context))
+						&& ItemStack.matches(d.container().resolveForFirstStack(context), display.container().resolveForFirstStack(context));
+				check(rt, name + ": display network round trip mismatch");
+
+				// The recipe manager must index it (this is what ServerRecipeBook sends and what the place-recipe packet refers to).
+				List<net.minecraft.world.item.crafting.display.RecipeDisplayEntry> entries = new ArrayList<>();
+				recipeManager.listDisplaysForRecipe(holder.id(), entries::add);
+				boolean indexed = entries.size() == 1
+						&& entries.get(0).category() == recipe.recipeBookCategory()
+						&& entries.get(0).craftingRequirements().isPresent()
+						&& recipeManager.getRecipeFromDisplay(entries.get(0).id()) != null
+						&& recipeManager.getRecipeFromDisplay(entries.get(0).id()).parent() == holder;
+				check(indexed, name + ": recipe manager has no (or a wrong) display entry");
+				if (ok && rt && indexed) displaysOk++;
+				perCategory.merge(BuiltInRegistries.RECIPE_BOOK_CATEGORY.getKey(recipe.recipeBookCategory()).getPath(), 1, Integer::sum);
+			} catch (Throwable t) {
+				check(false, name + ": exception " + t);
+			}
+		}
+		check(!cooking.isEmpty(), "recipebook: no cooking recipes");
+		check(perCategory.getOrDefault("cooking_meals", 0) > 0 && perCategory.getOrDefault("cooking_drinks", 0) > 0,
+				"recipebook: expected meals and drinks tabs to be populated, got " + perCategory);
+		System.out.println("[FD-TEST] recipe book: " + displaysOk + "/" + cooking.size() + " cooking recipes have a valid display; per tab " + perCategory);
+
+		// -- Placement (clicking a recipe in the book) --
+		var fake = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+		var inv = fake.getInventory();
+		BlockPos potPos = new BlockPos(0, 120, 64);
+		level.setBlock(potPos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+		level.setBlock(potPos, vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get().defaultBlockState(), 3);
+		var pot = (vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity) level.getBlockEntity(potPos);
+		if (pot == null) { check(false, "recipebook: no cooking pot block entity for placement tests"); return; }
+		fake.setPos(potPos.getX() + 0.5, potPos.getY() + 1, potPos.getZ() + 1.5);
+		var menu = new vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu(1, inv, pot, new net.minecraft.world.inventory.SimpleContainerData(4));
+		int placedOk = 0;
+		for (var holder : cooking) {
+			var recipe = holder.value();
+			String name = "recipebook-place[" + holder.id().identifier().getPath() + "]";
+			try {
+				// 1) Only the ingredients (one set) plus junk in the grid: the junk goes back to the inventory, the set is placed.
+				clearPot(pot);
+				inv.clearContent();
+				List<ItemStack> given = firstItems(recipe);
+				if (given == null) { check(false, name + ": an ingredient resolves to no item"); continue; }
+				for (ItemStack st : given) inv.add(st.copy());
+				pot.getInventory().setStackInSlot(0, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+				var action = menu.handlePlacement(false, false, holder, level, inv);
+				boolean matches = recipe.matches(new vectorwing.farmersdelight.compat.items.RecipeWrapper(pot.getInventory()), level);
+				int leftover = 0;
+				for (int k = 0; k < inv.getContainerSize(); k++) {
+					ItemStack st = inv.getItem(k);
+					if (!st.isEmpty() && !st.is(net.minecraft.world.item.Items.COBBLESTONE)) leftover += st.getCount();
+				}
+				boolean junkBack = countOf(inv, net.minecraft.world.item.Items.COBBLESTONE) == 1;
+				boolean step1 = action == net.minecraft.world.inventory.RecipeBookMenu.PostPlaceAction.NOTHING && matches && leftover == 0 && junkBack;
+				check(step1, name + ": single placement failed (action=" + action + " matches=" + matches + " leftoverIngredients=" + leftover + " junkReturned=" + junkBack + ")");
+
+				// 2) Missing ingredients: grid is cleared back into the inventory and the client is told to show a ghost recipe.
+				inv.clearContent();
+				clearPot(pot);
+				given.subList(0, given.size() - 1).forEach(st -> inv.add(st.copy()));
+				var ghost = menu.handlePlacement(false, false, holder, level, inv);
+				boolean gridEmpty = true;
+				for (int k = 0; k < vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu.INDEX_MEAL; k++) gridEmpty &= pot.getInventory().getStackInSlot(k).isEmpty();
+				boolean step2 = ghost == net.minecraft.world.inventory.RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE && gridEmpty;
+				check(step2, name + ": placement with a missing ingredient should only ghost (action=" + ghost + " gridEmpty=" + gridEmpty + ")");
+
+				// 3) Shift-click (useMaxItems) with 3 sets: every input slot gets min(3, max stack size) items.
+				inv.clearContent();
+				clearPot(pot);
+				int expected = 3;
+				for (ItemStack st : given) expected = Math.min(expected, st.getMaxStackSize());
+				for (int set = 0; set < 3; set++) for (ItemStack st : given) inv.add(st.copy());
+				menu.handlePlacement(true, false, holder, level, inv);
+				boolean maxOk = recipe.matches(new vectorwing.farmersdelight.compat.items.RecipeWrapper(pot.getInventory()), level);
+				for (int k = 0; k < vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu.INDEX_MEAL; k++) {
+					ItemStack st = pot.getInventory().getStackInSlot(k);
+					if (!st.isEmpty() && st.getCount() != expected) maxOk = false;
+				}
+				check(maxOk, name + ": useMaxItems placement should fill each input slot with " + expected);
+				if (step1 && step2 && maxOk) placedOk++;
+			} catch (Throwable t) {
+				check(false, name + ": exception " + t);
+			}
+		}
+		System.out.println("[FD-TEST] recipe book placement: " + placedOk + "/" + cooking.size() + " cooking recipes placed correctly");
+
+		// -- End to end through the vanilla packet handler (what the client sends when a recipe button is clicked) --
+		try {
+			var holder = cooking.get(0);
+			List<net.minecraft.world.item.crafting.display.RecipeDisplayEntry> entries = new ArrayList<>();
+			recipeManager.listDisplaysForRecipe(holder.id(), entries::add);
+			var displayId = entries.get(0).id();
+			clearPot(pot);
+			inv.clearContent();
+			for (ItemStack st : firstItems(holder.value())) inv.add(st.copy());
+			fake.containerMenu = menu;
+			check(menu.stillValid(fake), "recipebook-packet: fake player cannot use the test pot menu");
+
+			fake.getRecipeBook().remove(holder.id());
+			fake.connection.handlePlaceRecipe(new net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket(menu.containerId, displayId, false));
+			boolean lockedUntouched = pot.getInventory().getStackInSlot(0).isEmpty();
+			check(lockedUntouched, "recipebook-packet: a locked (not unlocked) recipe must not be placed");
+
+			fake.getRecipeBook().add(holder.id());
+			fake.connection.handlePlaceRecipe(new net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket(menu.containerId, displayId, false));
+			boolean placed = holder.value().matches(new vectorwing.farmersdelight.compat.items.RecipeWrapper(pot.getInventory()), level);
+			check(placed, "recipebook-packet: unlocked recipe was not placed via ServerboundPlaceRecipePacket");
+			System.out.println("[FD-TEST] recipe book packet placement (" + holder.id().identifier() + "): locked=" + (lockedUntouched ? "ignored" : "PLACED") + " unlocked=" + (placed ? "placed" : "NOT placed"));
+		} catch (Throwable t) {
+			check(false, "recipebook-packet: exception " + t);
+		} finally {
+			fake.containerMenu = fake.inventoryMenu;
+			inv.clearContent();
+			clearPot(pot);
+		}
+	}
+
+	private static void clearPot(vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity pot) {
+		for (int k = 0; k < pot.getInventory().getSlots(); k++) pot.getInventory().setStackInSlot(k, ItemStack.EMPTY);
+	}
+
+	private static int countOf(net.minecraft.world.entity.player.Inventory inv, net.minecraft.world.item.Item item) {
+		int c = 0;
+		for (int k = 0; k < inv.getContainerSize(); k++) if (inv.getItem(k).is(item)) c += inv.getItem(k).getCount();
+		return c;
+	}
+
+	/** One stack of the first matching item per ingredient, or null if some ingredient has no items. */
+	private static List<ItemStack> firstItems(vectorwing.farmersdelight.common.crafting.CookingPotRecipe recipe) {
+		List<ItemStack> out = new ArrayList<>();
+		for (var ing : recipe.getIngredients()) {
+			var first = ing.items().findFirst();
+			if (first.isEmpty()) return null;
+			out.add(new ItemStack(first.get().value()));
+		}
+		return out;
 	}
 
 	/** For every cutting recipe: put the input on a board, process with the recipe's tool, expect the guaranteed results as item entities. */
