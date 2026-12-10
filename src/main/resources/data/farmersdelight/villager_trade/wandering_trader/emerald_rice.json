@@ -1,0 +1,17 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "gives": {
+    "id": "farmersdelight:rice"
+  },
+  "max_uses": 1,
+  "xp": 12,
+  "reputation_discount": 0.05,
+  "neoforge:conditions": [
+    {
+      "type": "farmersdelight:wandering_trader_trades_enabled"
+    }
+  ]
+}

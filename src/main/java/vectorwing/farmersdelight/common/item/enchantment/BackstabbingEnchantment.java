@@ -36,8 +36,8 @@ public class BackstabbingEnchantment
 
 	/**
 	 * Applies the backstabbing enchantment effects of the attacker's weapon to the incoming damage.
-	 * TODO(port): must be called from a LivingEntity#hurtServer mixin (@ModifyVariable on the damage argument), owned by the lead.
-	 * NeoForge used LivingIncomingDamageEvent; Fabric has no event that can modify the amount.
+	 * Called from LivingEntityCombatMixin (LivingEntity#hurtServer).
+	 * (Upstream used LivingIncomingDamageEvent; this port keeps the shared mixin on NeoForge too.)
 	 *
 	 * @return the modified damage amount (equal to the input if nothing changed)
 	 */

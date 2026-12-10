@@ -1,0 +1,17 @@
+{
+  "wants": {
+    "id": "farmersdelight:cabbage",
+    "count": 16
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 5,
+  "reputation_discount": 0.05,
+  "neoforge:conditions": [
+    {
+      "type": "farmersdelight:farmer_trades_enabled"
+    }
+  ]
+}
