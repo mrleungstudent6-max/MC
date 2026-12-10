@@ -45,6 +45,9 @@ public class SelfTest
 		cookingPotGameplay(server, level);
 		cuttingBoardGameplay(server, level);
 		lootGameplay(server, level);
+		cropGameplay(level);
+		worldgenGameplay(level);
+		featureGameplay(server, level);
 
 		JsonObject lang = JsonParser.parseReader(new InputStreamReader(
 				SelfTest.class.getResourceAsStream("/assets/farmersdelight/lang/en_us.json"))).getAsJsonObject();
@@ -228,5 +231,105 @@ public class SelfTest
 		}
 		check(fdItems > 0, "loot: 300 village plains house chests contained no Farmer's Delight items");
 		System.out.println("[FD-TEST] loot gameplay: cake slices=" + slices + " straw/400=" + straw + " fd chest items/300=" + fdItems);
+	}
+
+	private static void cropGameplay(ServerLevel level) {
+		java.util.Map<String, net.minecraft.world.level.block.Block> crops = new java.util.LinkedHashMap<>();
+		crops.put("cabbages", vectorwing.farmersdelight.common.registry.ModBlocks.CABBAGE_CROP.get());
+		crops.put("onions", vectorwing.farmersdelight.common.registry.ModBlocks.ONION_CROP.get());
+		crops.put("budding_tomatoes", vectorwing.farmersdelight.common.registry.ModBlocks.BUDDING_TOMATO_CROP.get());
+		crops.put("tomatoes", vectorwing.farmersdelight.common.registry.ModBlocks.TOMATO_CROP.get());
+		int x = 0;
+		for (var e : crops.entrySet()) {
+			BlockPos pos = new BlockPos(x, 190, 40);
+			x += 3;
+			try {
+				level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7), 3);
+				level.setBlock(pos, e.getValue().defaultBlockState(), 3);
+				var ageProp = e.getValue().getStateDefinition().getProperties().stream().filter(p -> p.getName().equals("age")).findFirst();
+				if (ageProp.isEmpty()) { check(false, "crop[" + e.getKey() + "]: no age property"); continue; }
+				int max = ageProp.get().getPossibleValues().stream().mapToInt(v -> ((Number) v).intValue()).max().orElse(0);
+				int ticks = 0;
+				for (; ticks < 20000; ticks++) {
+					BlockState st = level.getBlockState(pos);
+					if (st.getBlock() != e.getValue()) break; // turned into another block (budding -> tomatoes) counts as progress
+					if (((Number) st.getValue(ageProp.get())).intValue() >= max) break;
+					st.randomTick(level, pos, level.getRandom());
+				}
+				BlockState end = level.getBlockState(pos);
+				boolean grew = end.getBlock() != e.getValue() || ((Number) end.getValue(ageProp.get())).intValue() >= max;
+				check(grew, "crop[" + e.getKey() + "]: did not mature in 20000 random ticks (stuck at " + end + ")");
+				System.out.println("[FD-TEST] crop " + e.getKey() + " matured after " + ticks + " random ticks -> " + end);
+			} catch (Throwable t) {
+				check(false, "crop[" + e.getKey() + "]: exception " + t);
+			}
+		}
+	}
+
+	/** Generates real terrain in several areas and counts Farmer's Delight blocks that worldgen placed. */
+	private static void worldgenGameplay(ServerLevel level) {
+		java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+		int[][] centers = {{3000, 3000}, {-3000, 3000}, {3000, -3000}, {-3000, -3000}, {6000, 0}, {0, 6000}, {-6000, 0}, {0, -6000}};
+		int chunks = 0;
+		long start = System.currentTimeMillis();
+		for (int[] c : centers) {
+			for (int dx = -5; dx <= 5; dx++) {
+				for (int dz = -5; dz <= 5; dz++) {
+					var chunk = level.getChunk((c[0] >> 4) + dx, (c[1] >> 4) + dz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, true);
+					chunks++;
+					for (int x = 0; x < 16; x++) {
+						for (int z = 0; z < 16; z++) {
+							int top = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+							for (int y = top - 3; y <= top + 1; y++) {
+								var b = chunk.getBlockState(new BlockPos(x, y, z)).getBlock();
+								var id = BuiltInRegistries.BLOCK.getKey(b);
+								if (id.getNamespace().equals(FarmersDelight.MODID)) found.merge(id.getPath(), 1, Integer::sum);
+							}
+						}
+					}
+				}
+			}
+		}
+		System.out.println("[FD-TEST] worldgen: " + chunks + " chunks generated in " + (System.currentTimeMillis() - start) / 1000 + "s; FD blocks found: " + found);
+		check(!found.isEmpty(), "worldgen: no Farmer's Delight blocks generated in " + chunks + " chunks");
+	}
+
+	/** Places each wild-crop / mushroom placed feature directly on prepared ground and counts the FD blocks it creates. */
+	private static void featureGameplay(MinecraftServer server, ServerLevel level) {
+		var lookup = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+		var gen = level.getChunkSource().getGenerator();
+		String[] features = {"patch_wild_cabbages", "patch_wild_onions", "patch_wild_tomatoes", "patch_wild_carrots", "patch_wild_potatoes", "patch_wild_beetroots", "patch_wild_rice", "patch_brown_mushroom_colony", "patch_red_mushroom_colony"};
+		for (String name : features) {
+			var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE, vectorwing.farmersdelight.common.utility.RecipeUtils.FDLocation(name));
+			var holder = lookup.get(key);
+			if (holder.isEmpty()) { check(false, "feature[" + name + "]: placed feature not found in registry"); continue; }
+			int placedBlocks = 0;
+			try {
+				BlockPos origin = new BlockPos(4000, 120, 4000);
+				// ground: 48x48 sand/grass slab, 1 block of water over a copy for rice
+				boolean sandy = name.contains("cabbage") || name.contains("tomato") || name.contains("rice") || name.contains("beetroot");
+				boolean mycelium = name.contains("mushroom");
+				for (int dx = -24; dx <= 24; dx++) for (int dz = -24; dz <= 24; dz++) {
+					BlockPos g = origin.offset(dx, -1, dz);
+					level.setBlock(g, (mycelium ? net.minecraft.world.level.block.Blocks.MYCELIUM : sandy ? net.minecraft.world.level.block.Blocks.SAND : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+					for (int dy = 0; dy < 4; dy++) level.setBlock(origin.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+					if (name.contains("rice")) { level.setBlock(g, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2); level.setBlock(origin.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2); }
+				}
+				var random = level.getRandom();
+				for (int attempt = 0; attempt < 30; attempt++) {
+					holder.get().value().feature().value().place(level, gen, random, origin.offset(random.nextInt(30) - 15, 0, random.nextInt(30) - 15));
+				}
+				for (int dx = -24; dx <= 24; dx++) for (int dz = -24; dz <= 24; dz++) for (int dy = -1; dy < 4; dy++) {
+					var id = BuiltInRegistries.BLOCK.getKey(level.getBlockState(origin.offset(dx, dy, dz)).getBlock());
+					if (id.getNamespace().equals(FarmersDelight.MODID)) placedBlocks++;
+				}
+			} catch (Throwable t) {
+				check(false, "feature[" + name + "]: exception " + t);
+				continue;
+			}
+			check(placedBlocks > 0, "feature[" + name + "]: 30 placement attempts on suitable ground created no blocks");
+			System.out.println("[FD-TEST] feature " + name + ": " + placedBlocks + " blocks placed");
+		}
 	}
 }
