@@ -5,7 +5,10 @@
   "client": [
     "CanvasSignEditScreenMixin",
     "HideBlockBreakProgressMixin",
-    "SkilletArmPoseMixin"
+    "SkilletArmPoseMixin",
+    "ClientRecipeBookMixin",
+    "GhostSlotsInvoker",
+    "RecipeBookComponentMixin"
   ],
   "injectors": {
     "defaultRequire": 1
