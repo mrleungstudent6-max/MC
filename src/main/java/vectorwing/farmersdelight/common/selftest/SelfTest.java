@@ -48,6 +48,7 @@ public class SelfTest
 		cropGameplay(level);
 		tradeGameplay(server);
 		villageGameplay(server);
+		mixinGameplay(server, level);
 		worldgenGameplay(level);
 		featureGameplay(server, level);
 
@@ -358,5 +359,49 @@ public class SelfTest
 			check(fd > 0, "village: " + biome + " houses pool contains no Farmer's Delight compost pile");
 			System.out.println("[FD-TEST] village " + biome + ": FD compost pile entries in pool = " + fd);
 		}
+	}
+
+	private static void mixinGameplay(MinecraftServer server, ServerLevel level) {
+		// 1. Dispenser facing a cutting board processes the stored item with the dispensed knife.
+		try {
+			BlockPos dpos = new BlockPos(0, 130, 60);
+			level.setBlock(dpos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+			level.setBlock(dpos.east(), vectorwing.farmersdelight.common.registry.ModBlocks.CUTTING_BOARD.get().defaultBlockState(), 3);
+			level.setBlock(dpos, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.DispenserBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+			var board = (vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity) level.getBlockEntity(dpos.east());
+			var dispenser = (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(dpos);
+			board.addItem(new net.minecraft.world.item.ItemStack(vectorwing.farmersdelight.common.registry.ModItems.CABBAGE.get()));
+			dispenser.setItem(0, new net.minecraft.world.item.ItemStack(vectorwing.farmersdelight.common.registry.ModItems.IRON_KNIFE.get()));
+			level.getBlockState(dpos).tick(level, dpos, level.getRandom());
+			boolean consumed = board.getStoredItem().isEmpty();
+			var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(dpos.east()).inflate(2));
+			boolean leaf = drops.stream().anyMatch(e -> e.getItem().is(vectorwing.farmersdelight.common.registry.ModItems.CABBAGE_LEAF.get()));
+			check(consumed && leaf, "dispenser: knife dispensed at cutting board: cabbage consumed=" + consumed + " leaf dropped=" + leaf);
+			drops.forEach(net.minecraft.world.entity.Entity::discard);
+		} catch (Throwable t) { check(false, "dispenser: exception " + t); }
+
+		// 2. Backstabbing enchantment: more damage from behind than from the front.
+		try {
+			var ench = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+					.getOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.fromNamespaceAndPath(FarmersDelight.MODID, "backstabbing")));
+			float[] dmg = new float[2];
+			for (int side = 0; side < 2; side++) {
+				var knife = new net.minecraft.world.item.ItemStack(vectorwing.farmersdelight.common.registry.ModItems.IRON_KNIFE.get());
+				knife.enchant(ench, 3);
+				var attacker = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				var target = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				target.setPos(10, 131, 60);
+				target.setYRot(0);
+				target.setYHeadRot(0);
+				attacker.setPos(10, 131, side == 0 ? 58 : 62); // side 0: behind (north of a south-facing target), side 1: front
+				attacker.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, knife);
+				float before = target.getHealth();
+				target.hurtServer(level, level.damageSources().mobAttack(attacker), 5.0F);
+				dmg[side] = before - target.getHealth();
+			}
+			check(dmg[0] > dmg[1] + 0.5F, "backstab: behind=" + dmg[0] + " front=" + dmg[1] + " (behind should be larger)");
+			System.out.println("[FD-TEST] backstab damage: from behind " + dmg[0] + ", from front " + dmg[1]);
+		} catch (Throwable t) { check(false, "backstab: exception " + t); }
 	}
 }
