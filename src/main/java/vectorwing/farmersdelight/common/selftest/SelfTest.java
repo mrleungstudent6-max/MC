@@ -44,6 +44,7 @@ public class SelfTest
 		ServerLevel level = server.overworld();
 		cookingPotGameplay(server, level);
 		cuttingBoardGameplay(server, level);
+		lootGameplay(server, level);
 
 		JsonObject lang = JsonParser.parseReader(new InputStreamReader(
 				SelfTest.class.getResourceAsStream("/assets/farmersdelight/lang/en_us.json"))).getAsJsonObject();
@@ -184,5 +185,48 @@ public class SelfTest
 			}
 		}
 		System.out.println("[FD-TEST] cutting board gameplay: " + ok + "/" + n + " recipes cut correctly");
+	}
+
+	private static java.util.List<net.minecraft.world.item.ItemStack> rollBlock(MinecraftServer server, ServerLevel level, net.minecraft.world.level.block.Block block, BlockState state, net.minecraft.world.item.ItemStack tool) {
+		var key = block.getLootTable().orElseThrow();
+		var table = server.reloadableRegistries().getLootTable(key);
+		var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(new BlockPos(0, 100, 0)))
+				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, state)
+				.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, tool)
+				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.BLOCK);
+		return table.getRandomItems(params);
+	}
+
+	private static void lootGameplay(MinecraftServer server, ServerLevel level) {
+		int modCount = server.reloadableRegistries().lookup().lookup(vectorwing.farmersdelight.common.loot.modifier.FDLootModifier.REGISTRY_KEY).map(l -> (int) l.listElements().count()).orElse(-1);
+		System.out.println("[FD-TEST] FD loot modifiers in registry: " + modCount);
+		check(modCount >= 20, "loot: FD loot modifier registry has " + modCount + " entries, expected 23");
+		var knife = new net.minecraft.world.item.ItemStack(vectorwing.farmersdelight.common.registry.ModItems.IRON_KNIFE.get());
+		// Cutting a cake with a knife must drop 7 cake slices (pastry_slicing modifier).
+		var cakeDrops = rollBlock(server, level, net.minecraft.world.level.block.Blocks.CAKE, net.minecraft.world.level.block.Blocks.CAKE.defaultBlockState(), knife);
+		int slices = cakeDrops.stream().filter(i -> i.is(vectorwing.farmersdelight.common.registry.ModItems.CAKE_SLICE.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+		check(slices == 7, "loot: cake broken with knife dropped " + slices + " cake slices, expected 7");
+		var noKnife = rollBlock(server, level, net.minecraft.world.level.block.Blocks.CAKE, net.minecraft.world.level.block.Blocks.CAKE.defaultBlockState(), net.minecraft.world.item.ItemStack.EMPTY);
+		check(noKnife.stream().noneMatch(i -> i.is(vectorwing.farmersdelight.common.registry.ModItems.CAKE_SLICE.get())), "loot: cake without knife must not drop slices");
+		// Tall grass with a knife drops straw 20% of the time.
+		int straw = 0;
+		for (int i = 0; i < 400; i++) {
+			straw += rollBlock(server, level, net.minecraft.world.level.block.Blocks.TALL_GRASS, net.minecraft.world.level.block.Blocks.TALL_GRASS.defaultBlockState(), knife)
+					.stream().filter(s -> s.is(vectorwing.farmersdelight.common.registry.ModItems.STRAW.get())).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+		}
+		check(straw > 30 && straw < 150, "loot: 400 tall grass breaks with knife gave " + straw + " straw, expected about 80");
+		// Chest injection: FD items must show up in vanilla village chests.
+		var chest = server.reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.VILLAGE_PLAINS_HOUSE);
+		int fdItems = 0;
+		for (int i = 0; i < 300; i++) {
+			var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+					.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(new BlockPos(0, 100, 0)))
+					.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+			for (var st : chest.getRandomItems(params))
+				if (BuiltInRegistries.ITEM.getKey(st.getItem()).getNamespace().equals(FarmersDelight.MODID)) fdItems++;
+		}
+		check(fdItems > 0, "loot: 300 village plains house chests contained no Farmer's Delight items");
+		System.out.println("[FD-TEST] loot gameplay: cake slices=" + slices + " straw/400=" + straw + " fd chest items/300=" + fdItems);
 	}
 }
