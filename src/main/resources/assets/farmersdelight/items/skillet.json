@@ -4,8 +4,8 @@
     "property": "minecraft:has_component",
     "component": "farmersdelight:skillet_ingredient",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "farmersdelight:item/skillet"
+      "type": "farmersdelight:skillet",
+      "model": "farmersdelight:item/skillet_cooking"
     },
     "on_false": {
       "type": "minecraft:model",
