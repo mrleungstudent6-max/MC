@@ -47,6 +47,7 @@ public class SelfTest
 		lootGameplay(server, level);
 		cropGameplay(level);
 		tradeGameplay(server);
+		villageGameplay(server);
 		worldgenGameplay(level);
 		featureGameplay(server, level);
 
@@ -344,5 +345,18 @@ public class SelfTest
 			check(has, "trades: tag minecraft:" + tag + " does not contain Farmer's Delight trades");
 		}
 		System.out.println("[FD-TEST] trades loaded: " + fd);
+	}
+
+	private static void villageGameplay(MinecraftServer server) {
+		var pools = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
+		String[] ids = {"plains", "snowy", "savanna", "desert", "taiga"};
+		for (String biome : ids) {
+			var pool = pools.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.TEMPLATE_POOL, net.minecraft.resources.Identifier.withDefaultNamespace("village/" + biome + "/houses")));
+			if (pool.isEmpty()) { check(false, "village: pool village/" + biome + "/houses not found"); continue; }
+			var random = net.minecraft.util.RandomSource.create(1);
+			long fd = pool.get().value().getShuffledTemplates(random).stream().filter(e -> e.toString().contains(FarmersDelight.MODID)).count();
+			check(fd > 0, "village: " + biome + " houses pool contains no Farmer's Delight compost pile");
+			System.out.println("[FD-TEST] village " + biome + ": FD compost pile entries in pool = " + fd);
+		}
 	}
 }
