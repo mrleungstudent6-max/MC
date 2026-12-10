@@ -33,7 +33,7 @@ import vectorwing.farmersdelight.common.utility.ItemUtils;
  * Knives are plain tool items in 26.4: the TOOL/WEAPON components come from {@link #applyKnifeProperties}.
  * Item abilities (knife_dig, knife_harvest, shears_carve, sword_dig) are replaced by the item tags farmersdelight:tools/knives and c:tools/knife.
  * Enchantment restrictions (no sweeping edge) come from item tags: knives are simply not in #minecraft:enchantable/sweeping.
- * TODO(port): knockback -0.1 when attacking with a knife was a LivingKnockBackEvent; it needs a LivingEntity#knockback mixin owned by the lead.
+ * Knife knockback (-0.1) is applied by LivingEntityCombatMixin.
  */
 public class KnifeItem extends Item
 {

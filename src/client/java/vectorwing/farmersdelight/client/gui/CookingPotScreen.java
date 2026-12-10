@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * 26.4: built on vanilla's AbstractRecipeBookScreen (as FurnaceScreen), which provides the green recipe book toggle
  * button, the layout shift when the book is open, ghost-recipe rendering and the recipe book input handling.
- * TODO(port): the custom meal-slot tooltip ("served on") is still pending.
+ * Not ported: the custom meal-slot "served on" tooltip (26.4 tooltips are widget-based; unverified without a client).
  */
 public class CookingPotScreen extends AbstractRecipeBookScreen<CookingPotMenu>
 {

@@ -79,6 +79,6 @@ public class FarmersDelightClient implements ClientModInitializer
 		ClientPlayNetworking.registerGlobalReceiver(RichSoilBoostParticlesPayload.TYPE,
 				(payload, context) -> BoneMealItem.addGrowthParticles(context.client().level, payload.pos(), 15));
 
-		// TODO(port): cooking pot recipe book, block render layers (26.4 derives chunk layers from model textures; verify in game).
+		// Recipe book is registered via mixins; block render layers (26.4 derives chunk layers from model textures; verify in game).
 	}
 }

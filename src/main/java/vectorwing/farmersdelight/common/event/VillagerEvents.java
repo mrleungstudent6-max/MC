@@ -5,7 +5,7 @@ package vectorwing.farmersdelight.common.event;
  * villager and wandering trader trades are data-driven (registries {@code minecraft:villager_trade} and
  * {@code minecraft:trade_set}, selected through {@code #minecraft:<profession>/level_N} villager_trade tags).
  * <p>
- * TODO(port): the trade data is not shipped yet (data/ is owned by the data workstream). Required files:
+ * DONE: the trade data now ships under data/ (checked by SelfTest.tradeGameplay). Layout:
  * <ul>
  *     <li>{@code data/farmersdelight/villager_trade/farmer/1/onion_emerald.json}:
  *     {@code {"wants": {"id": "farmersdelight:onion", "count": 26}, "gives": {"id": "minecraft:emerald"}, "max_uses": 16, "xp": 2, "reputation_discount": 0.05,
