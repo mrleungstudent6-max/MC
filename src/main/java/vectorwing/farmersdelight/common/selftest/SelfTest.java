@@ -50,6 +50,7 @@ public class SelfTest
 		villageGameplay(server);
 		mixinGameplay(server, level);
 		playerGameplay(server, level);
+		transferGameplay(level);
 		worldgenGameplay(level);
 		featureGameplay(server, level);
 
@@ -445,5 +446,64 @@ public class SelfTest
 			check(eaten >= 30, "eat: only " + eaten + " Farmer's Delight foods consumable");
 			System.out.println("[FD-TEST] player gameplay: knife cake bites=" + bites + ", foods eaten=" + eaten);
 		} catch (Throwable t) { check(false, "player gameplay: exception " + t); }
+	}
+
+	private static long insertVia(net.fabricmc.fabric.api.transfer.v1.storage.Storage<net.fabricmc.fabric.api.transfer.v1.item.ItemVariant> st, net.minecraft.world.item.Item item, int count) {
+		if (st == null) return -1;
+		try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+			long n = st.insert(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(item), count, tx);
+			tx.commit();
+			return n;
+		}
+	}
+
+	private static long extractVia(net.fabricmc.fabric.api.transfer.v1.storage.Storage<net.fabricmc.fabric.api.transfer.v1.item.ItemVariant> st, net.minecraft.world.item.Item item, int count) {
+		if (st == null) return -1;
+		try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+			long n = st.extract(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(item), count, tx);
+			tx.commit();
+			return n;
+		}
+	}
+
+	/** Hopper/pipe style access through Fabric's Transfer API. */
+	private static void transferGameplay(ServerLevel level) {
+		try {
+			BlockPos pos = new BlockPos(2, 130, 80);
+			level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+			level.setBlock(pos, vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get().defaultBlockState(), 3);
+			var pot = (vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity) level.getBlockEntity(pos);
+			var items = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED;
+			var top = items.find(level, pos, net.minecraft.core.Direction.UP);
+			var side = items.find(level, pos, net.minecraft.core.Direction.NORTH);
+			check(top != null && side != null, "transfer: cooking pot exposes no item storage (top=" + top + ", side=" + side + ")");
+			long a = insertVia(top, net.minecraft.world.item.Items.CARROT, 5);
+			check(a == 5 && pot.getInventory().getStackInSlot(0).is(net.minecraft.world.item.Items.CARROT), "transfer: insert carrots from top inserted " + a);
+			long c = insertVia(side, net.minecraft.world.item.Items.BOWL, 3);
+			check(c == 3 && pot.getInventory().getStackInSlot(vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity.CONTAINER_SLOT).is(net.minecraft.world.item.Items.BOWL), "transfer: insert bowls from side inserted " + c);
+			long b = insertVia(side, net.minecraft.world.item.Items.POTATO, 5);
+			check(b == 0, "transfer: inserting a potato from the side should not reach the input slots, inserted " + b);
+			pot.getInventory().setStackInSlot(vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity.OUTPUT_SLOT, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 2));
+			long d = extractVia(side, net.minecraft.world.item.Items.BREAD, 2);
+			check(d == 2, "transfer: extract output from side extracted " + d);
+			long e = extractVia(side, net.minecraft.world.item.Items.CARROT, 5);
+			check(e == 0, "transfer: extracting an input ingredient from the side should be refused, extracted " + e);
+
+			BlockPos bpos = new BlockPos(2, 130, 84);
+			level.setBlock(bpos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+			level.setBlock(bpos, vectorwing.farmersdelight.common.registry.ModBlocks.CUTTING_BOARD.get().defaultBlockState(), 3);
+			var boardStorage = items.find(level, bpos, net.minecraft.core.Direction.UP);
+			long f = insertVia(boardStorage, net.minecraft.world.item.Items.CARROT, 1);
+			var board = (vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity) level.getBlockEntity(bpos);
+			check(f == 1 && board.getStoredItem().is(net.minecraft.world.item.Items.CARROT), "transfer: cutting board accepted " + f + " item(s)");
+
+			BlockPos cpos = new BlockPos(2, 130, 88);
+			level.setBlock(cpos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+			level.setBlock(cpos, vectorwing.farmersdelight.common.registry.ModBlocks.OAK_CABINET.get().defaultBlockState(), 3);
+			var cab = items.find(level, cpos, net.minecraft.core.Direction.NORTH);
+			long g = insertVia(cab, net.minecraft.world.item.Items.APPLE, 10);
+			check(g == 10, "transfer: cabinet accepted " + g + " apples");
+			System.out.println("[FD-TEST] transfer: pot top insert " + a + ", side insert refused " + b + ", bowls " + c + ", output extract " + d + ", input extract refused " + e + ", board " + f + ", cabinet " + g);
+		} catch (Throwable t) { check(false, "transfer: exception " + t); }
 	}
 }
