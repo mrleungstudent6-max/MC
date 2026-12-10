@@ -55,6 +55,11 @@ public class SelfTest
 		transferGameplay(level);
 		worldgenGameplay(level);
 		featureGameplay(server, level);
+		knifeKnockbackGameplay(level);
+		nourishmentExhaustionGameplay(level);
+		ropeFenceGameplay(level);
+		pumpkinPieGameplay(level);
+		datafixGameplay(server, level);
 
 		JsonObject lang = JsonParser.parseReader(new InputStreamReader(
 				SelfTest.class.getResourceAsStream("/assets/farmersdelight/lang/en_us.json"))).getAsJsonObject();
@@ -700,5 +705,261 @@ public class SelfTest
 			check(g == 10, "transfer: cabinet accepted " + g + " apples");
 			System.out.println("[FD-TEST] transfer: pot top insert " + a + ", side insert refused " + b + ", bowls " + c + ", output extract " + d + ", input extract refused " + e + ", board " + f + ", cabinet " + g);
 		} catch (Throwable t) { check(false, "transfer: exception " + t); }
+	}
+
+	/** Horizontal knockback taken by a fresh pig hit by {@code attacker} (mob attack or, for players, a real swing). */
+	private static double knockbackFrom(ServerLevel level, net.minecraft.world.entity.LivingEntity attacker, ItemStack held, boolean playerSwing) {
+		attacker.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, held);
+		var target = net.minecraft.world.entity.EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		target.setPos(6.5, 141, 100.5);
+		target.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		if (playerSwing && attacker instanceof net.minecraft.world.entity.player.Player p) {
+			p.attack(target);
+		} else {
+			target.hurtServer(level, level.damageSources().mobAttack(attacker), 1.0F);
+		}
+		var v = target.getDeltaMovement();
+		return Math.sqrt(v.x * v.x + v.z * v.z);
+	}
+
+	/** LivingEntityCombatMixin#knockback: an attacker holding a knife deals 0.1 less knockback (NeoForge LivingKnockBackEvent upstream). */
+	private static void knifeKnockbackGameplay(ServerLevel level) {
+		try {
+			var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			zombie.setPos(4.5, 141, 100.5);
+			var knife = new ItemStack(vectorwing.farmersdelight.common.registry.ModItems.IRON_KNIFE.get());
+			double bare = knockbackFrom(level, zombie, ItemStack.EMPTY, false);
+			double sword = knockbackFrom(level, zombie, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD), false);
+			double withKnife = knockbackFrom(level, zombie, knife.copy(), false);
+			check(Math.abs(bare - 0.4) < 1e-3, "knife knockback: bare-handed mob hit knockback " + bare + ", expected vanilla 0.4");
+			check(Math.abs(sword - 0.4) < 1e-3, "knife knockback: sword mob hit knockback " + sword + ", expected unchanged 0.4");
+			check(Math.abs(withKnife - 0.3) < 1e-3, "knife knockback: knife mob hit knockback " + withKnife + ", expected 0.3 (0.4 - 0.1)");
+
+			// Same through a real player swing (kill credit goes through lastHurtByPlayer).
+			var player = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+			player.setPos(4.5, 141, 100.5);
+			double pBare = knockbackFrom(level, player, ItemStack.EMPTY, true);
+			double pKnife = knockbackFrom(level, player, knife.copy(), true);
+			check(pKnife > 0 && pKnife < pBare - 0.05, "knife knockback: player swing bare=" + pBare + " knife=" + pKnife + " (knife should be ~0.1 lower)");
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			System.out.println("[FD-TEST] knife knockback: mob bare=" + bare + " sword=" + sword + " knife=" + withKnife + "; player bare=" + pBare + " knife=" + pKnife);
+		} catch (Throwable t) { check(false, "knife knockback: exception " + t); }
+	}
+
+	/** NourishmentEffect (via FoodDataAccessor) zeroes exhaustion so hunger never drops, unless the player is healing with saturation. */
+	private static void nourishmentExhaustionGameplay(ServerLevel level) {
+		try {
+			var player = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+			var food = player.getFoodData();
+			var acc = (vectorwing.farmersdelight.common.mixin.FoodDataAccessor) food;
+			player.removeAllEffects();
+			player.setHealth(player.getMaxHealth());
+
+			// Baseline: without the effect, 100 ticks of exhaustion drain saturation/food.
+			food.setFoodLevel(20);
+			food.setSaturation(5.0F);
+			for (int t = 0; t < 100; t++) { food.addExhaustion(0.5F); food.tick(player); }
+			boolean drained = food.getSaturationLevel() < 5.0F || food.getFoodLevel() < 20;
+			check(drained, "nourishment: control run without the effect did not drain food (sat=" + food.getSaturationLevel() + " food=" + food.getFoodLevel() + ")");
+
+			// With the effect ticking every tick, nothing drains.
+			food.setFoodLevel(20);
+			food.setSaturation(5.0F);
+			acc.farmersdelight$setExhaustionLevel(0.0F);
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT, 600));
+			var inst = player.getEffect(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT);
+			for (int t = 0; t < 100; t++) {
+				food.addExhaustion(0.5F);
+				inst.tickServer(level, player, () -> {});
+				food.tick(player);
+			}
+			check(food.getSaturationLevel() == 5.0F && food.getFoodLevel() == 20 && acc.farmersdelight$getExhaustionLevel() == 0.0F,
+					"nourishment: with effect sat=" + food.getSaturationLevel() + " food=" + food.getFoodLevel() + " exhaustion=" + acc.farmersdelight$getExhaustionLevel() + " (expected 5.0/20/0)");
+
+			// Hurt with saturation available: exhaustion is left alone so saturation can be spent on healing.
+			player.setHealth(player.getMaxHealth() - 4.0F);
+			acc.farmersdelight$setExhaustionLevel(3.0F);
+			inst.tickServer(level, player, () -> {});
+			float kept = acc.farmersdelight$getExhaustionLevel();
+			check(kept == 3.0F, "nourishment: hurt player with saturation should keep exhaustion 3.0, got " + kept);
+
+			// Hurt but no saturation: exhaustion zeroed again.
+			food.setSaturation(0.0F);
+			inst.tickServer(level, player, () -> {});
+			check(acc.farmersdelight$getExhaustionLevel() == 0.0F, "nourishment: hurt player without saturation should have exhaustion reset, got " + acc.farmersdelight$getExhaustionLevel());
+			System.out.println("[FD-TEST] nourishment exhaustion: drained without effect=" + drained + ", kept while healing=" + kept);
+			player.removeAllEffects();
+			player.setHealth(player.getMaxHealth());
+			food.setFoodLevel(20);
+			food.setSaturation(5.0F);
+		} catch (Throwable t) { check(false, "nourishment exhaustion: exception " + t); }
+	}
+
+	/** RopeFenceConnectionMixin: vanilla fences do not connect to rope fences / rope fence gates (both are tagged minecraft:fences / fence_gates). */
+	private static void ropeFenceGameplay(ServerLevel level) {
+		try {
+			BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+			var rope = vectorwing.farmersdelight.common.registry.ModBlocks.ROPE_FENCE.get();
+			var ropeGate = vectorwing.farmersdelight.common.registry.ModBlocks.ROPE_FENCE_GATE.get();
+			var EAST = net.minecraft.world.level.block.CrossCollisionBlock.EAST;
+			var WEST = net.minecraft.world.level.block.CrossCollisionBlock.WEST;
+			java.util.Map<String, net.minecraft.world.level.block.Block> fences = new java.util.LinkedHashMap<>();
+			fences.put("oak_fence", net.minecraft.world.level.block.Blocks.OAK_FENCE);
+			fences.put("nether_brick_fence", net.minecraft.world.level.block.Blocks.NETHER_BRICK_FENCE);
+			int z = 104;
+			for (var e : fences.entrySet()) {
+				// [rope fence][fence][rope fence gate (facing north -> connects east/west)]
+				BlockPos mid = new BlockPos(5, 140, z);
+				z += 2;
+				for (int dx = -2; dx <= 2; dx++) level.setBlock(mid.offset(dx, -1, 0), stone, 3);
+				level.setBlock(mid, e.getValue().defaultBlockState(), 3);
+				level.setBlock(mid.west(), rope.defaultBlockState(), 3);
+				level.setBlock(mid.east(), ropeGate.defaultBlockState(), 3);
+				BlockState st = level.getBlockState(mid);
+				check(!st.getValue(WEST), "rope fence: " + e.getKey() + " connected to a rope fence: " + st);
+				check(!st.getValue(EAST), "rope fence: " + e.getKey() + " connected to a rope fence gate: " + st);
+				var fb = (net.minecraft.world.level.block.FenceBlock) e.getValue();
+				check(!fb.connectsTo(rope.defaultBlockState(), false, net.minecraft.core.Direction.EAST), "rope fence: " + e.getKey() + "#connectsTo(rope_fence) is true");
+				check(!fb.connectsTo(ropeGate.defaultBlockState(), false, net.minecraft.core.Direction.WEST), "rope fence: " + e.getKey() + "#connectsTo(rope_fence_gate) is true");
+				// Controls: the mixin must not break normal fence connections.
+				check(fb.connectsTo(e.getValue().defaultBlockState(), false, net.minecraft.core.Direction.EAST), "rope fence: " + e.getKey() + " no longer connects to itself");
+				check(fb.connectsTo(net.minecraft.world.level.block.Blocks.OAK_FENCE_GATE.defaultBlockState(), false, net.minecraft.core.Direction.WEST), "rope fence: " + e.getKey() + " no longer connects to an oak fence gate");
+				// The rope fence itself still joins the rope fence and gate around it.
+				BlockState ropeSt = level.getBlockState(mid.west());
+				check(!ropeSt.getValue(EAST), "rope fence: rope fence connected to " + e.getKey() + ": " + ropeSt);
+			}
+			BlockPos r = new BlockPos(5, 140, 110);
+			for (int dx = -2; dx <= 2; dx++) level.setBlock(r.offset(dx, -1, 0), stone, 3);
+			level.setBlock(r.west(), rope.defaultBlockState(), 3);
+			level.setBlock(r, rope.defaultBlockState(), 3);
+			level.setBlock(r.east(), ropeGate.defaultBlockState(), 3);
+			BlockState rs = level.getBlockState(r);
+			check(rs.getValue(WEST) && rs.getValue(EAST), "rope fence: rope fence should connect to rope fence (west) and rope fence gate (east): " + rs);
+			System.out.println("[FD-TEST] rope fence: vanilla fences next to rope fence/gate stay unconnected; rope-rope state " + rs);
+		} catch (Throwable t) { check(false, "rope fence: exception " + t); }
+	}
+
+	/** PlacePumpkinPieMixin: vanilla pumpkin pie places the FD pie block (always by default; only while sneaking when the config says so). */
+	private static void pumpkinPieGameplay(ServerLevel level) {
+		var cfg = vectorwing.farmersdelight.common.Configuration.ENABLE_PUMPKIN_PIE_SNEAK_TO_PLACE;
+		boolean old = cfg.get();
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+		try {
+			var pieBlock = vectorwing.farmersdelight.common.registry.ModBlocks.PUMPKIN_PIE.get();
+			BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+			player.setPos(8.5, 141, 112.5);
+			String[] cases = {"default/standing", "sneakcfg/standing", "sneakcfg/sneaking"};
+			boolean[] cfgVal = {false, true, true};
+			boolean[] sneak = {false, false, true};
+			boolean[] expectPlaced = {true, false, true};
+			StringBuilder log = new StringBuilder();
+			for (int k = 0; k < cases.length; k++) {
+				BlockPos ground = new BlockPos(8, 140, 114 + k * 2);
+				level.setBlock(ground, stone, 3);
+				level.setBlock(ground.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+				cfg.set(cfgVal[k]);
+				player.setShiftKeyDown(sneak[k]);
+				var stack = new ItemStack(net.minecraft.world.item.Items.PUMPKIN_PIE, 2);
+				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+				var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground).add(0, 0.5, 0), net.minecraft.core.Direction.UP, ground, false);
+				var result = stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+				boolean placed = level.getBlockState(ground.above()).is(pieBlock);
+				boolean consumed = player.getMainHandItem().getCount() == 1;
+				check(placed == expectPlaced[k], "pumpkin pie[" + cases[k] + "]: placed=" + placed + " expected " + expectPlaced[k] + " (result " + result + ")");
+				if (expectPlaced[k]) check(consumed && result.consumesAction(), "pumpkin pie[" + cases[k] + "]: placing should consume one pie and an action, count=" + player.getMainHandItem().getCount() + " result=" + result);
+				else check(!consumed && !result.consumesAction(), "pumpkin pie[" + cases[k] + "]: not placing must not consume the pie, count=" + player.getMainHandItem().getCount() + " result=" + result);
+				log.append(cases[k]).append('=').append(placed).append(' ');
+			}
+			System.out.println("[FD-TEST] pumpkin pie placement: " + log.toString().trim());
+		} catch (Throwable t) { check(false, "pumpkin pie: exception " + t); }
+		finally {
+			cfg.set(old);
+			player.setShiftKeyDown(false);
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		}
+	}
+
+	private static com.mojang.serialization.Dynamic<net.minecraft.nbt.Tag> fix(MinecraftServer server, com.mojang.datafixers.DSL.TypeReference type, String snbt, int fromVersion) throws Exception {
+		var in = new com.mojang.serialization.Dynamic<net.minecraft.nbt.Tag>(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.nbt.TagParser.parseCompoundFully(snbt));
+		return server.getFixerUpper().update(type, in, fromVersion, net.minecraft.SharedConstants.WORLD_VERSION);
+	}
+
+	private static String idAt(com.mojang.serialization.OptionalDynamic<?> d) {
+		return d.get("id").asString("<missing>");
+	}
+
+	/**
+	 * Datafix mixins (V1460Mixin, V3818_3Mixin, ItemStackComponentizationFixMixin) by running vanilla's DataFixer on
+	 * old-format data. "minecraft:chain" is renamed to "minecraft:iron_chain" by a vanilla fix (data version 4541), which
+	 * only reaches nested item stacks if the schema declares where they are.
+	 */
+	private static void datafixGameplay(MinecraftServer server, ServerLevel level) {
+		var ITEM_STACK = net.minecraft.util.datafix.fixes.References.ITEM_STACK;
+		var BLOCK_ENTITY = net.minecraft.util.datafix.fixes.References.BLOCK_ENTITY;
+		try {
+			// Sanity: the rename really happens for a vanilla container.
+			var chest = fix(server, BLOCK_ENTITY, "{id:\"minecraft:chest\",Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]}", 3953);
+			String chestId = chest.get("Items").asList(d -> d.get("id").asString("<missing>")).getFirst();
+			check(chestId.equals("minecraft:iron_chain"), "datafix: sanity: chest chain was not renamed (" + chestId + "), test assumptions wrong");
+
+			// V1460Mixin: FD block entities expose their nested item stacks (1.21 -> current).
+			String[][] bes = {
+					{"cabinet", "{id:\"farmersdelight:cabinet\",Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]}", "Items"},
+					{"basket", "{id:\"farmersdelight:basket\",Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]}", "Items"},
+					{"stove", "{id:\"farmersdelight:stove\",Inventory:{Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]}}", "Inventory"},
+					{"cutting_board", "{id:\"farmersdelight:cutting_board\",Inventory:{Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]}}", "Inventory"},
+					{"skillet", "{id:\"farmersdelight:skillet\",Inventory:{Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]},Skillet:{id:\"minecraft:chain\",count:1}}", "Inventory"},
+					{"cooking_pot", "{id:\"farmersdelight:cooking_pot\",Inventory:{Items:[{Slot:0b,id:\"minecraft:chain\",count:1}]},Container:{id:\"minecraft:chain\",count:1}}", "Inventory"},
+			};
+			com.mojang.serialization.Dynamic<net.minecraft.nbt.Tag> potFixed = null;
+			for (String[] be : bes) {
+				var out = fix(server, BLOCK_ENTITY, be[1], 3953);
+				var items = be[2].equals("Items") ? out.get("Items") : out.get("Inventory").get("Items");
+				String id = items.asList(d -> d.get("id").asString("<missing>")).stream().findFirst().orElse("<none>");
+				check(id.equals("minecraft:iron_chain"), "datafix[V1460 " + be[0] + "]: stored item id after fixing is " + id + ", expected minecraft:iron_chain");
+				if (be[0].equals("skillet")) check(idAt(out.get("Skillet")).equals("minecraft:iron_chain"), "datafix[V1460 skillet]: Skillet stack id " + idAt(out.get("Skillet")));
+				if (be[0].equals("cooking_pot")) {
+					check(idAt(out.get("Container")).equals("minecraft:iron_chain"), "datafix[V1460 cooking_pot]: Container stack id " + idAt(out.get("Container")));
+					potFixed = out;
+				}
+			}
+			// The fixed cooking pot data loads into a real block entity.
+			if (potFixed != null) {
+				BlockPos pos = new BlockPos(3, 140, 118);
+				level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+				level.setBlock(pos, vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get().defaultBlockState(), 3);
+				var pot = (vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity) level.getBlockEntity(pos);
+				pot.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), (net.minecraft.nbt.CompoundTag) potFixed.getValue()));
+				check(pot.getInventory().getStackInSlot(0).is(net.minecraft.world.item.Items.IRON_CHAIN), "datafix: fixed cooking pot block entity slot 0 = " + pot.getInventory().getStackInSlot(0));
+			}
+
+			// V3818_3Mixin: FD item-stack components are walked (1.20.5 -> current).
+			var comp = fix(server, ITEM_STACK, "{id:\"farmersdelight:cooking_pot\",count:1,components:{"
+					+ "\"farmersdelight:meal\":{id:\"minecraft:chain\",count:2},"
+					+ "\"farmersdelight:container\":{id:\"minecraft:chain\",count:1},"
+					+ "\"farmersdelight:skillet_ingredient\":{id:\"minecraft:chain\",count:1}}}", 3837);
+			for (String c : new String[]{"meal", "container", "skillet_ingredient"}) {
+				String id = idAt(comp.get("components").get("farmersdelight:" + c));
+				check(id.equals("minecraft:iron_chain"), "datafix[V3818_3 " + c + "]: component stack id after fixing is " + id + ", expected minecraft:iron_chain");
+			}
+
+			// ItemStackComponentizationFixMixin: a 1.20.4 cooking pot item with BlockEntityTag becomes meal/container components.
+			var old = fix(server, ITEM_STACK, "{id:\"farmersdelight:cooking_pot\",Count:1b,tag:{BlockEntityTag:{"
+					+ "Container:{id:\"minecraft:bowl\",Count:1b},"
+					+ "Inventory:{Items:[{Slot:6b,id:\"farmersdelight:beef_stew\",Count:2b}]}}}}", 3700);
+			var comps = old.get("components");
+			String mealId = idAt(comps.get("farmersdelight:meal"));
+			int mealCount = comps.get("farmersdelight:meal").get("count").asInt(-1);
+			String contId = idAt(comps.get("farmersdelight:container"));
+			boolean noBeData = comps.get("minecraft:block_entity_data").result().isEmpty();
+			check(mealId.equals("farmersdelight:beef_stew") && mealCount == 2, "datafix[componentization]: meal component = " + mealId + " x" + mealCount + ", expected farmersdelight:beef_stew x2 (" + old.getValue() + ")");
+			check(contId.equals("minecraft:bowl"), "datafix[componentization]: container component = " + contId + ", expected minecraft:bowl");
+			check(noBeData, "datafix[componentization]: leftover minecraft:block_entity_data " + comps.get("minecraft:block_entity_data").result());
+			var stack = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), old.getValue());
+			var meal = stack.result().map(s -> s.get(vectorwing.farmersdelight.common.registry.ModDataComponents.MEAL.get())).orElse(null);
+			check(stack.result().isPresent() && meal != null && meal.getStack().is(vectorwing.farmersdelight.common.registry.ModItems.BEEF_STEW.get()) && meal.getStack().getCount() == 2,
+					"datafix[componentization]: fixed stack does not decode to a cooking pot with a beef stew x2 meal: " + stack);
+			System.out.println("[FD-TEST] datafix: componentized pot -> " + old.getValue());
+		} catch (Throwable t) { t.printStackTrace(); check(false, "datafix: exception " + t); }
 	}
 }

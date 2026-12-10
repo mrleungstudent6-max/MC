@@ -5,12 +5,11 @@ Design notes: `docs/BLUEPRINT.md`. Data conversion scripts: `tools/convert_data/
 
 ## Status (honest)
 - [x] Builds with Fabric Loom 1.19 / Java 25 (`./gradlew build`)
-- [x] Dedicated server self-test (`-Dfd.selftest=true`): 626 checks, 0 failures. Covers registries, lang keys, all cooking pot + cutting board recipes, loot (cake, straw, chest injection), crops, wild-crop worldgen, villager trades, village pools, dispenser/backstab/nourishment mixins, item transfer, recipe book server side
+- [x] Dedicated server self-test (`-Dfd.selftest=true`): 672 checks, 0 failures. Covers registries, lang keys, all cooking pot + cutting board recipes, loot (cake, straw, chest injection), crops, wild-crop worldgen, villager trades, village pools, dispenser/backstab/nourishment/knife-knockback/rope-fence/pumpkin-pie mixins, nourishment exhaustion, datafix mixins (old-world item/block-entity upgrade), item transfer, recipe book server side
 - [ ] **Client never launched** (no GPU in the build container): models, textures, GUI, recipe book UI, skillet renderer, arm pose, hide-break-progress, client mixins are compiled but visually UNVERIFIED
 
 ## Known gaps
 - Cooking pot recipe book "served on" meal-slot tooltip not ported
-- 3 datafix mixins skipped; knife knockback, nourishment exhaustion, rope fence, pumpkin pie mixins not specifically tested
 - Registry aliases (old save compatibility) have no 26.4 equivalent
 - Milk/hot cocoa remove one random effect (as upstream)
 - JEI/EMI/REI not ported; CraftTweaker and Create/IE/Silent Gear integration recipes dropped
