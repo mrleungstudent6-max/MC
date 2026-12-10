@@ -9,4 +9,7 @@ public interface FoodDataAccessor
 {
 	@Accessor("exhaustionLevel")
 	void farmersdelight$setExhaustionLevel(float exhaustion);
+
+	@Accessor("exhaustionLevel")
+	float farmersdelight$getExhaustionLevel();
 }

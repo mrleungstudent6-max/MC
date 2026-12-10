@@ -5,15 +5,15 @@ Design notes: `docs/BLUEPRINT.md`. Data conversion scripts: `tools/convert_data/
 
 ## Status (honest)
 - [x] Builds with Fabric Loom 1.19 / Java 25 (`./gradlew build`)
-- [x] Dedicated server self-test (`-Dfd.selftest=true`): 626 checks, 0 failures. Covers registries, lang keys, all cooking pot + cutting board recipes, loot (cake, straw, chest injection), crops, wild-crop worldgen, villager trades, village pools, dispenser/backstab/nourishment mixins, item transfer, recipe book server side
-- [ ] **Client never launched** (no GPU in the build container): models, textures, GUI, recipe book UI, skillet renderer, arm pose, hide-break-progress, client mixins are compiled but visually UNVERIFIED
+- [x] Dedicated server self-test (`-Dfd.selftest=true`): 672 checks, 0 failures. Covers registries, lang keys, all cooking pot + cutting board recipes, loot, crops, worldgen, villager trades, village pools, all mixins (dispenser, backstab, knife knockback, nourishment, rope fence, pumpkin pie), the 3 datafix mixins (data passed through the real DataFixer), item transfer, recipe book server side
+- [ ] **Client never launched** (no GPU in the build container): models, textures, GUI, recipe book UI, meal-slot "served on" tooltip, skillet renderer, arm pose, hide-break-progress, client mixins are compiled but visually UNVERIFIED
+- [ ] Loading a real old-version world from disk was not tested (only fixer data)
 
 ## Known gaps
-- Cooking pot "served on" meal-slot tooltip ported via SlotWidget.TooltipProvider (compiled only, visually unverified)
-- 3 datafix mixins skipped; knife knockback, nourishment exhaustion, rope fence, pumpkin pie mixins not specifically tested
+- JEI/EMI/REI not ported: all viewer Maven hosts are blocked in the build sandbox, see `docs/RECIPE_VIEWERS.md`
 - Registry aliases (old save compatibility) have no 26.4 equivalent
 - Milk/hot cocoa remove one random effect (as upstream)
-- JEI/EMI/REI not ported (viewer mavens blocked from sandbox, see `docs/RECIPE_VIEWERS.md`); CraftTweaker and Create/IE/Silent Gear integration recipes dropped
+- CraftTweaker and Create/IE/Silent Gear integration recipes dropped
 - Search `TODO(verify)` in the source for item-level notes
 
 ## Layout
