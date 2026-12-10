@@ -49,6 +49,7 @@ public class SelfTest
 		tradeGameplay(server);
 		villageGameplay(server);
 		mixinGameplay(server, level);
+		playerGameplay(server, level);
 		worldgenGameplay(level);
 		featureGameplay(server, level);
 
@@ -403,5 +404,46 @@ public class SelfTest
 			check(dmg[0] > dmg[1] + 0.5F, "backstab: behind=" + dmg[0] + " front=" + dmg[1] + " (behind should be larger)");
 			System.out.println("[FD-TEST] backstab damage: from behind " + dmg[0] + ", from front " + dmg[1]);
 		} catch (Throwable t) { check(false, "backstab: exception " + t); }
+	}
+
+	private static void playerGameplay(MinecraftServer server, ServerLevel level) {
+		try {
+			var player = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+			player.setPos(2, 131, 60);
+			// Knife on cake -> one slice drops and the cake loses a bite.
+			BlockPos cake = new BlockPos(2, 130, 62);
+			level.setBlock(cake.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+			level.setBlock(cake, net.minecraft.world.level.block.Blocks.CAKE.defaultBlockState(), 3);
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(vectorwing.farmersdelight.common.registry.ModItems.IRON_KNIFE.get()));
+			var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cake), net.minecraft.core.Direction.UP, cake, false);
+			var result = vectorwing.farmersdelight.common.item.KnifeItem.onCakeInteraction(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+			int bites = level.getBlockState(cake).getValue(net.minecraft.world.level.block.CakeBlock.BITES);
+			boolean slice = !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(cake).inflate(2)).stream()
+					.filter(e -> e.getItem().is(vectorwing.farmersdelight.common.registry.ModItems.CAKE_SLICE.get())).toList().isEmpty();
+			check(result.consumesAction() && bites == 1 && slice, "knife on cake: result=" + result + " bites=" + bites + " sliceDropped=" + slice);
+
+			// Nourishment lets the player eat while full; without it a full player cannot.
+			player.getFoodData().setFoodLevel(20);
+			boolean before = player.canEat(false);
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT, 600));
+			boolean after = player.canEat(false);
+			check(!before && after, "nourishment: canEat while full before=" + before + " after=" + after + " (expected false then true)");
+			player.removeAllEffects();
+
+			// Every Farmer's Delight food can be eaten without errors and keeps its effects.
+			int eaten = 0;
+			for (var e : BuiltInRegistries.ITEM.entrySet()) {
+				if (!e.getKey().identifier().getNamespace().equals(FarmersDelight.MODID)) continue;
+				var stack = new net.minecraft.world.item.ItemStack(e.getValue());
+				if (stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE) == null) continue;
+				try {
+					player.getFoodData().setFoodLevel(10);
+					stack.finishUsingItem(level, player);
+					eaten++;
+				} catch (Throwable t) { check(false, "eat " + e.getKey().identifier() + ": " + t); }
+			}
+			check(eaten >= 30, "eat: only " + eaten + " Farmer's Delight foods consumable");
+			System.out.println("[FD-TEST] player gameplay: knife cake bites=" + bites + ", foods eaten=" + eaten);
+		} catch (Throwable t) { check(false, "player gameplay: exception " + t); }
 	}
 }
