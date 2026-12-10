@@ -9,7 +9,7 @@ Design notes: `docs/BLUEPRINT.md`. Data conversion scripts: `tools/convert_data/
 - [ ] **Client never launched** (no GPU in the build container): models, textures, GUI, recipe book UI, skillet renderer, arm pose, hide-break-progress, client mixins are compiled but visually UNVERIFIED
 
 ## Known gaps
-- Cooking pot recipe book "served on" meal-slot tooltip not ported
+- Cooking pot "served on" meal-slot tooltip ported via SlotWidget.TooltipProvider (compiled only, visually unverified)
 - 3 datafix mixins skipped; knife knockback, nourishment exhaustion, rope fence, pumpkin pie mixins not specifically tested
 - Registry aliases (old save compatibility) have no 26.4 equivalent
 - Milk/hot cocoa remove one random effect (as upstream)
