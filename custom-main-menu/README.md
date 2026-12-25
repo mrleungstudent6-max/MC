@@ -11,15 +11,21 @@
 | 1.19.2 | ✔ | ✔ | – |
 | 1.20.1 | ✔ | ✔ | –（用 Forge jar，未測試） |
 | 1.21.1 | ✔ | ✔ | ✔ |
+| 1.21.2 | ✔ | – | ✔ |
+| 1.21.3–1.21.8 | ✔ | ✔ | ✔ |
+| 1.21.9 | ✔ | ✔ | ✔（見下） |
+| 1.21.10 | ✔ | ✔ | ✔ |
 | 1.21.11 | ✔ | ✔ | ✔ |
 | 26.1.2 | ✔ | ✔ | ✔ |
 | 26.2 | ✔ | ✔ | ✔ |
 | 26.3 | ✔ | ✔ | ✔ |
 | 26.4.1 | ✔ | ✔ | ✔ |
 
-– = 該版本冇 NeoForge。Quilt 可試 Fabric jar，未測試。Jar 喺 [`dist/`](dist)，檔名係 `CustomMainMenu-<Loader>-<MC 版本>-<mod 版本>.jar`。
+– = 該版本冇呢個 loader。Quilt 可試 Fabric jar，未測試。Jar 喺 [`dist/`](dist)，檔名係 `CustomMainMenu-<Loader>-<MC 版本>-<mod 版本>.jar`。
 
 Fabric 需要 Fabric API；[Mod Menu](https://modrinth.com/mod/modmenu) 可選，冇裝嘅話主選單「模組」掣會變灰。
+
+**NeoForge 1.21.9**：NeoForge 21.9.16-beta 自己有 bug，一開模組列表就會 crash（原版標題畫面都一樣），請唔好撳「模組」，或者改用 1.21.10。
 
 ## Config Screen
 
@@ -38,6 +44,7 @@ Fabric 需要 Fabric API；[Mod Menu](https://modrinth.com/mod/modmenu) 可選�
 | 提示文字／自訂音效 | 停用 tooltip／懸停及點擊音效 |
 | 網絡內容 | 唔會由互聯網載入 `web:` 圖片同文字 |
 | Ctrl+R 重新載入 | 停用快捷鍵 |
+| TmCrashes 按鈕 | 隱藏 TmCrashes 嘅掣（有裝 TmCrashes 或 TripleTweaker 先會出現；亦可以喺 JSON 用 `"wrappedButton": "TmCrashes"` 自訂位置） |
 
 設定存喺 `config/custommainmenu.json`，可以直接改檔。**如果同時熄咗「設定按鈕」同 mod，而 Fabric 又冇 Mod Menu，就要改呢個檔先開得返。**
 
