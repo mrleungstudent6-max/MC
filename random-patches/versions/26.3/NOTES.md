@@ -32,4 +32,6 @@
 
 ## 測試
 
-編譯檢查(javac)已通過;遊戲內測試尚未完成。
+- Fabric client:編譯成功、所有 mixin 套用成功(mixin audit PASSED)。
+- **沒有測試**:NeoForge 與 Forge(未編譯完成,時間不足)、伺服器端、各項功能在遊戲內的實際效果。
+- `dist/` 未有 26.3 的 jar;請在 `random-patches/` 執行 `./gradlew -p <fabric|neoforge|forge> -Pmc=26.3 clean build`。
