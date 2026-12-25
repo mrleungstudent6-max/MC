@@ -27,10 +27,16 @@ public final class LoaderHooks {
 	public static int modCount() {
 		//#if fabric
 		return (int) FabricLoader.getInstance().getAllMods().stream().filter(mod -> !mod.getContainingMod().isPresent()).count();
-		//#elif forge && mc >= 260000
-		return ModList.size();
 		//#else
-		return ModList.get().size();
+		try {
+			//#if forge && mc >= 260000
+			return ModList.size();
+			//#else
+			return ModList.get().size();
+			//#endif
+		} catch (NullPointerException e) {
+			return 0; // the first window title is made before the mod list
+		}
 		//#endif
 	}
 
@@ -38,10 +44,16 @@ public final class LoaderHooks {
 	public static String modVersion(String mod) {
 		//#if fabric
 		return FabricLoader.getInstance().getModContainer(mod).map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse(null);
-		//#elif forge && mc >= 260000
-		return ModList.getModContainerById(mod).map(container -> container.getModInfo().getVersion().toString()).orElse(null);
 		//#else
-		return ModList.get().getModContainerById(mod).map(container -> container.getModInfo().getVersion().toString()).orElse(null);
+		try {
+			//#if forge && mc >= 260000
+			return ModList.getModContainerById(mod).map(container -> container.getModInfo().getVersion().toString()).orElse(null);
+			//#else
+			return ModList.get().getModContainerById(mod).map(container -> container.getModInfo().getVersion().toString()).orElse(null);
+			//#endif
+		} catch (NullPointerException e) {
+			return null; // see modCount
+		}
 		//#endif
 	}
 }
