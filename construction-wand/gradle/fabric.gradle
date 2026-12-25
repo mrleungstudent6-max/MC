@@ -10,6 +10,7 @@ dependencies {
     add(impl, "net.fabricmc:fabric-loader:${fabric_loader}")
     add(impl, "net.fabricmc.fabric-api:fabric-api:${v.fabric_api}")
     add(only, "maven.modrinth:modmenu:${v.modmenu}") { transitive = false }
+    if (selftest) add(unobf ? 'runtimeOnly' : 'modRuntimeOnly', "maven.modrinth:modmenu:${v.modmenu}") { transitive = false }
 }
 loom.runs.configureEach { runDir = "run-${name}" }
 if (selftest) loom.runs.named('client') { programArgs(*quickPlay) }

@@ -179,7 +179,10 @@ public final class SelfTestClient
             for(int i = 0; i < stacks.length; i++) player.getInventory().setItem(i, stacks[i]);
             player.connection.teleport(100.5, 121, 101.5, 0, 0);
         });
-        Thread.sleep(3000);
+        // Chunks take a while to arrive on a busy machine
+        waitFor("wall", () -> mc.level.getBlockState(new BlockPos(100, 122, 105)).is(Blocks.STONE_BRICKS) && mc.player.onGround()
+                && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getBlockPos().getZ() == 105, 60);
+        Thread.sleep(1000);
 
         check("preview shows 15 blocks", () -> {
             RenderBlockPreview.Preview preview = RenderBlockPreview.get();
@@ -264,8 +267,44 @@ public final class SelfTestClient
             ClientHooks.setScreen(null);
             return true;
         });
+        //#if FABRIC
+        if(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("modmenu"))
+        //#endif
+        {
+            check("config screen from mod list", () -> {
+                ClientHooks.setScreen(modListScreen(mc));
+                return ClientHooks.currentScreen() instanceof ScreenConfig;
+            });
+            check("cancel", () -> {
+                press(button(net.minecraft.network.chat.CommonComponents.GUI_CANCEL.getString()));
+                return !(ClientHooks.currentScreen() instanceof ScreenConfig);
+            });
+            check("close", () -> {
+                ClientHooks.setScreen(null);
+                return true;
+            });
+        }
         shot("6-hotbar");
         inputScript(mc);
+    }
+
+    /** Asks the loader (or Mod Menu) for the screen that its config button opens */
+    private static Screen modListScreen(Minecraft mc) {
+        //#if FABRIC
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypointContainers("modmenu", com.terraformersmc.modmenu.api.ModMenuApi.class).stream()
+                .filter(e -> e.getProvider().getMetadata().getId().equals("constructionwand"))
+                .findFirst().orElseThrow().getEntrypoint().getModConfigScreenFactory().create(null);
+        //#elseif NEOFORGE
+        var container = net.neoforged.fml.ModList.get().getModContainerById("constructionwand").orElseThrow();
+        return net.neoforged.neoforge.client.gui.IConfigScreenFactory.getForMod(container.getModInfo()).orElseThrow().createScreen(container, null);
+        //#else
+        //#if MC >= 260100
+        var info = net.minecraftforge.fml.ModList.getModContainerById("constructionwand").orElseThrow().getModInfo();
+        //#else
+        var info = net.minecraftforge.fml.ModList.get().getModContainerById("constructionwand").orElseThrow().getModInfo();
+        //#endif
+        return net.minecraftforge.client.ConfigScreenHandler.getScreenFactoryFor(info).orElseThrow().apply(mc, null);
+        //#endif
     }
 
     private static void inputScript(Minecraft mc) throws Exception {
