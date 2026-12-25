@@ -1,0 +1,107 @@
+// Shared by every loader build. Set ext.mc (Minecraft version) and ext.loader (fabric / forge / neoforge) first.
+//
+// All versions compile from one source tree. Differences are marked with comment directives:
+//   //#if mc >= 12001 && forge      (1.18.2 = 11802, 1.21.11 = 12111, 26.4.1 = 260401)
+//   //#elif ... / //#else / //#endif
+def root = file('..')
+def props = new Properties()
+new File(root, 'gradle.properties').withInputStream { props.load(it) }
+new File(root, "versions/${mc}/build.properties").withInputStream { props.load(it) }
+ext.props = props
+version = "${props.mod_version}+${mc}"
+
+def parts = mc.tokenize('.')*.toInteger()
+def number = parts[0] * 10000 + parts[1] * 100 + (parts.size() > 2 ? parts[2] : 0)
+ext.mcNumber = number
+
+// Plain renames between versions
+def renames = [:]
+if (number < 12111) renames += ['net.minecraft.resources.Identifier': 'net.minecraft.resources.ResourceLocation']
+if (number < 260000) renames += ['net.minecraft.client.gui.GuiGraphicsExtractor': 'net.minecraft.client.gui.GuiGraphics']
+def words = renames.collectEntries { a, b -> [a.tokenize('.').last(), b.tokenize('.').last()] }
+
+def conditions = [:]
+def test = { String text ->
+	conditions.computeIfAbsent(text) {
+		new GroovyShell(new Binding([mc: number, fabric: loader == 'fabric', forge: loader == 'forge', neoforge: loader == 'neoforge', selftest: project.hasProperty('selftest')])).evaluate(text) as boolean
+	}
+}
+def preprocess = { String text ->
+	def out = new StringBuilder()
+	def stack = []  // [active, already matched, parent active]
+	text.eachLine { line ->
+		def t = line.trim()
+		def active = stack.every { it[0] }
+		if (t.startsWith('//#if ')) { def r = test(t.substring(6)); stack << [r, r] }
+		else if (t.startsWith('//#elif ')) { def s = stack[-1]; def r = !s[1] && test(t.substring(8)); s[0] = r; s[1] = s[1] || r }
+		else if (t == '//#else') { def s = stack[-1]; s[0] = !s[1]; s[1] = true }
+		else if (t == '//#endif') stack.removeLast()
+		else if (active) { out << line; out << '\n'; return }
+		out << '\n'  // keep line numbers
+	}
+	if (stack) throw new GradleException('unbalanced //#if')
+	def result = out.toString()
+	words.each { a, b -> result = result.replaceAll(/\b$a\b/, b) }
+	result
+}
+
+def prepareSources = tasks.register('prepareSources') {
+	// versions/<mc>/java is added to the shared code; for the same path, it wins
+	def inputDirs = [new File(root, 'src/main/java'), new File(root, "versions/$mc/java")]
+	def output = layout.buildDirectory.dir("preprocessed/$loader-$mc")
+	inputs.files inputDirs
+	inputs.property 'selftest', project.hasProperty('selftest')
+	inputs.file new File(root, 'common.gradle')
+	outputs.dir output
+	doLast {
+		def target = output.get().asFile
+		target.deleteDir()
+		inputDirs.findAll { it.exists() }.each { input -> input.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+			def text = preprocess(file.getText('UTF-8'))
+			if (text.trim().isEmpty()) return
+			def out = new File(target, input.toPath().relativize(file.toPath()).toString())
+			out.parentFile.mkdirs()
+			out.setText(text, 'UTF-8')
+		} }
+	}
+}
+
+sourceSets.main {
+	java.srcDirs = [prepareSources]
+	resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, "versions/$mc/resources")]
+}
+
+def values = [version: project.version, minecraft_version: mc, java_version: props.java,
+	forge_major: (props.forge ?: '').tokenize('.')[0], neoforge_version: (props.neoforge ?: '').tokenize('.').take(2).join('.'),
+	fabric_api_id: number < 12000 ? 'fabric' : 'fabric-api']
+processResources {
+	inputs.properties values
+	inputs.property 'loader', loader
+	filesMatching(['fabric.mod.json', 'META-INF/*.toml']) { expand values }
+	if (loader != 'fabric') exclude 'fabric.mod.json'
+	if (loader != 'forge') exclude 'META-INF/mods.toml'
+	if (loader != 'neoforge') exclude 'META-INF/neoforge.mods.toml'
+	// displayTest is an error for Forge versions that do not know it
+	if (number < 11900) filesMatching('META-INF/mods.toml') { filter { it.startsWith('displayTest') ? '' : it } }
+	filesMatching('randompatches.mixins.json') {
+		// Mixin in some Forge versions does not know the newest Java levels
+		filter { it.replace('JAVA_8', "JAVA_${Math.min(props.java as int, 21)}") }
+		if (loader == 'forge' && number < 12100) filter { it.contains('"package"') ? it + '\n  "refmap": "randompatches.refmap.json",' : it }
+	}
+	filesMatching('pack.mcmeta') {
+		filter { props.data_format ? it.replace('"pack_format": 0', "\"min_format\": ${props.data_format}, \"max_format\": ${props.data_format}") : it.replace('"pack_format": 0', "\"pack_format\": ${props.pack_format}") }
+	}
+	from(new File(root, 'LICENSE.txt')) { rename { 'LICENSE_randompatches.txt' } }
+}
+
+compileJava {
+	options.encoding = 'UTF-8'
+	options.release = props.java as int
+}
+java.toolchain.languageVersion = JavaLanguageVersion.of(props.java == '8' ? 17 : props.java as int)
+if (props.java == '8') tasks.withType(JavaExec).configureEach { javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) } }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+	def base = "RandomPatches-${[fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][loader]}-${mc}-${props.mod_version}"
+	archiveFileName = archiveClassifier.map { base + (it ? "-$it" : '') + '.jar' }
+}

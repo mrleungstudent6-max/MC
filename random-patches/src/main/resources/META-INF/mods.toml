@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[${forge_major},)"
+license = "MIT"
+
+[[mods]]
+modId = "randompatches"
+version = "${version}"
+displayName = "RandomPatches"
+authors = "TheRandomLabs"
+description = "A bunch of miscellaneous patches for Minecraft. Unofficial port of the mod by TheRandomLabs."
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.randompatches]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"

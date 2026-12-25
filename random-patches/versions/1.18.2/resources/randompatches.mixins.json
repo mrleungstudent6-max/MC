@@ -1,0 +1,50 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.therandomlabs.randompatches.mixin",
+  "plugin": "com.therandomlabs.randompatches.mixin.RPMixinPlugin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "timeouts.ReadTimeoutMixin",
+    "timeouts.LoginTimeoutMixin",
+    "timeouts.KeepAliveMixin",
+    "packetsizelimits.CompressionDecoderMixin",
+    "packetsizelimits.FriendlyByteBufMixin",
+    "packetsizelimits.ServerboundCustomPayloadPacketMixin",
+    "PlayerSpeedLimitsMixin",
+    "BoatMixin",
+    "datafixerupper.DataFixersMixin",
+    "datafixerupper.LevelStorageAccessMixin",
+    "EntityMixin",
+    "AnimalMixin",
+    "WalkNodeEvaluatorMixin",
+    "CompoundTagMixin",
+    "PersistentEntitySectionManagerMixin",
+    "ServerPlaceRecipeMixin",
+    "CommandsMixin"
+  ],
+  "client": [
+    "client.ItemBlockRenderTypesMixin",
+    "client.VillagerModelMixin",
+    "client.PlayerRendererMixin",
+    "client.BambooBlockMixin",
+    "client.PotionItemMixin",
+    "client.EnchantedBookItemMixin",
+    "client.OptionMixin",
+    "client.MinecraftMixin",
+    "client.WindowMixin",
+    "client.PauseScreenMixin",
+    "client.AbstractClientPlayerMixin",
+    "client.keybindings.KeyMappingAccessor",
+    "client.keybindings.KeyboardHandlerAccessor",
+    "client.keybindings.OptionsMixin",
+    "client.keybindings.KeyMappingMixin",
+    "client.keybindings.LocalPlayerMixin",
+    "client.keybindings.ClientPacketListenerMixin",
+    "client.keybindings.MouseHandlerMixin",
+    "client.keybindings.KeyboardHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

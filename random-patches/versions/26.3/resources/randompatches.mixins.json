@@ -1,0 +1,42 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.therandomlabs.randompatches.mixin",
+  "plugin": "com.therandomlabs.randompatches.mixin.RPMixinPlugin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "timeouts.ChannelInitializerMixin",
+    "timeouts.ServerLoginPacketListenerImplMixin",
+    "timeouts.ServerCommonPacketListenerImplMixin",
+    "packetsizelimits.CompressionDecoderMixin",
+    "packetsizelimits.CompressionEncoderMixin",
+    "packetsizelimits.NbtAccounterMixin",
+    "packetsizelimits.DiscardedPayloadMixin",
+    "PlayerSpeedLimitsMixin",
+    "AbstractBoatMixin",
+    "EntityMixin",
+    "AnimalMixin",
+    "WalkNodeEvaluatorMixin",
+    "CommandsMixin",
+    "PersistentEntitySectionManagerMixin",
+    "ItemStackMixin"
+  ],
+  "client": [
+    "client.BambooStalkBlockMixin",
+    "client.MinecraftMixin",
+    "client.IconSetMixin",
+    "client.WorldOpenFlowsMixin",
+    "client.OptionInstanceAccessor",
+    "client.OptionsMixin",
+    "client.AbstractClientPlayerMixin",
+    "client.keybindings.KeyMappingMixin",
+    "client.keybindings.LocalPlayerMixin",
+    "client.keybindings.KeyboardInputMixin",
+    "client.keybindings.ClientPacketListenerMixin",
+    "client.keybindings.KeyboardHandlerMixin",
+    "client.keybindings.MouseHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
