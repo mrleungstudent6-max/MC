@@ -8,17 +8,17 @@
 
 操作：WASD 移動，Space／Enter 係動作掣，R 重新開始，Q 返回／閂機。
 
-## 支援版本同測試狀態
+## 支援版本
 
 | Minecraft | Fabric | NeoForge | Forge | Java |
 |---|---|---|---|---|
-| 1.21.11 | 只 build 到 | 只 build 到 | 只 build 到 | 21 |
-| 26.1.2 | ✔ 測試通過 | 只 build 到 | 未完成 | 25 |
-| 26.2 | ✔ 測試通過 | 只 build 到 | 只 build 到 | 25 |
-| 26.3 | ✔ 測試通過，jar 重新砌緊 | 測試緊，jar 重新砌緊 | 測試緊，jar 重新砌緊 | 25 |
-| 26.4.1 | ✔ 測試通過 | 只 build 到 | 只 build 到 | 25 |
+| 1.21.11 | ✔ | 21.11.48 | 61.2.6 | 21 |
+| 26.1.2 | ✔ | 26.1.2.130 | 64.1.8 | 25 |
+| 26.2 | ✔ | 26.2.0.95 | 65.1.10 | 25 |
+| 26.3 | ✔ | 26.3.0.119 | 66.1.13 | 25 |
+| 26.4.1 | ✔ | 26.4.1.5-beta | 68.0.2 | 25 |
 
-「只 build 到」即係 compile 成功、有 jar，但未喺遊戲入面試過。Jar 喺 `dist/`，Fabric 版需要 Fabric API。
+上面係 build 同測試用嘅 loader 版本。Fabric 版需要 Fabric API。Jar 喺 `dist/`，揀返啱 loader 同遊戲版本嗰個放入 `mods/`。
 
 ## Build
 
@@ -48,6 +48,7 @@
 - 遊戲機揸喺副手都會儲存最高分（上游只睇主手）
 - 修正非英文語言嘅 Pong 冇名（翻譯 key 寫錯）
 - 放開按鍵唔會再當成撳多一次
+- 修正 NeoForge／Forge 寶箱掉碟機率：上游檢查咗兩次，30% 變咗約 9%
 - 冇包上游嘅 datagen code，生成咗嘅 JSON 直接放入 resources
 
 ## 自動測試
@@ -57,3 +58,13 @@
 ```
 
 會自動開遊戲同一個平地世界，玩晒 7 隻遊戲，檢查最高分有冇儲存到 server、寶箱同怪物會唔會掉 Game Disc、合成表有冇載入，再影相到 `versions/<版本>/<loader>/run/smoke/screenshots/`。
+
+26.3 開始要喺冇 GPU 嘅機跑測試，可能要加 `SDL_VIDEO_FORCE_EGL=1`。
+
+### 測試結果（2026-12-25）
+
+- 15 個組合嘅自動測試全部通過（dev 環境）
+- 26.4.1 三個 loader 嘅 dedicated server 啟動到
+- Fabric 1.21.11 嘅 release jar（remap 後）喺正式環境載入到
+
+未測試：真人喺多人伺服器玩、同其他 mod 一齊用、其他 release jar 喺正式 launcher 行、其他版本嘅 dedicated server。
