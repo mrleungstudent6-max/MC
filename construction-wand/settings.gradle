@@ -1,0 +1,27 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'construction-wand'
+
+// Building all 18 targets sets up 18 Minecraft workspaces. Narrow it down with e.g.
+//   ./gradlew build -Ptargets=26.2-fabric,26.2-neoforge
+//   ./gradlew build -Ptargets=26.2          (every loader of one version)
+def wanted = (settings.providers.gradleProperty('targets').getOrElse('')).split(',').findAll { it }
+file('versions').listFiles().findAll { it.name.endsWith('.properties') }.sort { it.name }.each { f ->
+    def mc = f.name - '.properties'
+    ['fabric', 'neoforge', 'forge'].each { loader ->
+        def name = "${mc}-${loader}".toString()
+        if (wanted && !(name in wanted) && !(mc in wanted) && !(loader in wanted)) return
+        include name
+        project(":$name").projectDir = file("targets/$name")
+        project(":$name").buildFileName = "../../gradle/${loader}.gradle"
+        file("targets/$name").mkdirs()
+    }
+}

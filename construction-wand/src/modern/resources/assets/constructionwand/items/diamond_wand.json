@@ -1,0 +1,46 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:component",
+    "predicate": "minecraft:custom_data",
+    "value": "{wand_options:{core:\"constructionwand:core_destruction\"}}",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "constructionwand:item/diamond_wand_core",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": 16777215
+        },
+        {
+          "type": "minecraft:constant",
+          "value": 16711680
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:condition",
+      "property": "minecraft:component",
+      "predicate": "minecraft:custom_data",
+      "value": "{wand_options:{core:\"constructionwand:core_angel\"}}",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "constructionwand:item/diamond_wand_core",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": 16777215
+          },
+          {
+            "type": "minecraft:constant",
+            "value": 15315221
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "constructionwand:item/diamond_wand"
+      }
+    }
+  }
+}

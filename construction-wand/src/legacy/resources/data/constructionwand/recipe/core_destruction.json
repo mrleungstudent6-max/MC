@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " #X",
+    "#O#",
+    "X# "
+  ],
+  "key": {
+    "O": {
+      "tag": "c:storage_blocks/diamond"
+    },
+    "X": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "#": {
+      "tag": "c:glass_panes"
+    }
+  },
+  "result": {
+    "id": "constructionwand:core_destruction",
+    "count": 1
+  }
+}
