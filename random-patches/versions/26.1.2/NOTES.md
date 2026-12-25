@@ -34,3 +34,12 @@
 | `fixWaterInCauldronsRenderingAsOpaque` | 原本用的渲染層表已不存在；未在遊戲內核對水的外觀 |
 | `disableDataFixerUpper` | 舊存檔升級改用新的 FileFixerUpper，停用有損壞存檔的風險 |
 
+## 測試
+
+| Loader | 編譯 | 客戶端 | 伺服器 | jar |
+| --- | --- | --- | --- | --- |
+| Fabric | 成功 | 到達主選單，mixin audit PASSED | 未測試 | `dist/RandomPatches-Fabric-26.1.2-2.4.4.jar` |
+| Forge | 成功 | 未能測試（準備 Minecraft 時已超時，遊戲未啟動） | 啟動成功，mixin audit PASSED（不包括客戶端 mixin） | 未建置：第一次因記憶體不足而失敗，之後輪候不到 |
+| NeoForge | 未編譯 | 未能測試（同樣在準備階段超時） | 未測試 | 未建置 |
+
+所有功能都未在遊戲世界內逐項試過；audit 只證明 mixin 能套用。
