@@ -78,5 +78,7 @@ tasks.withType(Jar).configureEach {
 def dist = tasks.register('dist', Copy) {
     from(tasks.named(tasks.names.contains('remapJar') ? 'remapJar' : 'jar'))
     into("$rootDir/dist")
+    // {Loader}{Minecraft}-{Mod}-{Version}_projectid-{Project ID}.jar
+    rename { "${[fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge'][project.name]}${project.parent.name}-GameDiscs-${it.replaceFirst(/^gamediscs-\w+-/, '').replaceFirst(/\+.*/, '')}_projectid-1902585.jar" }
     doFirst { if (project.hasProperty('smoke')) throw new GradleException('dist must not be built with -Psmoke') }
 }
