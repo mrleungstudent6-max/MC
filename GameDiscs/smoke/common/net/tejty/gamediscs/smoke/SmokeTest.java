@@ -56,6 +56,13 @@ public final class SmokeTest {
             mc().options.pauseOnLostFocus = false;
             mc().options.tutorialStep = TutorialSteps.NONE;
             mc().options.renderDistance().set(3);
+        });
+        String address = System.getenv("GAMEDISCS_SERVER");
+        if (address != null) {
+            remote(address);
+            return;
+        }
+        onClient(() -> {
             for (Method m : CreateWorldScreen.class.getMethods()) {
                 if (m.getName().equals("testWorld")) {
                     m.invoke(null, mc(), m.getParameterTypes()[1] == Runnable.class ? (Runnable) () -> {} : screen());
@@ -86,6 +93,13 @@ public final class SmokeTest {
                 player.getInventory().setItem(slot++, new ItemStack(disc.get()));
             }
         });
+        play(player);
+        loot(player);
+        recipes();
+    }
+
+    /** Player is null on a dedicated server */
+    private static void play(ServerPlayer player) throws Exception {
         onClient(() -> mc().player.getInventory().setSelectedSlot(0));
         waitFor("items", () -> mc().player.getMainHandItem().getItem() instanceof GamingConsoleItem
                 && mc().player.getInventory().getItem(7).getItem() instanceof GameDiscItem);
@@ -111,7 +125,7 @@ public final class SmokeTest {
                 game.die();
             });
             waitFor(name + " best score", () -> GamingConsoleItem.getBestScore(mc().player.getMainHandItem(), name, mc().player) == score);
-            onServer(() -> {
+            if (player != null) onServer(() -> {
                 if (GamingConsoleItem.getBestScore(player.getMainHandItem(), name, player) != score) throw new IllegalStateException("Score not saved on the server");
             });
             if (i == 0) shot("4-game-over");
@@ -120,8 +134,41 @@ public final class SmokeTest {
         }
         press(InputConstants.KEY_Q);
         waitFor("console closed", () -> screen() == null);
-        loot(player);
-        recipes();
+    }
+
+    /**
+     * Plays on a dedicated server. smoke/dedicated.py gives the items and checks the server side.
+     */
+    private static void remote(String address) throws Exception {
+        connect(address);
+        play(null);
+        System.out.println("SMOKE REMOTE MAINHAND");
+        waitFor("console in the offhand", () -> mc().player.getMainHandItem().isEmpty() && mc().player.getOffhandItem().getItem() instanceof GamingConsoleItem);
+        onClient(() -> mc().gameMode.useItem(mc().player, InteractionHand.OFF_HAND));
+        waitFor("offhand console screen", () -> screen() instanceof GamingConsoleScreen);
+        press(InputConstants.KEY_RETURN);
+        Game game = game();
+        onClient(() -> {
+            game.score = 99;
+            game.die();
+        });
+        waitFor("offhand best score", () -> GamingConsoleItem.getBestScore(mc().player.getOffhandItem(), "FlappyBirdGame", mc().player) == 99);
+        onClient(() -> setScreen(null));
+        System.out.println("SMOKE REMOTE OFFHAND");
+        waitFor("kick", () -> mc().level == null);
+        Thread.sleep(1000);
+        connect(address);
+        waitFor("best score after the reconnect", () -> GamingConsoleItem.getBestScore(mc().player.getOffhandItem(), "FlappyBirdGame", mc().player) == 99);
+        System.out.println("SMOKE REMOTE RECONNECTED");
+        waitFor("end of the server checks", () -> mc().level == null);
+    }
+
+    private static void connect(String address) throws Exception {
+        onClient(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(), mc(),
+                net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address),
+                new net.minecraft.client.multiplayer.ServerData("test", address, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null));
+        waitFor("join", () -> mc().level != null && mc().player != null && mc().player.tickCount > 40);
+        onClient(() -> setScreen(null));
     }
 
     private static void loot(ServerPlayer player) throws Exception {
