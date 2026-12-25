@@ -143,6 +143,33 @@ public final class SmokeTest {
         Thread.sleep(400);
         if (!LAYER.isActive()) throw new IllegalStateException("The animation is not playing");
         waitFor("end of the animation", () -> !LAYER.isActive());
+        demo();
+    }
+
+    /**
+     * The built-in animations, through the real client command
+     */
+    private static void demo() throws Exception {
+        var stack = PlayerAnimationAccess.getPlayerAnimLayer(mc().player);
+        for (String name : new String[]{"wave", "dance", "flip", "slash", "cheer", "sit", "cast"}) {
+            for (String modifier : new String[]{" mirror", " slow", ""}) {
+                onClient(() -> mc().player.connection.sendCommand("playeranimator " + name + modifier));
+                waitFor("demo " + name + modifier, stack::isActive);
+                Thread.sleep(300);
+                onClient(() -> mc().player.connection.sendCommand("playeranimator stop"));
+                waitFor("demo stop", () -> !stack.isActive());
+            }
+        }
+        onClient(() -> mc().player.connection.sendCommand("playeranimator sit"));
+        shot("b-demo-sit");
+        onClient(() -> {
+            mc().options.setCameraType(CameraType.FIRST_PERSON);
+            mc().player.connection.sendCommand("playeranimator cast");
+        });
+        shot("c-demo-cast");
+        // Another animation while one is playing, and one that ends by itself
+        onClient(() -> mc().player.connection.sendCommand("playeranimator flip"));
+        waitFor("end of the demo", () -> !stack.isActive());
     }
 
     private static Minecraft mc() {

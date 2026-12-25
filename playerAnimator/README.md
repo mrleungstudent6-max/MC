@@ -19,7 +19,30 @@
 
 砌好嘅 jar 喺 `dist/`，檔名係 `player-animation-lib-<loader>-2.0.5+<minecraft>.jar`。放入 `mods/` 就得，揀返啱 loader 同遊戲版本嗰個。
 
-呢個係畀其他 mod 用嘅 library，自己單獨裝唔會見到有動畫。
+呢個主要係畀其他 mod 用嘅 library，平時唔會自己播動畫。想即刻試效果，可以用下面嘅示範動畫。
+
+## 示範動畫
+
+呢個移植版加咗 7 個內置動畫（上游冇），喺遊戲入面打指令就播到。按 F5 轉第三人稱睇：
+
+| 指令 | 效果 |
+|---|---|
+| `/playeranimator wave` | 揮手 |
+| `/playeranimator dance` | 跳舞 |
+| `/playeranimator flip` | 後空翻 |
+| `/playeranimator slash` | 揮劍（第一人稱都睇到） |
+| `/playeranimator cheer` | 歡呼 |
+| `/playeranimator sit` | 坐低 |
+| `/playeranimator cast` | 雙手施法（第一人稱都睇到） |
+| `/playeranimator stop` | 停止 |
+
+動畫名後面可以加 `mirror`（左右反轉）或者 `slow`（半速），例如 `/playeranimator slash mirror`。
+
+- 係 client 指令，唔使開作弊，但**只有自己睇到**，多人遊戲入面其他玩家見唔到。
+- 純粹外觀，唔會郁到 hitbox 或者攻擊。
+- 用指令之前唔會掂到玩家嘅動畫。
+- 其他 mod 都可以用：ID 係 `playeranimator:demo_wave` 咁樣。
+
 
 ## Build
 
@@ -45,6 +68,7 @@
 
 - `coreLib/`：同 Minecraft 無關嘅動畫核心，冇改過上游 code
 - `shared/`：1.21.11 → 26.4.1 共用嘅 code，同每個 loader 嘅 entrypoint／metadata
+- `shared/demo/`：示範動畫同指令，所有版本共用
 - `versions/<版本>/`：嗰個版本先有嘅 mixin。同 `shared/` 撞 path 嘅話，用 `versions/` 嗰個
 - `versions/1.21.4/common`：1.21.4 係舊 render 系統，所以自己有一整份
 - `buildscripts/`：每個 loader 嘅 Gradle script
@@ -57,23 +81,24 @@
 - **加返 Forge**，上游呢個 branch 只有 Fabric 同 NeoForge。1.21.4 嘅 Forge 未有 MixinExtras，所以包咗入 jar。
 - 修正 `FirstPersonConfiguration` 嘅 `showLeftItem`／`showRightItem`／`showArmor` 喺第一人稱冇效（所有版本）。
 - 修正播完第一人稱動畫之後，原版空手可能會隱形（所有版本）。
+- 加咗示範動畫同 `/playeranimator` 指令。Fabric 版因此多咗用 Fabric API 嘅 `fabric-command-api-v2`。
 - 唔再用 Architectury 同 bendy-lib。
 
 ## 自動測試
 
-`-Psmoke` 會將測試 mod 一齊 compile 入去。佢會開遊戲、開一個平地世界、播動畫，再影 10 張相到 `versions/<版本>/<loader>/run/smoke/screenshots/`，然後自動閂遊戲：
+`-Psmoke` 會將測試 mod 一齊 compile 入去。佢會開遊戲、開一個平地世界、播動畫，用指令播晒示範動畫，再影 12 張相到 `versions/<版本>/<loader>/run/smoke/screenshots/`，然後自動閂遊戲：
 
 ```bash
 ./gradlew :26.4.1:fabric:runClient -Pmc=26.4.1 -Ploader=fabric -Psmoke
 ```
 
-影嘅嘢有：第三人稱姿勢、護甲、鞘翅、披風、手持物品，同第一人稱（原版手、`THIRD_PERSON_MODEL`、護甲、隱藏物品、空手）。
+影嘅嘢有：第三人稱姿勢、護甲、鞘翅、披風、手持物品、示範動畫，同第一人稱（原版手、`THIRD_PERSON_MODEL`、護甲、隱藏物品、空手）。
 
 ### 測試結果（2026-12-25）
 
 - 18 個組合全部 compile 到，上面嘅自動測試全部通過，截圖喺版本之間一致
 - coreLib unit test 通過
-- Fabric 1.21.4、1.21.11 嘅 release jar（remap 後）喺正式環境入到世界。26.x 冇混淆，唔使 remap
+- Fabric 1.21.4、1.21.11 嘅 release jar（remap 後）喺正式環境入到世界，打指令播到示範動畫。26.x 冇混淆，唔使 remap
 - Forge 1.21.4 嘅 release jar ，正式 Forge 認得到個 mod，亦載入到入面嘅 MixinExtras（server 去到 EULA 就停，冇再行落去）
 
 未測試：同其他 mod（Better Combat、Emotecraft、shader 等）一齊用、多人連線、dedicated server 完整啟動，同埋除咗上面講嗰幾個之外嘅 release jar（得 dev 環境測試）。

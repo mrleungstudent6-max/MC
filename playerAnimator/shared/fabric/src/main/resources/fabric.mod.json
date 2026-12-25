@@ -27,7 +27,8 @@
   "depends": {
     "java": ">=${java}",
     "minecraft": "${fabric_range}",
-    "${fabric_resource_loader}": "*"
+    "${fabric_resource_loader}": "*",
+    "fabric-command-api-v2": "*"
   },
   "breaks": {
     "bettercombat": "<1.6.0"

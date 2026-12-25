@@ -14,7 +14,7 @@ java {
 
 // A file in versions/<version> replaces the file with the same path in shared/
 def versionDirs = ["$vdir/$loader", "$vdir/common"]
-def sharedDirs = ["$rootDir/shared/$loader"]
+def sharedDirs = ["$rootDir/shared/$loader", "$rootDir/shared/demo"]
 // 1.21.4 has the old rendering code (before submit nodes), it doesn't use the shared common sources
 if (project.findProperty('shared_common') != 'false') sharedDirs += "$rootDir/shared/common"
 def isOverridden = { String kind ->

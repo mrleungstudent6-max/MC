@@ -1,5 +1,6 @@
 package dev.kosmx.playerAnim.forge;
 
+import dev.kosmx.playerAnim.demo.DemoCommand;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
@@ -7,6 +8,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +21,7 @@ public class ForgeClientEvent {
     public ForgeClientEvent(IEventBus bus) {
         bus.addListener(this::resourceLoadingListener);
         bus.addListener(this::clientSetup);
+        NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> DemoCommand.register(event.getDispatcher()));
     }
 
     public void clientSetup(FMLClientSetupEvent event) {
