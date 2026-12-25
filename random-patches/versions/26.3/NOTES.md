@@ -32,7 +32,12 @@
 
 ## 測試
 
-- Fabric client:編譯成功、所有 mixin 套用成功(mixin audit PASSED)。
-- 測試機沒有可用的 OpenGL/Vulkan,遊戲停在「No supported graphics backend」,**未到主選單**。
-- **沒有測試**:NeoForge 與 Forge(未編譯完成,時間不足)、伺服器端、各項功能在遊戲內的實際效果。
-- `dist/` 未有 26.3 的 jar;請在 `random-patches/` 執行 `./gradlew -p <fabric|neoforge|forge> -Pmc=26.3 clean build`。
+| Loader | 編譯 | 用戶端 | 伺服器 |
+|---|---|---|---|
+| Fabric | ✅ | ✅ | ✅ |
+| Forge | 未測試 | 未測試 | 未測試 |
+| NeoForge | ✅ | ✅ | ✅ |
+
+用戶端：到達主選單、所有 mixin 套用成功、開關過設定畫面。伺服器：完成啟動、mixin 套用成功。全部在開發環境進行。
+
+未測試：進入世界後各項功能的實際效果、按鍵、把 `dist/` 的 jar 放入正式遊戲。

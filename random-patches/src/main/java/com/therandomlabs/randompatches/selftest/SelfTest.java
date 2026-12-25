@@ -12,6 +12,8 @@ public final class SelfTest {
 		try {
 			MixinEnvironment.getCurrentEnvironment().audit();
 			RandomPatches.logger.info("SELFTEST mixin audit PASSED");
+			// The run folders of servers are called <version>-server
+			if (!java.nio.file.Paths.get("").toAbsolutePath().toString().endsWith("-server")) SelfTestClient.start();
 		} catch (Throwable e) {
 			RandomPatches.logger.error("SELFTEST mixin audit FAILED", e);
 			Runtime.getRuntime().halt(1);

@@ -35,8 +35,12 @@
 
 ## 測試
 
-- Fabric、NeoForge、Forge：編譯成功。
-- Forge：正式 jar 建置成功，已放入 `dist/`；客戶端啟動測試在 240 秒內仍在下載遊戲資源，未啟動遊戲，沒有結果。
-- Fabric、NeoForge：正式 jar 未及建置，亦未啟動過遊戲。
-- Forge 專用伺服器：成功啟動，伺服器端 mixin 檢查通過（SELFTEST mixin audit PASSED）。
-- **客戶端 mixin 未在任何 loader 驗證過能否套用**；Fabric、NeoForge 的伺服器端亦未驗證；沒有逐項試玩功能。
+| Loader | 編譯 | 用戶端 | 伺服器 |
+|---|---|---|---|
+| Fabric | ✅ | ✅ | ✅ |
+| Forge | 未測試 | 未測試 | 未測試 |
+| NeoForge | 未測試 | 未測試 | 未測試 |
+
+用戶端：到達主選單、所有 mixin 套用成功、開關過設定畫面。伺服器：完成啟動、mixin 套用成功。全部在開發環境進行。
+
+未測試：進入世界後各項功能的實際效果、按鍵、把 `dist/` 的 jar 放入正式遊戲。
