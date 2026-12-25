@@ -1,0 +1,21 @@
+// Fabric 1.16.5 - 1.21.11: ./gradlew -p fabric-legacy build -Pmc=1.20.1
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+}
+ext.mc = findProperty('mc') ?: '1.20.1'
+ext.loader = 'fabric'
+apply from: '../common.gradle'
+
+repositories { maven { url = 'https://maven.terraformersmc.com/releases/' } }
+
+loom.runs.client { runDir "run/$mc" }
+loom.runs.server { runDir "run/$mc-server" }
+
+dependencies {
+	minecraft "com.mojang:minecraft:$mc"
+	mappings loom.officialMojangMappings()
+	modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${props.fabric_api}"
+	modCompileOnly("com.terraformersmc:modmenu:${props.modmenu}") { transitive = false }
+	if (project.hasProperty('withModMenu')) modRuntimeOnly("com.terraformersmc:modmenu:${props.modmenu}") { transitive = false }
+}

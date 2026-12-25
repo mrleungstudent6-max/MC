@@ -1,0 +1,17 @@
+// NeoForge 1.21.1 and newer: ./gradlew -p neoforge build -Pmc=26.4.1
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev' version '2.0.151'
+}
+ext.mc = findProperty('mc') ?: '26.4.1'
+ext.loader = 'neoforge'
+apply from: '../common.gradle'
+
+neoForge {
+	version = props.neoforge
+	mods { randompatches { sourceSet sourceSets.main } }
+	runs {
+		client { client(); gameDirectory = file("run/$mc") }
+		server { server(); gameDirectory = file("run/$mc-server"); programArgument "--nogui" }
+	}
+}

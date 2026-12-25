@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "randompatches"
+version = "${version}"
+displayName = "RandomPatches"
+authors = "TheRandomLabs"
+description = "A bunch of miscellaneous patches for Minecraft. Unofficial port of the mod by TheRandomLabs."
+
+[[mixins]]
+config = "randompatches.mixins.json"
+
+[[dependencies.randompatches]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.randompatches]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
