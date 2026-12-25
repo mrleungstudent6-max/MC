@@ -8,8 +8,8 @@ END = [(550, "Game Discs 0.3.3", 100, "gold"), (650, "Minecraft 1.21.11 · 26.1.
        (990, "Filmed on 26.4.1 Fabric. The games are played by a bot.  |  影片使用 26.4.1 Fabric 版拍攝，遊戲由程式操作", 23, "white"),
        (1025, "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.", 20, "white")]
 FILM = [
-    ("title", .2, 4.5, "card", TITLE),
-    ("smelt", .2, 2.8, "caption", [(0, 9, "Smelt Quartz Bricks into a Silicon Crystal (16 min 40 s)", "把石英磚燒成矽晶體（需時 16 分 40 秒）")]),
+    ("title", .2, 4.0, "card", TITLE),
+    ("smelt", .2, 2.8, "caption", [(0, 9, "Smelt Quartz Bricks into a Silicon Crystal (16 min 40 s, end shown)", "把石英磚燒成矽晶體（需時 16 分 40 秒，片中只拍最後幾秒）")]),
     ("processor", .2, 4.4, "caption", [(0, 9, "Processor: 1 Silicon Crystal and 8 Platinum Nuggets", "處理器：1 個矽晶體和 8 粒白金粒")]),
     ("craft", .2, 7.2, "caption", [(0, 9, "Craft the Gaming Console with 2 Strong Metal", "用 2 個強金屬和各種零件合成遊戲機")]),
     ("chest", .2, 2.7, "caption", [(0, 4, "Find discs in dungeon chests and other loot chests", "在地牢和其他戰利品寶箱找到遊戲碟")]),
@@ -17,10 +17,10 @@ FILM = [
     ("menu", .5, 3.4, "sides", ("gaming_console", "7 games", "7 款遊戲", [("Right-click to open", "右鍵打開")], [("Choose: W / S", "選擇：W / S"), ("Start: SPACE or ENTER", "開始：空白鍵或 Enter")])),
     ("flappy_bird", 3.0, 3.8, "sides", ("flappy_bird", "Flappy Bee", "飛翔蜜蜂", [("Fly through the gaps", "穿過水管")], [("Flap: SPACE", "拍翼：空白鍵")])),
     ("slime", 6.1, 3.9, "sides", ("slime", "Slime", "史萊姆", [("Eat apples and grow", "吃蘋果，愈來愈長")], [("Turn: W A S D", "轉向：W A S D")])),
-    ("blocktris", 8.6, 4.6, "sides", ("blocktris", "Blocktris", "方塊堆疊", [("Fill lines to clear them", "填滿一行就消除")], [("Drop: SPACE", "落下：空白鍵"), ("Hold: ENTER", "保留：Enter")])),
+    ("blocktris", 8.6, 4.2, "sides", ("blocktris", "Blocktris", "方塊堆疊", [("Fill lines to clear them", "填滿一行就消除")], [("Drop: SPACE", "落下：空白鍵"), ("Hold: ENTER", "保留：Enter")])),
     ("tnt_sweeper", .8, 3.8, "sides", ("tnt_sweeper", "TNT Sweeper", "踩地雷", [("Dig, but avoid the TNT", "挖開方格，避開 TNT")], [("Dig: SPACE", "挖開：空白鍵"), ("Flag: ENTER", "插旗：Enter")])),
     ("pong", 2.0, 3.9, "sides", ("pong_no_anim", "Pong", "乒乓", [("First to 10 points wins", "先得 10 分勝出")], [("Move: W / S", "移動：W / S")])),
-    ("froggie", 6.0, 4.6, "sides", ("froggie", "Froggie", "青蛙過河", [("Cross the rails and the river", "越過路軌和河流")], [("Jump: W A S D", "跳躍：W A S D")])),
-    ("rabbit", 3.0, 6.2, "sides", ("rabbit", "Rabbit", "兔子跑酷", [("Jump over the cacti", "跳過仙人掌"), ("Beat your best score!", "打破最高分！")], [("Jump: SPACE", "跳躍：空白鍵")])),
+    ("froggie", 6.0, 4.2, "sides", ("froggie", "Froggie", "青蛙過河", [("Cross the rails and the river", "越過路軌和河流")], [("Jump: W A S D", "跳躍：W A S D")])),
+    ("rabbit", 3.0, 5.4, "sides", ("rabbit", "Rabbit", "兔子跑酷", [("Jump over the cacti", "跳過仙人掌"), ("Beat your best score!", "打破最高分！")], [("Jump: SPACE", "跳躍：空白鍵")])),
     ("title", .4, 5.0, "card", END),
 ]

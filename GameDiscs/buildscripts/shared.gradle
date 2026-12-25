@@ -81,6 +81,7 @@ tasks.named('processResources') {
 }
 
 tasks.withType(Jar).configureEach {
+    includeEmptyDirs = false
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from("$rootDir/LICENSE") { rename { "${it}_gamediscs" } }
 }

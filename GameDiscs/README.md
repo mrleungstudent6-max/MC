@@ -8,6 +8,17 @@
 
 操作：WASD 移動，Space／Enter 係動作掣，R 重新開始，Q 返回／閂機。
 
+## 合成要裝 takelava
+
+6 個合成配方由 0.3.3 起要用 LavaStackableFuelHotObsidian（mod ID `takelava`，CurseForge Project ID 1595380）嘅材料。**冇裝 takelava 就合成唔到任何嘢**，只可以用創造模式或者指令攞；寶箱同怪物照樣會掉 Game Disc。
+
+| 物品 | takelava 材料 |
+|---|---|
+| Gaming Console | 2 個 `takelava:strongmetal`（代替鐵錠） |
+| Battery | `takelava:strong_copper`（代替銅錠） |
+| Processor | 1 個 `takelava:silicon_crystal` 加 8 粒 `takelava:platinum_nugget` |
+| Redstone Circuit、Display、Control Pad | 材料冇變，但一樣要裝咗 takelava 先合成到 |
+
 ## 支援版本
 
 | Minecraft | Fabric | NeoForge | Forge | Java |
@@ -61,12 +72,20 @@
 
 26.3 開始要喺冇 GPU 嘅機跑測試，可能要加 `SDL_VIDEO_FORCE_EGL=1`。
 
-### 介紹影片
-
-`smoke/video/` 用 Fabric 1.21.11 自動拍攝同剪接 60 秒介紹影片，遊戲由程式撳掣玩。需要 Xvfb、xdotool、ffmpeg、Pillow 同 Noto Sans CJK：
+Dedicated server 測試（最後嘅 takelava jar 可以唔俾，即係測「冇裝」）：
 
 ```bash
-GAMEDISCS_VIDEO=/tmp/video xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :1.21.11:fabric:runClient -Pmc=1.21.11 -Ploader=fabric -Psmoke -Pvideo
+python3 smoke/dedicated.py <server 資料夾> . 26.4.1 fabric 25600 <takelava jar>
+```
+
+`-Ptakelava` 會 build 一個只有嗰 4 件物品嘅測試模組，唔係正式 jar。
+
+### 介紹影片
+
+`smoke/video/` 用 Fabric 26.4.1 自動拍攝同剪接 約 64 秒介紹影片，遊戲由程式撳掣玩。`versions/26.4.1/fabric/run/mods/` 要有真嘅 takelava jar。需要 Xvfb、xdotool、ffmpeg、Pillow 同 Noto Sans CJK：
+
+```bash
+GAMEDISCS_VIDEO=/tmp/video xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :26.4.1:fabric:runClient -Pmc=26.4.1 -Ploader=fabric -Psmoke -Pvideo
 ```
 
 ```bash
@@ -77,8 +96,8 @@ python3 smoke/video/video.py /tmp/video
 
 ### 測試結果（2026-12-25）
 
-- 15 個組合嘅自動測試全部通過（dev 環境）
-- 15 個組合都通過 dedicated server 測試（`smoke/dedicated.py`）：server 行正式 release jar，dev client 連入去玩晒 7 隻遊戲，再喺 server 端核對最高分、副手、重連後存檔、寶箱、怪物掉落同合成表
-- Fabric 1.21.11 嘅 release jar（remap 後）喺正式環境載入到
+- 0.3.3 全部 15 個 jar 都通過 L3（`smoke/dedicated.py`），每個分「有 takelava」同「冇 takelava」各測一次，共 30 次。server 行正式 release jar，dev client 連入去玩晒 7 隻遊戲，再核對最高分、副手、重連後存檔、寶箱同怪物掉落
+- 有 takelava：6 個配方喺 crafter 真係合成到，舊配方合成唔到。冇 takelava：全部合成唔到，指令仍然攞到遊戲機
+- 只有 Fabric 26.4.1 用真嘅 takelava 1.5.0b 測；其餘 14 個用 `-Ptakelava` build 出嚟、物品 ID 一樣嘅測試模組代替
 
-未測試：真人喺多人伺服器玩、同其他 mod 一齊用、其他 release jar 喺正式 launcher（client 端）行。
+未測試：真人喺多人伺服器玩、同 takelava 以外嘅 mod 一齊用、其他 release jar 喺正式 launcher（client 端）行。
