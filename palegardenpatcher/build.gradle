@@ -1,0 +1,93 @@
+// The mod only touches one Minecraft class, by name, so no Minecraft jar (and no Loom/ForgeGradle/MDG)
+// is needed: each target compiles against its loader's API alone.
+subprojects {
+    apply plugin: 'java'
+
+    def split = name.lastIndexOf('-')
+    def mc = name.substring(0, split)
+    def loader = name.substring(split + 1)
+    def t = new Properties()
+    rootProject.file("versions/$mc/${loader}.properties").withInputStream { t.load(it) }
+    def legacy = t.rules == 'legacy'
+    // NeoForge 1.20.1 is still a net.minecraftforge fork and reads mods.toml.
+    def meta = loader == 'neoforge' && t.platform == 'fml' ? 'forge' : loader
+
+    version = rootProject.mod_version
+    base.archivesName = "bmcpalegardenpatcher-$loader-$mc"
+
+    repositories {
+        // Google's Maven Central mirror; some proxies break Gradle's HEAD requests to Central itself.
+        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2' }
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net' }
+        maven { url = 'https://maven.minecraftforge.net' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+
+    dependencies {
+        compileOnly 'net.fabricmc:sponge-mixin:0.12.5+mixin.0.8.5', { transitive = false }
+        compileOnly 'org.ow2.asm:asm-tree:9.8'
+        compileOnly 'org.slf4j:slf4j-api:2.0.9'
+        compileOnly 'org.apache.maven:maven-artifact:3.8.5', { transitive = false }
+        if (loader == 'fabric') {
+            compileOnly "net.fabricmc:fabric-loader:${t.loader_version}"
+        } else if (t.fml_version) {
+            compileOnly("net.neoforged.fancymodloader:loader:${t.fml_version}") { transitive = false }
+            if (t.platform == 'fml') compileOnly("net.neoforged.fancymodloader:language-java:${t.fml_version}") { transitive = false }
+        } else {
+            compileOnly("net.minecraftforge:fmlloader:$mc-${t.loader_version}") { transitive = false }
+            compileOnly("net.minecraftforge:javafmllanguage:$mc-${t.language_version ?: t.loader_version}") { transitive = false }
+        }
+        if (t.forgespi_version) {
+            compileOnly("net.minecraftforge:forgespi:${t.forgespi_version}") { transitive = false }
+        }
+    }
+
+    def buildInfo = tasks.register('buildInfo') {
+        def out = layout.buildDirectory.dir('generated/buildInfo')
+        def text = """package dev.muon.bmcpalegardenpatcher;
+
+/** Generated from versions/$mc/${loader}.properties. */
+public final class BuildInfo {
+    public static final String MINECRAFT = "$mc";
+    public static final boolean LEGACY_RULES = $legacy;
+    public static final String IDENTIFIER = "${t.identifier}";
+    public static final String CREATE_UNTRUSTED = "${t.create_untrusted ?: ''}";
+    public static final String TRY_BY_SEPARATOR = "${t.try_by_separator ?: ''}";
+}
+"""
+        inputs.property('text', text)
+        outputs.dir(out)
+        doLast {
+            def f = new File(out.get().asFile, 'dev/muon/bmcpalegardenpatcher/BuildInfo.java')
+            f.parentFile.mkdirs()
+            f.text = text
+        }
+    }
+
+    sourceSets.main {
+        java.srcDirs = [rootProject.file('common/src/main/java'), rootProject.file("common/src/${t.rules}/java"),
+                        rootProject.file("loader/${t.platform}/java"), buildInfo]
+        resources.srcDirs = [rootProject.file('common/src/main/resources'), rootProject.file("loader/$meta/resources")]
+    }
+
+    // JDK 25 reads the class files of every loader; the output runs on Java 17+.
+    java.disableAutoTargetJvm()
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 17
+    }
+
+    tasks.named('processResources') {
+        def props = [version: project.version, mc: mc]
+        inputs.properties(props)
+        filesMatching(['fabric.mod.json', 'META-INF/*.toml']) { expand(props) }
+    }
+
+    tasks.named('jar') {
+        if (meta == 'forge') manifest.attributes('MixinConfigs': 'bmcpalegardenpatcher.mixins.json')
+        // Collected per version so the jars are easy to find: dist/<minecraft>/
+        destinationDirectory = rootProject.file("dist/$mc")
+    }
+}

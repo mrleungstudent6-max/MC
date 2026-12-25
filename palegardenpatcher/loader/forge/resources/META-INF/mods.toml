@@ -1,0 +1,17 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="bmcpalegardenpatcher"
+version="${version}"
+displayName="BMC - Worldgen Patcher"
+authors="MuonR"
+description='''Datafix mod upgrades for Better MC'''
+
+[[dependencies.bmcpalegardenpatcher]]
+modId="minecraft"
+mandatory=true
+versionRange="[${mc}]"
+ordering="NONE"
+side="BOTH"

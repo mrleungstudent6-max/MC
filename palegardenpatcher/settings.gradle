@@ -1,0 +1,8 @@
+rootProject.name = 'bmcpalegardenpatcher'
+// One project per versions/<minecraft>/<loader>.properties, e.g. :1.20.1-fabric
+fileTree('versions') { include '*/*.properties' }.each { f ->
+    def name = "${f.parentFile.name}-${f.name - '.properties'}"
+    include name
+    project(":$name").projectDir = file("build/projects/$name")
+    project(":$name").projectDir.mkdirs()
+}

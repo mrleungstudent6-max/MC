@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "bmcpalegardenpatcher",
+  "version": "${version}",
+  "name": "BMC - Worldgen Patcher",
+  "description": "Datafix mod upgrades for Better MC",
+  "authors": ["MuonR"],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": ["bmcpalegardenpatcher.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.14.0",
+    "minecraft": "${mc}"
+  }
+}

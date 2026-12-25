@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.muon.bmcpalegardenpatcher.mixin",
+  "plugin": "dev.muon.bmcpalegardenpatcher.MixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["IdentifierMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
