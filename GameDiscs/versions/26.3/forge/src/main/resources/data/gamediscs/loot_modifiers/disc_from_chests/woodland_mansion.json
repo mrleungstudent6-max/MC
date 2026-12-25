@@ -1,0 +1,14 @@
+{
+  "type": "gamediscs:add_item_tag",
+  "conditions": [
+    {
+      "type": "forge:loot_table_id",
+      "loot_table_id": "minecraft:chests/woodland_mansion"
+    },
+    {
+      "type": "minecraft:random_chance",
+      "chance": 0.3
+    }
+  ],
+  "tag": "gamediscs:game_discs"
+}

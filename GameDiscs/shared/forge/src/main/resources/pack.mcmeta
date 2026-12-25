@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Game Discs",
+    "min_format": ${pack_format},
+    "max_format": ${pack_format}
+  }
+}

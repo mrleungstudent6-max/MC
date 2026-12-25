@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "gaming",
+  "key": {
+    "Q": "minecraft:quartz",
+    "B": "#minecraft:buttons"
+  },
+  "pattern": [
+    "BBB",
+    "BQB",
+    "BBB"
+  ],
+  "result": {
+    "id": "gamediscs:control_pad"
+  }
+}

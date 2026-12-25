@@ -1,0 +1,17 @@
+{
+  "type": "gamediscs:add_item",
+  "conditions": [
+    {
+      "type": "forge:loot_table_id",
+      "loot_table_id": "minecraft:entities/frog"
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "attacker",
+      "predicate": {
+        "minecraft:entity_type": "#minecraft:skeletons"
+      }
+    }
+  ],
+  "item": "gamediscs:game_disc_froggie"
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "gamediscs",
+  "version": "${version}",
+  "name": "Game Discs",
+  "description": "Play classic arcade games inside Minecraft with new Game Console!",
+  "authors": ["Tejty", "Theshadow_lp"],
+  "contact": {
+    "homepage": "https://github.com/Tejty/GameDiscs",
+    "sources": "https://github.com/Tejty/GameDiscs"
+  },
+  "license": "MIT",
+  "icon": "assets/gamediscs/textures/item/gaming_console.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.tejty.gamediscs.fabric.GameDiscsFabric"],
+    "client": ["net.tejty.gamediscs.fabric.GameDiscsFabricClient"]
+  },
+  "depends": {
+    "java": ">=${java}",
+    "minecraft": "${fabric_range}",
+    "fabric-api": "*"
+  }
+}

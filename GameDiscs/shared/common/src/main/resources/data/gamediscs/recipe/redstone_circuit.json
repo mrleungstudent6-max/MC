@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "gaming",
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "minecraft:comparator",
+    "T": "minecraft:redstone_torch"
+  },
+  "pattern": [
+    "TRT",
+    "RCR",
+    "TRT"
+  ],
+  "result": {
+    "id": "gamediscs:redstone_circuit"
+  }
+}

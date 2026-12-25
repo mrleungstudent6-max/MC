@@ -1,0 +1,20 @@
+{
+  "type": "gamediscs:add_item",
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:entities/bee"
+      },
+      {
+        "type": "minecraft:entity_properties",
+        "entity": "attacker",
+        "predicate": {
+          "minecraft:entity_type": "#minecraft:skeletons"
+        }
+      }
+    ]
+  },
+  "item": "gamediscs:game_disc_flappy_bird"
+}

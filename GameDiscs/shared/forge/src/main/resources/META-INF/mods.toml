@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[${forge_major},)"
+license = "MIT"
+
+[[mods]]
+modId = "gamediscs"
+version = "${version}"
+displayURL = "https://github.com/Tejty/GameDiscs"
+displayName = "Game Discs"
+authors = "Tejty, Theshadow_lp"
+description = "Play classic arcade games inside Minecraft with new Game Console!"
+
+[[dependencies.gamediscs]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${range}"
+ordering = "NONE"
+side = "BOTH"

@@ -1,0 +1,36 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'GameDiscs'
+
+// All supported versions. Build only some of them with -Pmc=26.2,26.3 (much faster), and only some loaders with -Ploader=fabric
+def allVersions = ['1.21.11', '26.1.2', '26.2', '26.3', '26.4.1']
+def allLoaders = ['fabric', 'neoforge', 'forge']
+def pick = { String name, List<String> all ->
+    def raw = providers.gradleProperty(name).orNull
+    if (!raw) return all
+    def chosen = raw.split(',')*.trim()
+    def unknown = chosen - all
+    if (unknown) throw new GradleException("Unknown -P$name value $unknown, use any of $all")
+    return chosen
+}
+
+pick('mc', allVersions).each { mc ->
+    include ":$mc"
+    project(":$mc").projectDir = file("versions/$mc")
+    pick('loader', allLoaders).each { loader ->
+        include ":$mc:$loader"
+        def p = project(":$mc:$loader")
+        p.projectDir = file("versions/$mc/$loader")
+        // 1.21.x is obfuscated, so its Fabric jar has to be remapped to intermediary. 26.x is not.
+        def script = loader == 'fabric' && mc.startsWith('1.') ? 'fabric-remap' : loader
+        p.buildFileName = "../../../buildscripts/${script}.gradle"
+    }
+}

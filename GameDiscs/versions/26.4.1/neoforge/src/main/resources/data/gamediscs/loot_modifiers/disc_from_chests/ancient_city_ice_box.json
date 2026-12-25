@@ -1,0 +1,17 @@
+{
+  "type": "gamediscs:add_item_tag",
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:chests/ancient_city_ice_box"
+      },
+      {
+        "type": "minecraft:random_chance",
+        "chance": 0.3
+      }
+    ]
+  },
+  "tag": "gamediscs:game_discs"
+}

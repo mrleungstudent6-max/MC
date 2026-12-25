@@ -1,0 +1,20 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+}
+
+apply from: "$rootDir/buildscripts/shared.gradle"
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Runs the remapped release jar in a normal (intermediary) game, the dev run doesn't test the remapping
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    runDir = file('run')
+    if (project.hasProperty('world')) programArgs.addAll('--quickPlaySingleplayer', project.world)
+}

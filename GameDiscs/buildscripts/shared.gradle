@@ -1,0 +1,84 @@
+// Applied by every loader project: sources, resources, jar naming. Loader specific setup is in the <loader>.gradle files.
+def mc = project.minecraft_version
+def loader = project.name
+def vdir = project.parent.projectDir
+
+group = rootProject.maven_group
+version = "${rootProject.mod_version}+${mc}"
+base.archivesName = "${rootProject.archives_base_name}-${loader}"
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(project.java_version as int)
+    withSourcesJar()
+}
+
+// A file in versions/<version> replaces the file with the same path in shared/
+def versionDirs = ["$vdir/$loader", "$vdir/common"]
+def sharedDirs = ["$rootDir/shared/$loader", "$rootDir/shared/common"]
+def isOverridden = { String kind ->
+    return { FileTreeElement el ->
+        !el.directory && sharedDirs.any { el.file.toPath().startsWith(file("$it/src/main/$kind").toPath()) } &&
+                versionDirs.any { file("$it/src/main/$kind/$el.path").exists() }
+    } as Spec<FileTreeElement>
+}
+
+sourceSets.main {
+    java.srcDirs = (versionDirs + sharedDirs).collect { "$it/src/main/java" }
+    java.exclude isOverridden('java')
+    resources.srcDirs = (versionDirs + sharedDirs).collect { "$it/src/main/resources" }
+    resources.exclude isOverridden('resources')
+    // Shared resources that this Minecraft version must not have
+    if (project.findProperty('exclude_resources')) resources.exclude project.exclude_resources.split(',')
+}
+
+// The smoke test mod, see README. It is only on the classpath with -Psmoke and never part of the release jar.
+if (project.hasProperty('smoke')) {
+    sourceSets.main {
+        java.srcDirs "$rootDir/smoke/common", "$rootDir/smoke/$loader"
+        resources.srcDir "$rootDir/smoke/resources"
+    }
+    // Register the smoke test as an extra entrypoint / an extra mod in the same jar
+    tasks.named('processResources') {
+        doLast {
+            def json = file("$destinationDir/fabric.mod.json")
+            if (json.exists()) json.text = json.text.replace('GameDiscsFabricClient"]', 'GameDiscsFabricClient", "net.tejty.gamediscs.smoke.SmokeFabric"]')
+            ['neoforge.mods.toml', 'mods.toml'].collect { file("$destinationDir/META-INF/$it") }.findAll { it.exists() }.each {
+                it.append('\n[[mods]]\nmodId = "gdsmoke"\nversion = "1"\ndisplayName = "Game Discs smoke test"\n')
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = project.java_version as int
+}
+
+tasks.named('processResources') {
+    def props = [version: project.version.toString(), mc: mc, range: project.minecraft_range, java: project.java_version,
+                 fabric_range: project.minecraft_range.replaceFirst(/\[(.+),(.+)\)/, '>=$1 <$2-'),
+                 forge_major: project.forge_version.tokenize('.')[0], pack_format: project.pack_format]
+    inputs.properties(props)
+    inputs.property('smoke', project.hasProperty('smoke'))
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml', 'pack.mcmeta']) { expand props }
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from("$rootDir/LICENSE") { rename { "${it}_gamediscs" } }
+}
+
+// Copies the release jar to dist/
+def dist = tasks.register('dist', Copy) {
+    from(tasks.named(tasks.names.contains('remapJar') ? 'remapJar' : 'jar'))
+    into("$rootDir/dist")
+    doFirst { if (project.hasProperty('smoke')) throw new GradleException('dist must not be built with -Psmoke') }
+}
