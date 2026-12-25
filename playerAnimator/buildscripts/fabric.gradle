@@ -1,0 +1,15 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+apply from: "$rootDir/buildscripts/shared.gradle"
+
+loom {
+    accessWidenerPath = file("$parent.projectDir/common/src/main/resources/playerAnimator.accesswidener")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}

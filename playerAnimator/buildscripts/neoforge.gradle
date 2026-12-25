@@ -1,0 +1,19 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+apply from: "$rootDir/buildscripts/shared.gradle"
+
+neoForge {
+    enable {
+        version = project.neoforge_version
+        disableRecompilation = true // binary patches are much faster than decompiling
+    }
+    accessTransformers.from("$rootDir/shared/neoforge/src/main/resources/META-INF/accesstransformer.cfg")
+    mods {
+        playeranimator { sourceSet sourceSets.main }
+    }
+    runs {
+        client { client() }
+    }
+}

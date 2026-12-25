@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "playeranimator",
+  "version": "${version}",
+  "name": "Player Animator",
+  "description": "A lightweight library to easily animate the player",
+  "authors": [
+    "KosmX"
+  ],
+  "contact": {
+    "homepage": "https://github.com/KosmX/minecraftPlayerAnimator",
+    "sources": "https://github.com/KosmX/minecraftPlayerAnimator"
+  },
+  "provides": [
+    "player-animator"
+  ],
+  "license": "MIT",
+  "icon": "assets/player-animator/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": ["dev.kosmx.playerAnim.fabric.client.FabricClientInitializer"]
+  },
+  "mixins": [
+    "playerAnimator-common.mixins.json"
+  ],
+  "accessWidener": "playerAnimator.accesswidener",
+  "depends": {
+    "java": ">=${java}",
+    "minecraft": "${fabric_range}",
+    "${fabric_resource_loader}": "*"
+  },
+  "breaks": {
+    "bettercombat": "<1.6.0"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": ["library"]
+    }
+  }
+}

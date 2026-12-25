@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Player Animator",
+    "pack_format": ${pack_format}
+  }
+}

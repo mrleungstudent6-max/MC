@@ -1,0 +1,63 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+apply from: "$rootDir/buildscripts/shared.gradle"
+
+minecraft {
+    accessTransformers = files("$rootDir/shared/forge/src/main/resources/META-INF/accesstransformer.cfg")
+    runs {
+        register('client') {
+            workingDir = layout.projectDirectory.dir('run')
+            args '--mixin.config=playerAnimator-common.mixins.json'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+}
+
+tasks.named('jar') {
+    manifest.attributes('MixinConfigs': 'playerAnimator-common.mixins.json')
+}
+
+// Forge for 1.21.4 doesn't have MixinExtras yet, put it into the jar
+if (project.findProperty('jarjar_mixinextras')) {
+    def mixinExtras = project.jarjar_mixinextras
+    configurations {
+        jarInJar { transitive = false }
+    }
+    dependencies {
+        compileOnly "io.github.llamalad7:mixinextras-common:$mixinExtras"
+        annotationProcessor "io.github.llamalad7:mixinextras-common:$mixinExtras"
+        runtimeOnly "io.github.llamalad7:mixinextras-forge:$mixinExtras"
+        jarInJar "io.github.llamalad7:mixinextras-forge:$mixinExtras"
+    }
+    def metadata = tasks.register('jarInJarMetadata') {
+        def out = layout.buildDirectory.file('jarjar/metadata.json')
+        inputs.property('version', mixinExtras)
+        outputs.file(out)
+        doLast {
+            out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: [[
+                    identifier: [group: 'io.github.llamalad7', artifact: 'mixinextras-forge'],
+                    version: [range: "[$mixinExtras,)".toString(), artifactVersion: mixinExtras],
+                    path: "META-INF/jarjar/mixinextras-forge-${mixinExtras}.jar".toString(),
+                    isObfuscated: false
+            ]]]))
+        }
+    }
+    tasks.named('jar') {
+        into('META-INF/jarjar') {
+            from(configurations.jarInJar)
+            from(metadata)
+        }
+    }
+}
