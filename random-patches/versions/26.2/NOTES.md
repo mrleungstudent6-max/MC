@@ -38,4 +38,5 @@
 - Fabric、NeoForge、Forge：編譯成功。
 - Forge：正式 jar 建置成功，已放入 `dist/`；客戶端啟動測試在 240 秒內仍在下載遊戲資源，未啟動遊戲，沒有結果。
 - Fabric、NeoForge：正式 jar 未及建置，亦未啟動過遊戲。
-- **所有 mixin 都未在遊戲內驗證過**，包括能否套用；每項功能亦未逐一試玩。
+- Forge 專用伺服器：成功啟動，伺服器端 mixin 檢查通過（SELFTEST mixin audit PASSED）。
+- **客戶端 mixin 未在任何 loader 驗證過能否套用**；Fabric、NeoForge 的伺服器端亦未驗證；沒有逐項試玩功能。
