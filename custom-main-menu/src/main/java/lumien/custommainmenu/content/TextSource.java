@@ -36,6 +36,10 @@ public interface TextSource {
 		if (text.length() > 2 && text.charAt(0) == '\u00a7') return text.substring(0, 2) + format(text.substring(2));
 		// Only Forge and NeoForge have this text
 		if (text.equals("fml.menu.mods") && !LoaderHooks.isForgeLike()) text = "custommainmenu.mods";
+		//#if mc < 12101
+		// Not translatable yet
+		if (text.equals("title.credits") && !Language.getInstance().has(text)) return "Copyright Mojang AB. Do not distribute!";
+		//#endif
 		return Placeholders.replace(Language.getInstance().getOrDefault(text));
 	}
 

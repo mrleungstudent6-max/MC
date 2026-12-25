@@ -75,7 +75,7 @@ Fabric 需要 Fabric API；[Mod Menu](https://modrinth.com/mod/modmenu) 可選�
 | `openModConfig` | `modid` |
 | `refresh`、`quit` | – |
 
-文字可用：`#date#` `#time#` `#mcversion#` `#loader#` `#loaderversion#` `#modsloaded#` `#username#`；另支援 `web:<網址>` 同 `file:<路徑>`。
+文字可用：`#date#` `#time#` `#mcversion#` `#loader#` `#loaderversion#` `#modsloaded#` `#username#`；另支援 `web:<網址>` 同 `file:<資源包內路徑>`（例：`file:mypack:texts/news.txt`）。圖片除咗資源路徑，仲可以用 `web:<網址>`；檔名以 `apng` 結尾就會播動畫。
 
 同原版 mod 嘅分別：遊戲已移除嘅 Snooper 畫面冇得開；`wrappedButton` 除咗舊 id，仲可以寫原版掣嘅文字或 translation key。
 

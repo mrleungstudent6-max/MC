@@ -101,7 +101,7 @@ processResources {
 		if (loader == 'forge' && number < 12100) filter { it.contains('"package"') ? it + '\n  "refmap": "custommainmenu.refmap.json",' : it }
 	}
 	filesMatching('pack.mcmeta') {
-		filter { props.data_format ? it.replace('"pack_format": 0', "\"min_format\": ${props.pack_format}, \"max_format\": [${props.data_format}, 0]") : it.replace('"pack_format": 0', "\"pack_format\": ${props.pack_format}") }
+		filter { props.data_format ? it.replace('"pack_format": 0', "\"min_format\": ${props.data_format}, \"max_format\": ${props.data_format}") : it.replace('"pack_format": 0', "\"pack_format\": ${props.pack_format}") }
 	}
 	from(new File(root, 'LICENSE.txt')) { rename { 'LICENSE_custommainmenu.txt' } }
 }
