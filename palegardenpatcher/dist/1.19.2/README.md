@@ -7,7 +7,7 @@
 
 ```
 9baff600aeb8f5fdcd6a502431b6103296d2784e44abbde8780f0427269e283b  bmcpalegardenpatcher-fabric-1.19.2-0.3.0.jar
-ed102a417e92acd8ceb2351c69825c234862b39bcfd548f5f178af4bfb3ddd20  bmcpalegardenpatcher-forge-1.19.2-0.3.0.jar
+4dfc7e7139c3f046fc1cc54716e40cee09a3126d847bd3c2da60bc7f8e7798c5  bmcpalegardenpatcher-forge-1.19.2-0.3.0.jar
 ```
 
 ## Results
