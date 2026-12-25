@@ -68,7 +68,9 @@ public final class BuildInfo {
     sourceSets.main {
         java.srcDirs = [rootProject.file('common/src/main/java'), rootProject.file("common/src/${t.rules}/java"),
                         rootProject.file("loader/${t.platform}/java"), buildInfo]
-        resources.srcDirs = [rootProject.file('common/src/main/resources'), rootProject.file("loader/$meta/resources")]
+        resources.srcDirs = [rootProject.file('common/src/main/resources'), rootProject.file("loader/$meta/resources"),
+                             // Optional files for one target only, e.g. a pack.mcmeta with that version's pack_format.
+                             rootProject.file("versions/$mc/$loader")]
     }
 
     // JDK 25 reads the class files of every loader; the output runs on Java 17+.
