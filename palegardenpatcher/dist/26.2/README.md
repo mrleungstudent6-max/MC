@@ -5,7 +5,7 @@
 | Loader | 版本 | SHA-256 | 結果 |
 |---|---|---|---|
 | Fabric | 0.20.1 | `5d13213e24a90a9ad0f74c7bb2cded96b8288ea81e10e842709ffbf049fb2ea2` | 通過 |
-| Forge | 65.1.10 | `a06bc346fe53cf5ebf2035f9757e03e068a593c59c193e0de8ad5d8126aed013` | 通過 |
+| Forge | 65.1.10 | `abcbb398e2fe8b70b136256e9d996813cec5b36a7241b69dd2e127ff6e853591` | 通過 |
 | NeoForge | 26.2.0.95 | `af7fd109261f6c7dfd05f919aa0b73a8a169f9c43f5b60cf5c1be23390a1ca86` | 通過 |
 
 每個 loader 啟動三次，每次都去到 `Done`，並以 `stop` 正常關閉（exit code 0）。
@@ -21,7 +21,7 @@ Probe mod 在載入時用 reflection 呼叫 `Identifier.parse`、`tryParse`、`f
 
 `tryParse("BAD ID")` 仍然回傳 null。第三次啟動只裝本 mod，沒有 probe。
 
-Log 沒有本 mod 的 error 或 warning。Forge 最初有 `Missing metadata in pack mod:bmcpalegardenpatcher`，加入 `pack.mcmeta` 後消失。
+Log 沒有本 mod 的 error 或 warning。Forge 最初有 `Missing metadata in pack mod:bmcpalegardenpatcher`，加入 `versions/26.2/forge/pack.mcmeta` 後消失。
 其餘 log 訊息來自 probe mod、測試環境不能連線到 Mojang，以及遊戲或 loader 本身。
 
 ## 未測試
