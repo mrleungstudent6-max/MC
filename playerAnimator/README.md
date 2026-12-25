@@ -99,7 +99,6 @@
 - 18 個組合全部 compile 到，上面嘅自動測試全部通過，截圖喺版本之間一致
 - coreLib unit test 通過
 - **L3：18 個 release jar 全部 PASS**。用官方 installer 裝 dedicated server 同 client，兩邊都放同一個 release jar，client 連入 server，打指令播晒 7 個動畫（加 `mirror`、`slow`、`stop`）、死後重生再播、第一人稱，最後正常閂 server
-- 已知：Forge 1.21.11 開 client 時 log 會有一句 `pack metadata` ERROR（`supported_formats`），唔影響功能
 - Fabric 1.21.4、1.21.11 嘅 release jar（remap 後）喺正式環境入到世界，打指令播到示範動畫。26.x 冇混淆，唔使 remap
 
 未測試：同其他 mod（Better Combat、Emotecraft、shader 等）一齊用、兩個或以上玩家同時連線、淨係一邊有裝 mod。
