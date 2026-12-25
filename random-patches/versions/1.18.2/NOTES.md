@@ -16,3 +16,10 @@
 - 朗讀程式鍵預設未綁定；未綁定時 Ctrl+B 仍然有效。
 - 停用 DataFixerUpper 時，載入由其他版本儲存的世界會被拒絕（顯示原版的載入失敗畫面，原因只在記錄檔）。
 - macOS 不支援自訂視窗圖示。
+
+## 測試
+
+- Fabric 用戶端：全部 mixin 套用成功（mixin audit），到達標題畫面。
+- Fabric 伺服器：mixin audit 通過並完成啟動，測試時 DataFixerUpper 為停用狀態。
+- Forge：**只編譯成功，未曾啟動過**（用戶端與伺服器均未測試）。
+- 未測試：各項修正在遊戲中的實際效果、按鍵、設定畫面、停用 DataFixerUpper 時拒絕舊世界。
