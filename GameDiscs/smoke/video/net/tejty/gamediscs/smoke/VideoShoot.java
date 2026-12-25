@@ -281,8 +281,8 @@ public final class VideoShoot {
         server("fill -1890 103 568 -1886 105 578 air", "fill -1890 102 568 -1886 102 578 grass_block");
         go(X + 0.5, Y, Z - 0.5, 180, 4);
         Thread.sleep(2000);
-        server("kill @e[type=item]", "difficulty normal", "summon skeleton " + (X + 0.5) + " " + Y + " " + (Z - 8.5) + " {NoAI:1b,Rotation:[0f,0f],PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\"},mainhand:{id:\"minecraft:bow\"}},Tags:[\"gd\"]}",
-                "summon bee " + (X + 0.5) + " " + (Y + 1.1) + " " + (Z - 5.0) + " {NoAI:1b,Health:1f,Rotation:[90f,0f],Tags:[\"bee\"]}");
+        server("kill @e[type=item]", "execute as @a run attribute @s minecraft:knockback_resistance base set 1", "clear @a", "item replace entity @a hotbar.0 with gamediscs:gaming_console", "difficulty normal", "summon skeleton " + (X + 0.5) + " " + Y + " " + (Z - 8.5) + " {NoAI:1b,attributes:[{id:\"minecraft:movement_speed\",base:0}],Rotation:[0f,0f],PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\"},mainhand:{id:\"minecraft:bow\"}},Tags:[\"gd\"]}",
+                "summon bee " + (X + 0.5) + " " + (Y + 1.6) + " " + (Z - 5.5) + " {NoAI:1b,Health:1f,Rotation:[90f,0f],Tags:[\"bee\"]}");
         try (Recording r = new Recording("skeleton")) {
             Thread.sleep(4500);
             server("data merge entity @e[tag=gd,limit=1] {NoAI:0b}");

@@ -259,7 +259,12 @@ public final class SmokeTest {
 
     static void waitFor(String what, BooleanSupplier condition) throws Exception {
         long end = System.currentTimeMillis() + 90_000;
-        while (!CompletableFuture.supplyAsync(condition::getAsBoolean, r -> mc().execute(r)).get(60, TimeUnit.SECONDS)) {
+        while (true) {
+            try {
+                if (CompletableFuture.supplyAsync(condition::getAsBoolean, r -> mc().execute(r)).get(20, TimeUnit.SECONDS)) break;
+            } catch (java.util.concurrent.TimeoutException e) {
+                // Minecraft.disconnect drops all waiting tasks, also this question: ask again
+            }
             if (System.currentTimeMillis() > end) throw new IllegalStateException("Timeout: " + what);
             Thread.sleep(100);
         }
