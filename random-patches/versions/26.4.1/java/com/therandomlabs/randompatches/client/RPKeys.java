@@ -30,7 +30,7 @@ public final class RPKeys {
 
 	public static KeyMapping[] add(KeyMapping[] keys) {
 		List<KeyMapping> all = new ArrayList<>(Arrays.asList(keys));
-		for (KeyMapping key : new KeyMapping[] {SECONDARY_SPRINT, DISMOUNT, NARRATOR, PAUSE}) if (key != null) all.add(key);
+		for (KeyMapping key : new KeyMapping[] {SECONDARY_SPRINT, DISMOUNT, NARRATOR, PAUSE}) if (key != null && !all.contains(key)) all.add(key);
 		return all.toArray(new KeyMapping[0]);
 	}
 

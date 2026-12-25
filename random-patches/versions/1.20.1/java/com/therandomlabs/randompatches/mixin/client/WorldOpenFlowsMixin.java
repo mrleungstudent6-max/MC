@@ -11,7 +11,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(WorldOpenFlows.class)
 public abstract class WorldOpenFlowsMixin {
+	//#if forge
+	// Overload added by Forge, so its name is not obfuscated
+	@Redirect(method = "doLoadLevel(Lnet/minecraft/client/gui/screens/Screen;Ljava/lang/String;ZZZ)V", remap = false, at = @At(value = "INVOKE", remap = true,
+	//#else
 	@Redirect(method = "doLoadLevel", at = @At(value = "INVOKE",
+	//#endif
 			target = "Lnet/minecraft/world/level/storage/WorldData;worldGenSettingsLifecycle()Lcom/mojang/serialization/Lifecycle;"))
 	private Lifecycle randompatches$noWarningOnLoad(WorldData data) {
 		return RandomPatches.config().client.disableExperimentalSettingsWarning ? Lifecycle.stable() : data.worldGenSettingsLifecycle();

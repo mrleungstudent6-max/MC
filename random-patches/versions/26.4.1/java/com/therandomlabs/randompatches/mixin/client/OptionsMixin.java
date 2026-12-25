@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class OptionsMixin {
 	@Shadow @Final @Mutable public KeyMapping[] keyMappings;
 
-	@Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;load()V"))
+	@Inject(method = "load()V", at = @At("HEAD"))
 	private void randompatches$addKeys(CallbackInfo info) {
 		keyMappings = RPKeys.add(keyMappings);
 	}
