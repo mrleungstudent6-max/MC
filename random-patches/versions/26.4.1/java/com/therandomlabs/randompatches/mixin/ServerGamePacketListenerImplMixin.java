@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin {
-	@ModifyConstant(method = "handleMovePlayer", constant = @Constant(floatValue = 100))
+	@ModifyConstant(method = "handlePlayerPositionChange", constant = @Constant(floatValue = 100))
 	private float randompatches$maxSpeed(float speed) {
 		return RandomPatches.config().playerSpeedLimits.defaultMaxSpeed;
 	}
 
-	@ModifyConstant(method = "handleMovePlayer", constant = @Constant(floatValue = 300))
+	@ModifyConstant(method = "handlePlayerPositionChange", constant = @Constant(floatValue = 300))
 	private float randompatches$maxElytraSpeed(float speed) {
 		return RandomPatches.config().playerSpeedLimits.maxElytraSpeed;
 	}
