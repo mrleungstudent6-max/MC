@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "BMC - Worldgen Patcher",
+    "min_format": 104,
+    "max_format": 129
+  }
+}
