@@ -33,6 +33,7 @@ sourceSets.main {
 if (project.hasProperty('smoke')) {
     sourceSets.main {
         java.srcDirs "$rootDir/smoke/common", "$rootDir/smoke/$loader"
+        if (project.hasProperty('video')) java.srcDir "$rootDir/smoke/video"
         resources.srcDir "$rootDir/smoke/resources"
     }
     // Register the smoke test as an extra entrypoint / an extra mod in the same jar

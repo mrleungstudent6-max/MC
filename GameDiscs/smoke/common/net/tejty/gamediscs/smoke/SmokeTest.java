@@ -211,7 +211,7 @@ public final class SmokeTest {
         System.out.println("SMOKE done: recipes");
     }
 
-    private static int count(String name) {
+    static int count(String name) {
         var server = mc().getSingleplayerServer();
         var player = server.getPlayerList().getPlayers().get(0);
         int count = 0;
@@ -221,13 +221,13 @@ public final class SmokeTest {
         return count;
     }
 
-    private static void command(String command) {
+    static void command(String command) {
         var server = mc().getSingleplayerServer();
         server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().get(0).createCommandSourceStack()
                 .withPermission(net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS), command);
     }
 
-    private static void press(int key) throws Exception {
+    static void press(int key) throws Exception {
         onClient(() -> {
             var constructor = KeyEvent.class.getConstructors()[0];
             Object event = constructor.getParameterCount() == 3 ? constructor.newInstance(key, 0, 0) : constructor.newInstance(key, 0, 0, false);
@@ -236,13 +236,13 @@ public final class SmokeTest {
         });
     }
 
-    private static Game game() throws Exception {
+    static Game game() throws Exception {
         Field field = GamingConsoleScreen.class.getDeclaredField("game");
         field.setAccessible(true);
         return (Game) field.get(screen());
     }
 
-    private static void onServer(Action action) throws Exception {
+    static void onServer(Action action) throws Exception {
         CompletableFuture.runAsync(() -> {
             try {
                 action.run();
@@ -252,11 +252,11 @@ public final class SmokeTest {
         }, r -> mc().getSingleplayerServer().execute(r)).get(60, TimeUnit.SECONDS);
     }
 
-    private static Minecraft mc() {
+    static Minecraft mc() {
         return Minecraft.getInstance();
     }
 
-    private static void waitFor(String what, BooleanSupplier condition) throws Exception {
+    static void waitFor(String what, BooleanSupplier condition) throws Exception {
         long end = System.currentTimeMillis() + 90_000;
         while (!CompletableFuture.supplyAsync(condition::getAsBoolean, r -> mc().execute(r)).get(60, TimeUnit.SECONDS)) {
             if (System.currentTimeMillis() > end) throw new IllegalStateException("Timeout: " + what);
@@ -265,11 +265,11 @@ public final class SmokeTest {
         System.out.println("SMOKE done: " + what);
     }
 
-    private interface Action {
+    interface Action {
         void run() throws Exception;
     }
 
-    private static void onClient(Action action) throws Exception {
+    static void onClient(Action action) throws Exception {
         CompletableFuture.runAsync(() -> {
             try {
                 action.run();
@@ -279,11 +279,11 @@ public final class SmokeTest {
         }, r -> mc().execute(r)).get(60, TimeUnit.SECONDS);
     }
 
-    private static void shot(String name) throws Exception {
+    static void shot(String name) throws Exception {
         shot(name, 1500); // slow software rendering
     }
 
-    private static void shot(String name, int wait) throws Exception {
+    static void shot(String name, int wait) throws Exception {
         Thread.sleep(wait);
         CompletableFuture<Void> saved = new CompletableFuture<>();
         File dir = new File(System.getProperty("user.dir"), "smoke");
@@ -307,7 +307,7 @@ public final class SmokeTest {
         System.out.println("SMOKE screenshot " + name);
     }
 
-    private static Screen screen() {
+    static Screen screen() {
         try {
             try {
                 return (Screen) Minecraft.class.getField("screen").get(mc());
@@ -319,7 +319,7 @@ public final class SmokeTest {
         }
     }
 
-    private static void setScreen(Screen screen) throws Exception {
+    static void setScreen(Screen screen) throws Exception {
         try {
             Minecraft.class.getMethod("setScreen", Screen.class).invoke(mc(), screen);
         } catch (NoSuchMethodException e) {

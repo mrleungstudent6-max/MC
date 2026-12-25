@@ -61,6 +61,20 @@
 
 26.3 開始要喺冇 GPU 嘅機跑測試，可能要加 `SDL_VIDEO_FORCE_EGL=1`。
 
+### 介紹影片
+
+`smoke/video/` 用 Fabric 1.21.11 自動拍攝同剪接 60 秒介紹影片，遊戲由程式撳掣玩。需要 Xvfb、xdotool、ffmpeg、Pillow 同 Noto Sans CJK：
+
+```bash
+GAMEDISCS_VIDEO=/tmp/video xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :1.21.11:fabric:runClient -Pmc=1.21.11 -Ploader=fabric -Psmoke -Pvideo
+```
+
+```bash
+python3 smoke/video/video.py /tmp/video
+```
+
+視窗要係 1920x1080：喺 `run/options.txt` 設定 `overrideWidth` 同 `overrideHeight`。重拍後要按 log 入面嘅時間更新 `video_film.py`。
+
 ### 測試結果（2026-12-25）
 
 - 15 個組合嘅自動測試全部通過（dev 環境）
