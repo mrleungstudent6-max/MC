@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "custommainmenu"
+version = "${version}"
+displayName = "Custom Main Menu"
+authors = "lumien"
+description = "Allows you to edit the main menu using json."
+
+[[mixins]]
+config = "custommainmenu.mixins.json"
+
+[[dependencies.custommainmenu]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.custommainmenu]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "CLIENT"

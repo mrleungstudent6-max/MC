@@ -1,0 +1,37 @@
+// Forge 1.21.1 and newer: ./gradlew -p forge build -Pmc=26.4.1
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '7.0.42'
+}
+ext.mc = findProperty('mc') ?: '26.4.1'
+ext.loader = 'forge'
+apply from: '../common.gradle'
+
+// Forge wants the classes and resources of a mod in one folder
+sourceSets.configureEach {
+	def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+	output.resourcesDir = dir
+	java.destinationDirectory = dir
+}
+
+minecraft {
+	if (mcNumber < 260000) mappings channel: 'official', version: mc
+	runs {
+		register('client') {
+			workingDir = file("run/$mc")
+			args '--mixin.config', 'custommainmenu.mixins.json'
+			mods { create('custommainmenu') { source sourceSets.main } }
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies { implementation minecraft.dependency("net.minecraftforge:forge:$mc-${props.forge}") }
+
+jar { manifest.attributes 'MixinConfigs': 'custommainmenu.mixins.json' }

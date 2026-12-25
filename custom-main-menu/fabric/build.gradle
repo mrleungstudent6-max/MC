@@ -1,0 +1,19 @@
+// Fabric 26.x: ./gradlew -p fabric build -Pmc=26.4.1
+plugins {
+	id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+ext.mc = findProperty('mc') ?: '26.4.1'
+ext.loader = 'fabric'
+apply from: '../common.gradle'
+
+repositories { maven { url = 'https://maven.terraformersmc.com/releases/' } }
+
+loom.runs.client { runDir "run/$mc" }
+
+dependencies {
+	minecraft "com.mojang:minecraft:$mc"
+	implementation 'net.fabricmc:fabric-loader:0.20.1'
+	implementation "net.fabricmc.fabric-api:fabric-api:${props.fabric_api}"
+	compileOnly("com.terraformersmc:modmenu:${props.modmenu}") { transitive = false }
+	if (project.hasProperty('withModMenu')) runtimeOnly("com.terraformersmc:modmenu:${props.modmenu}") { transitive = false }
+}

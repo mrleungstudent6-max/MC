@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[${forge_major},)"
+license = "MIT"
+
+[[mods]]
+modId = "custommainmenu"
+version = "${version}"
+displayName = "Custom Main Menu"
+authors = "lumien"
+description = "Allows you to edit the main menu using json."
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.custommainmenu]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "CLIENT"
