@@ -21,3 +21,9 @@
 - 停用 DataFixerUpper 後，載入其他版本的世界會拋出錯誤而不會載入（沒有專用畫面）。
 - 自訂圖示只在設定了路徑時生效，否則保留遊戲圖示。沒有整合 Amecs 及 Seamless Loading Screen。
 
+## 測試
+
+- NeoForge：客戶端到達標題畫面、專用伺服器啟動，mixin audit 通過。
+- Fabric：客戶端到達標題畫面，mixin audit 通過；沒有測試伺服器。
+- Forge：沒有啟動測試。
+- 所有載入器都沒有在世界內逐項測試功能（按鍵、船、鍋釜、傳送門、披風等），也沒有測試停用 DataFixerUpper 的模式。
