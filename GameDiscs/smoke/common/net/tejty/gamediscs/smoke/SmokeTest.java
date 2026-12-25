@@ -202,10 +202,11 @@ public final class SmokeTest {
     }
 
     private static void recipes() throws Exception {
+        boolean expected = net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet().stream().anyMatch(id -> id.toString().equals("takelava:strongmetal"));
         onServer(() -> {
             for (String id : new String[]{"battery", "control_pad", "display", "gaming_console", "processor", "redstone_circuit"}) {
                 boolean found = mc().getSingleplayerServer().getRecipeManager().getRecipes().stream().anyMatch(r -> r.id().toString().contains("gamediscs:" + id));
-                if (!found) throw new IllegalStateException("Recipe not loaded: " + id);
+                if (found != expected) throw new IllegalStateException("Recipe " + id + ": " + found + ", takelava: " + expected);
             }
         });
         System.out.println("SMOKE done: recipes");

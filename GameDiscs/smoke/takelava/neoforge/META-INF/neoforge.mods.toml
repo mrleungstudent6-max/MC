@@ -1,0 +1,8 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+
+[[mods]]
+modId = "takelava"
+version = "0.0.0"
+displayName = "takelava test items"

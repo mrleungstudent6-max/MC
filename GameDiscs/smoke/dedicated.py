@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Tests a release jar on a real dedicated server, with a dev client.
 
-dedicated.py <server folder with cmd file> <gradle root> <minecraft> <loader> <port>
+dedicated.py <server folder with cmd file> <gradle root> <minecraft> <loader> <port> [takelava jar]
 The server folder has the installed server, the release jar in mods/ and its start command in the file "cmd".
 """
-import os, re, signal, socket, struct, subprocess, sys, time
+import os, re, shutil, signal, socket, struct, subprocess, sys, time
 
-folder, root, mc, loader, port = sys.argv[1:]
+folder, root, mc, loader, port = sys.argv[1:6]
+takelava = (sys.argv[6:] + [None])[0]
+for mods in (f'{folder}/mods', f'{root}/versions/{mc}/{loader}/run/mods'):
+    os.makedirs(mods, exist_ok=True)
+    if os.path.exists(f'{mods}/takelava.jar'): os.remove(f'{mods}/takelava.jar')
+    if takelava: shutil.copy(takelava, f'{mods}/takelava.jar')
 port = int(port)
+shutil.rmtree(f'{folder}/world', ignore_errors=True)  # old players would still know old recipes
 open(f'{folder}/eula.txt', 'w').write('eula=true\n')
 open(f'{folder}/server.properties', 'w').write(f'''online-mode=false
 white-list=false
@@ -111,16 +117,48 @@ try:
             got = count(f'gamediscs:game_disc_{disc}')
             if got != expected: fail(f'{mob} killed by {killer} dropped {got} discs, expected {expected}')
             rcon('kill @e[tag=victim]')
-    for recipe in ('battery', 'control_pad', 'display', 'gaming_console', 'processor', 'redstone_circuit'):
+    # The recipes only exist with takelava. A crafter makes every item on the real server.
+    g, m, t = 'gamediscs:', 'minecraft:', 'takelava:'
+    R, L, T, C, Q, B = m + 'redstone', m + 'glowstone_dust', m + 'redstone_torch', m + 'comparator', m + 'quartz', m + 'oak_button'
+    N, S, M = t + 'platinum_nugget', t + 'silicon_crystal', t + 'strongmetal'
+    recipes = {
+        'battery': [Q, 0, 0, R, 0, 0, t + 'strong_copper', 0, 0],
+        'control_pad': [B, B, B, B, Q, B, B, B, B],
+        'display': [R, L, R, L, m + 'glass_pane', L, R, L, R],
+        'processor': [N, N, N, N, S, N, N, N, N],
+        'redstone_circuit': [T, R, T, R, C, R, T, R, T],
+        'gaming_console': [M, g + 'display', M, g + 'redstone_circuit', g + 'processor', g + 'redstone_circuit', g + 'battery', g + 'control_pad', g + 'battery'],
+    }
+    old = {'gaming_console': {M: m + 'iron_ingot'}, 'battery': {t + 'strong_copper': m + 'copper_ingot'}, 'processor': {N: C, S: C}}
+
+    def crafts(result, items):
+        rcon('kill @e[type=item]')
+        slots = ','.join(f'{{Slot:{i}b,id:"{item}",count:1}}' for i, item in enumerate(items) if item)
+        rcon(f'execute at {p} run setblock ~3 ~2 ~ crafter[orientation=up_north]{{Items:[{slots}]}}')
+        rcon(f'execute at {p} run setblock ~3 ~1 ~ redstone_block')
+        time.sleep(0.8)
+        made = 'passed' in rcon(f'execute if entity @e[type=item,nbt={{Item:{{id:"gamediscs:{result}"}}}}]')
+        rcon(f'execute at {p} run setblock ~3 ~1 ~ air')
+        rcon(f'execute at {p} run setblock ~3 ~2 ~ air')
+        return made
+
+    if crafts('stick', [m + 'oak_planks', 0, 0, m + 'oak_planks', 0, 0, 0, 0, 0]) or 'passed' not in rcon('execute if entity @e[type=item,nbt={Item:{id:"minecraft:stick"}}]'):
+        fail('the crafter of the test does not work')
+    for recipe, items in recipes.items():
         rcon(f'recipe take {p} gamediscs:{recipe}')
         answer = rcon(f'recipe give {p} gamediscs:{recipe}')
-        if 'Unlocked' not in answer: fail(f'recipe {recipe}: {answer}')
+        if ('Unlocked' in answer) != bool(takelava): fail(f'recipe {recipe}: {answer}')
+        if takelava and not crafts(recipe, items): fail(f'{recipe} can not be crafted')
+        without = [old.get(recipe, {}).get(i, i) for i in items]
+        if (without != items or not takelava) and crafts(recipe, without): fail(f'{recipe} can be crafted with the old recipe')
+    rcon(f'item replace entity {p} hotbar.0 with gamediscs:gaming_console')
+    if count('gamediscs:gaming_console') != 1: fail('no console by command')
 
     rcon(f'kick {p}')
     wait('end of the client', lambda: 'SMOKE OK' in text(clog), 60)
-    bad = [l for l in text(slog).split('\n') if 'gamediscs' in l and re.search('ERROR|Could not|parse', l)]
+    bad = [l for l in text(slog).split('\n') if 'gamediscs' in l and re.search('ERROR|Could not|[Pp]arse|Failed', l)]
     if bad: fail(bad[0])
-    print(f'{mc} {loader} L3 PASS ({found} discs in 400 chests)')
+    print(f'{mc} {loader} L3 PASS {'with' if takelava else 'without'} takelava ({found} discs in 400 chests)')
 finally:
     for process in (client, server):
         if process and process.poll() is None:

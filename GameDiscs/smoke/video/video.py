@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the introduction video of Game Discs from the recordings of VideoShoot (GAMEDISCS_VIDEO=<folder>, -Psmoke -Pvideo, Fabric 1.21.11).
+"""Cuts the introduction video of Game Discs from the recordings of VideoShoot (GAMEDISCS_VIDEO=<folder>, -Psmoke -Pvideo, Fabric 26.4.1 with takelava in run/mods).
 
   video.py <folder> [film number...]   writes gamediscs-intro.mp4 and overview.png
 
@@ -30,8 +30,8 @@ def icon(name, size): return Image.open(f"{ITEMS}/{name}.png").convert("RGBA").r
 
 def card(file, lines):
     im = Image.new("RGBA", (1920, 1080), (*DARK, 120)); d = ImageDraw.Draw(im)
-    im.alpha_composite(icon("gaming_console", 256), (832, 110))
-    for n, disc in enumerate(DISCS): im.alpha_composite(icon(f"game_disc_{disc}", 96), (960 - 7 * 60 + 12 + n * 120, 385))
+    im.alpha_composite(icon("gaming_console", 256), (832, 60))
+    for n, disc in enumerate(DISCS): im.alpha_composite(icon(f"game_disc_{disc}", 96), (960 - 7 * 60 + 12 + n * 120, 340))
     for y, text, size, color in lines:
         d.text((960, y), text, font=font(size), fill=GOLD if color == "gold" else color, anchor="mm", stroke_width=3 if size > 30 else 2, stroke_fill=DARK)
     im.save(file)

@@ -48,6 +48,16 @@ if (project.hasProperty('smoke')) {
     }
 }
 
+// -Ptakelava builds a test mod with the takelava items of the recipes instead of this mod, see README
+if (project.hasProperty('takelava')) {
+    base.archivesName = "takelava-test-${loader}"
+    sourceSets.main {
+        java.srcDirs = ["$rootDir/smoke/takelava/$loader"]
+        resources.srcDirs = ["$rootDir/smoke/takelava/$loader"]
+        resources.exclude '**/*.java'
+    }
+}
+
 repositories {
     mavenCentral()
 }
@@ -81,5 +91,5 @@ def dist = tasks.register('dist', Copy) {
     into("$rootDir/dist")
     // {Loader}{Minecraft}-{Mod}-{Version}_projectid-{Project ID}.jar
     rename { "${[fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge'][project.name]}${project.parent.name}-GameDiscs-${it.replaceFirst(/^gamediscs-\w+-/, '').replaceFirst(/\+.*/, '')}_projectid-1902585.jar" }
-    doFirst { if (project.hasProperty('smoke')) throw new GradleException('dist must not be built with -Psmoke') }
+    doFirst { if (project.hasProperty('smoke') || project.hasProperty('takelava')) throw new GradleException('dist must not be built with -Psmoke or -Ptakelava') }
 }

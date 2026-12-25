@@ -1,15 +1,18 @@
 TITLE = [(585, "Game Discs", 150, "gold"), (720, "7 retro games on a handheld console, inside Minecraft", 56, "white"),
          (800, "在 Minecraft 裡用掌上遊戲機玩 7 款小遊戲", 44, "white")]
-END = [(560, "Game Discs 0.3.2", 110, "gold"), (680, "Minecraft 1.21.11 · 26.1.2 · 26.2 · 26.3 · 26.4.1", 54, "white"),
-       (755, "Fabric · NeoForge · Forge", 50, "white"), (835, "CurseForge Project ID 1902585", 44, "gold"),
-       (915, "Original mod by Tejty  |  原作者 Tejty", 34, "white"),
-       (965, "Filmed on 1.21.11 Fabric. The games are played by a bot.  |  影片使用 1.21.11 Fabric 版拍攝，遊戲由程式操作", 25, "white"),
-       (1015, "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.", 22, "white")]
+END = [(550, "Game Discs 0.3.3", 100, "gold"), (650, "Minecraft 1.21.11 · 26.1.2 · 26.2 · 26.3 · 26.4.1", 54, "white"),
+       (715, "Fabric · NeoForge · Forge", 50, "white"), (780, "CurseForge Project ID 1902585", 42, "gold"),
+       (850, "Crafting needs the mod LavaStackableFuelHotObsidian (ID 1595380)", 38, "white"),
+       (900, "Without it: Creative mode or commands only  |  沒有安裝就只能用創造模式或指令取得", 32, "gold"),
+       (950, "Original mod by Tejty  |  原作者 Tejty", 28, "white"),
+       (990, "Filmed on 26.4.1 Fabric. The games are played by a bot.  |  影片使用 26.4.1 Fabric 版拍攝，遊戲由程式操作", 23, "white"),
+       (1025, "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.", 20, "white")]
 FILM = [
     ("title", .2, 4.5, "card", TITLE),
-    ("craft", .2, 7.9, "caption", [(0, 6.7, "Craft the Gaming Console from 6 kinds of parts", "用 6 種材料合成遊戲機"),
-                                   (6.7, 9, "Now you need some Game Discs", "接著要找遊戲碟")]),
-    ("chest", .2, 3.0, "caption", [(0, 4, "Find discs in dungeon chests and other loot chests", "在地牢和其他戰利品寶箱找到遊戲碟")]),
+    ("smelt", .2, 2.8, "caption", [(0, 9, "Smelt Quartz Bricks into a Silicon Crystal (16 min 40 s)", "把石英磚燒成矽晶體（需時 16 分 40 秒）")]),
+    ("processor", .2, 4.4, "caption", [(0, 9, "Processor: 1 Silicon Crystal and 8 Platinum Nuggets", "處理器：1 個矽晶體和 8 粒白金粒")]),
+    ("craft", .2, 7.2, "caption", [(0, 9, "Craft the Gaming Console with 2 Strong Metal", "用 2 個強金屬和各種零件合成遊戲機")]),
+    ("chest", .2, 2.7, "caption", [(0, 4, "Find discs in dungeon chests and other loot chests", "在地牢和其他戰利品寶箱找到遊戲碟")]),
     ("skeleton", .4, 5.4, "caption", [(0, 6, "Or let a skeleton kill a bee, slime, frog or rabbit", "或者讓骷髏殺死蜜蜂、史萊姆、青蛙或兔子")]),
     ("menu", .5, 3.4, "sides", ("gaming_console", "7 games", "7 款遊戲", [("Right-click to open", "右鍵打開")], [("Choose: W / S", "選擇：W / S"), ("Start: SPACE or ENTER", "開始：空白鍵或 Enter")])),
     ("flappy_bird", 3.0, 3.8, "sides", ("flappy_bird", "Flappy Bee", "飛翔蜜蜂", [("Fly through the gaps", "穿過水管")], [("Flap: SPACE", "拍翼：空白鍵")])),

@@ -2,6 +2,7 @@ package net.tejty.gamediscs.smoke;
 
 import static net.tejty.gamediscs.smoke.SmokeTest.*;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.File;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -98,12 +99,14 @@ public final class VideoShoot {
         server("fill -1895 100 575 -1880 110 605 air replace bee_nest", "kill @e[type=!player]");
         if (wanted("scout")) scout();
         if (wanted("title")) title();
+        if (wanted("smelt")) smelt();
+        if (wanted("processor")) processor();
         if (wanted("craft")) craft();
         if (wanted("chest")) chest();
         if (wanted("skeleton")) skeleton();
         onClient(() -> {
             mc().options.guiScale().set(5);
-            mc().resizeDisplay();
+            mc().resizeGui();
         });
         server("gamemode creative @a", "effect clear @a");
         for (String scene : ("menu " + ALL_DISCS).split(" ")) if (wanted(scene)) console(scene);
@@ -120,37 +123,86 @@ public final class VideoShoot {
         server("gamemode spectator @a");
         go(-1906, 122, 562, -75, 16);
         Thread.sleep(6000);
-        onClient(() -> mc().options.hideGui = true);
+        onClient(() -> mc().gui.hud.toggle());
         try (Recording r = new Recording("title")) {
             look(-75, 16, -30, 12, 22);
         }
-        onClient(() -> mc().options.hideGui = false);
+        onClient(() -> mc().gui.hud.toggle());
         server("gamemode creative @a");
+    }
+
+    /** The end of the long smelting in a furnace of takelava's Silicon Crystal */
+    private static void smelt() throws Exception {
+        server("gamemode survival @a", "clear @a", "setblock " + X + " " + Y + " " + Z + " furnace[facing=north,lit=true]{Items:[{Slot:0b,id:\"minecraft:quartz_bricks\",count:1},{Slot:1b,id:\"minecraft:coal\",count:8}],"
+                + "cooking_time_spent:19952s,cooking_total_time:20000s,lit_time_remaining:900s,lit_total_time:1600s}");
+        go(X + 0.5, Y, Z - 1.5, 0, 40);
+        try (Recording r = new Recording("smelt")) {
+            Thread.sleep(800);
+            useBlock(X, Y, Z);
+            waitFor("furnace", () -> screen() instanceof AbstractContainerScreen);
+            r.mark("open");
+            waitFor("smelting", () -> mc().player.containerMenu.getSlot(2).getItem().toString().contains("silicon_crystal"));
+            r.mark("done");
+            slot(116, 35, 0.8);
+            Thread.sleep(5500);
+            onClient(() -> mc().player.closeContainer());
+        }
+        server("setblock " + X + " " + Y + " " + Z + " air", "kill @e[type=item]");
+    }
+
+    private static void processor() throws Exception {
+        server("gamemode survival @a", "clear @a", "setblock " + X + " " + Y + " " + Z + " crafting_table",
+                "item replace entity @a hotbar.0 with takelava:silicon_crystal", "item replace entity @a hotbar.1 with takelava:platinum_nugget 8");
+        go(X + 0.5, Y, Z - 1.5, 0, 40);
+        onClient(() -> mc().player.getInventory().setSelectedSlot(8));
+        Thread.sleep(1500);
+        try (Recording r = new Recording("processor")) {
+            Thread.sleep(500);
+            useBlock(X, Y, Z);
+            waitFor("crafting table", () -> screen() instanceof AbstractContainerScreen);
+            Thread.sleep(800);
+            lay(new int[][][]{{{1, 1}}, {{0, 0}, {1, 0}, {2, 0}, {2, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}}}, 0.3);
+            r.mark("result");
+            slot(124, 35, 0.6);
+            Thread.sleep(4500);
+            click(1);
+            slot(8, 142, 0.6);
+            click(1);
+            onClient(() -> mc().player.closeContainer());
+        }
+        onServer(() -> {
+            if (count("processor") != 1) throw new IllegalStateException("The processor was not crafted");
+        });
+        server("setblock " + X + " " + Y + " " + Z + " air", "kill @e[type=item]");
+    }
+
+    /** Lays the hotbar items in the cells (column, row) of the crafting table */
+    private static void lay(int[][][] cells, double seconds) throws Exception {
+        for (int slot = 0; slot < cells.length; slot++) {
+            slot(8 + 18 * slot, 142, 0.55);
+            click(1);
+            for (int[] cell : cells[slot]) {
+                slot(30 + 18 * cell[0], 17 + 18 * cell[1], seconds);
+                click(cells[slot].length > 1 ? 3 : 1);
+            }
+        }
     }
 
     /** The real recipe with real clicks in a crafting table */
     private static void craft() throws Exception {
         server("gamemode survival @a", "clear @a", "setblock " + X + " " + Y + " " + Z + " crafting_table",
-                "item replace entity @a hotbar.0 with iron_ingot 2", "item replace entity @a hotbar.1 with gamediscs:display",
+                "item replace entity @a hotbar.0 with takelava:strongmetal 2", "item replace entity @a hotbar.1 with gamediscs:display",
                 "item replace entity @a hotbar.2 with gamediscs:redstone_circuit 2", "item replace entity @a hotbar.3 with gamediscs:processor",
                 "item replace entity @a hotbar.4 with gamediscs:battery 2", "item replace entity @a hotbar.5 with gamediscs:control_pad");
         go(X + 0.5, Y, Z - 1.5, 0, 40);
         onClient(() -> mc().player.getInventory().setSelectedSlot(8));
         Thread.sleep(1500);
-        int[][][] cells = {{{0, 0}, {2, 0}}, {{1, 0}}, {{0, 1}, {2, 1}}, {{1, 1}}, {{0, 2}, {2, 2}}, {{1, 2}}};
         try (Recording r = new Recording("craft")) {
             Thread.sleep(1500);
             useBlock(X, Y, Z);
             waitFor("crafting table", () -> screen() instanceof AbstractContainerScreen);
             Thread.sleep(1200);
-            for (int slot = 0; slot < cells.length; slot++) {
-                slot(8 + 18 * slot, 142, 0.55);
-                click(1);
-                for (int[] cell : cells[slot]) {
-                    slot(30 + 18 * cell[0], 17 + 18 * cell[1], 0.45);
-                    click(cells[slot].length > 1 ? 3 : 1);
-                }
-            }
+            lay(new int[][][]{{{0, 0}, {2, 0}}, {{1, 0}}, {{0, 1}, {2, 1}}, {{1, 1}}, {{0, 2}, {2, 2}}, {{1, 2}}}, 0.45);
             r.mark("result");
             slot(124, 35, 0.8);
             Thread.sleep(3500);
@@ -325,7 +377,14 @@ public final class VideoShoot {
 
     /** Must be called on the client thread */
     static void key(int key, boolean down) {
-        KeyEvent event = new KeyEvent(key, 0, 0);
+        KeyEvent event = new KeyEvent(switch (key) { // The bots use the old key codes
+            case 87 -> InputConstants.KEY_W;
+            case 83 -> InputConstants.KEY_S;
+            case 65 -> InputConstants.KEY_A;
+            case 68 -> InputConstants.KEY_D;
+            case 32 -> InputConstants.KEY_SPACE;
+            default -> InputConstants.KEY_RETURN;
+        }, 0, 0, false);
         if (screen() == null) return;
         if (down) screen().keyPressed(event);
         else screen().keyReleased(event);

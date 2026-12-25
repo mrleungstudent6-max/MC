@@ -20,5 +20,8 @@
     "java": ">=${java}",
     "minecraft": "${fabric_range}",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "takelava": "*"
   }
 }
