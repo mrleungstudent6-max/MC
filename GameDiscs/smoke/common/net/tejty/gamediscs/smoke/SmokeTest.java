@@ -126,14 +126,14 @@ public final class SmokeTest {
 
     private static void loot(ServerPlayer player) throws Exception {
         onServer(() -> {
-            int discs = 0;
-            for (int i = 0; i < 60; i++) {
+            int discs = 0; // The chance is 30%, so about 120
+            for (int i = 0; i < 400; i++) {
                 command("clear @a"); // A full inventory would drop the discs
                 command("loot give @a loot minecraft:chests/simple_dungeon");
                 discs += count("game_disc");
             }
-            System.out.println("SMOKE discs in 60 chests: " + discs);
-            if (discs == 0 || discs > 40) throw new IllegalStateException(discs + " discs in 60 chests");
+            System.out.println("SMOKE discs in 400 chests: " + discs);
+            if (discs < 85 || discs > 155) throw new IllegalStateException(discs + " discs in 400 chests");
             command("summon minecraft:skeleton ~ ~5 ~ {NoAI:1b,Tags:[\"gd\"]}");
         });
         String[][] mobs = {{"bee", "flappy_bird"}, {"slime", "slime"}, {"frog", "froggie"}, {"rabbit", "rabbit"}};

@@ -29,11 +29,6 @@ public class ItemModifier extends LootModifier {
 
     @Override
     protected @NotNull ObjectArrayList<ItemStack> doApply(@NotNull ObjectArrayList<ItemStack> generatedLoot, @NotNull LootContext context) {
-        for (LootItemCondition condition : this.conditions) {
-            if(!condition.test(context)) {
-                return generatedLoot;
-            }
-        }
         generatedLoot.add(new ItemStack(this.item));
         return generatedLoot;
     }

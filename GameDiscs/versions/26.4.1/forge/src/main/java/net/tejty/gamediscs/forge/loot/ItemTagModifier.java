@@ -9,9 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.entries.TagEntry;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
@@ -32,13 +30,8 @@ public class ItemTagModifier extends LootModifier {
 
     @Override
     protected @NotNull ObjectArrayList<ItemStack> doApply(LootTable table, ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        for (LootItemCondition condition : this.conditions) {
-            if (!condition.test(context)) {
-                return generatedLoot;
-            }
-        }
-        LootTable lootTable = LootTable.lootTable().withPool(LootPool.lootPool().add(TagEntry.expandTag(context.getResolver().lookupOrThrow(Registries.ITEM).getOrThrow(tag)))).build();
-        lootTable.getRandomItems(context, generatedLoot::add);
+        // One random item of the tag. A nested loot table could trigger the modifiers again.
+        BuiltInRegistries.ITEM.getRandomElementOf(tag, context.getRandom()).ifPresent(item -> generatedLoot.add(new ItemStack(item)));
         return generatedLoot;
     }
 
