@@ -18,3 +18,12 @@ Fabric（`fabric-legacy`）同 Forge（`forge-legacy`），兩個 loader 用同�
 - MC-2025 只會還原 0.001 格以內嘅誤差，避免改過位置嘅實體用返舊碰撞箱。
 - 自訂圖示支援任何尺寸（自動縮放）；冇填路徑就保留遊戲圖示。macOS 唔支援視窗圖示。
 - 旁白鍵預設冇綁定，Ctrl+B 照用；綁定之後就由新鍵取代。
+
+## 已測試
+- 兩個 loader 都編譯成功。
+- Forge 43.5.2 客戶端：啟動到主選單，mixin audit PASSED。
+
+## 未測試
+- Fabric 客戶端、兩個 loader 嘅伺服器：未啟動過，所以 Fabric 嘅 mixin 未驗證。
+- 正式 jar（reobf／refmap）未驗證；上面嘅測試係開發環境。
+- 冇入過世界，所以各項功能（按鍵、船、水鍋、重複 UUID、世界版本檢查等）嘅實際效果未驗證。
