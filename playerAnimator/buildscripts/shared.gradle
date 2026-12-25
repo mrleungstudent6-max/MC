@@ -85,5 +85,7 @@ tasks.withType(Jar).configureEach {
 def dist = tasks.register('dist', Copy) {
     from(tasks.named(tasks.names.contains('remapJar') ? 'remapJar' : 'jar'))
     into("$rootDir/dist")
+    def loaderName = [fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge'][loader]
+    rename { "${loaderName}${mc}-PlayerAnimator-${rootProject.mod_version}_projectid-${rootProject.project_id}.jar" }
     doFirst { if (project.hasProperty('smoke')) throw new GradleException('dist must not be built with -Psmoke') }
 }

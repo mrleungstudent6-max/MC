@@ -17,7 +17,7 @@
 
 上面係 build 同測試用嘅 loader 版本。Fabric 版需要 Fabric API。
 
-砌好嘅 jar 喺 `dist/`，檔名係 `player-animation-lib-<loader>-2.0.5+<minecraft>.jar`。放入 `mods/` 就得，揀返啱 loader 同遊戲版本嗰個。
+砌好嘅 jar 喺 `dist/`，檔名係 `<Loader><minecraft>-PlayerAnimator-2.0.5_projectid-1903132.jar`。放入 `mods/` 就得，揀返啱 loader 同遊戲版本嗰個。
 
 呢個主要係畀其他 mod 用嘅 library，平時唔會自己播動畫。想即刻試效果，可以用下面嘅示範動畫。
 
@@ -98,7 +98,8 @@
 
 - 18 個組合全部 compile 到，上面嘅自動測試全部通過，截圖喺版本之間一致
 - coreLib unit test 通過
+- **L3：18 個 release jar 全部 PASS**。用官方 installer 裝 dedicated server 同 client，兩邊都放同一個 release jar，client 連入 server，打指令播晒 7 個動畫（加 `mirror`、`slow`、`stop`）、死後重生再播、第一人稱，最後正常閂 server
+- 已知：Forge 1.21.11 開 client 時 log 會有一句 `pack metadata` ERROR（`supported_formats`），唔影響功能
 - Fabric 1.21.4、1.21.11 嘅 release jar（remap 後）喺正式環境入到世界，打指令播到示範動畫。26.x 冇混淆，唔使 remap
-- Forge 1.21.4 嘅 release jar ，正式 Forge 認得到個 mod，亦載入到入面嘅 MixinExtras（server 去到 EULA 就停，冇再行落去）
 
-未測試：同其他 mod（Better Combat、Emotecraft、shader 等）一齊用、多人連線、dedicated server 完整啟動，同埋除咗上面講嗰幾個之外嘅 release jar（得 dev 環境測試）。
+未測試：同其他 mod（Better Combat、Emotecraft、shader 等）一齊用、兩個或以上玩家同時連線、淨係一邊有裝 mod。
