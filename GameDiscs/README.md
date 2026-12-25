@@ -64,7 +64,7 @@
 ### 測試結果（2026-12-25）
 
 - 15 個組合嘅自動測試全部通過（dev 環境）
-- 26.4.1 三個 loader 嘅 dedicated server 啟動到
+- 15 個組合都通過 dedicated server 測試（`smoke/dedicated.py`）：server 行正式 release jar，dev client 連入去玩晒 7 隻遊戲，再喺 server 端核對最高分、副手、重連後存檔、寶箱、怪物掉落同合成表
 - Fabric 1.21.11 嘅 release jar（remap 後）喺正式環境載入到
 
-未測試：真人喺多人伺服器玩、同其他 mod 一齊用、其他 release jar 喺正式 launcher 行、其他版本嘅 dedicated server。
+未測試：真人喺多人伺服器玩、同其他 mod 一齊用、其他 release jar 喺正式 launcher（client 端）行。
