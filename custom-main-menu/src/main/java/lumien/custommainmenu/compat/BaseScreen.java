@@ -1,12 +1,13 @@
 package lumien.custommainmenu.compat;
 
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.Screen;
 //#if mc >= 12001
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#else
 import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
-//#if mc >= 12111
+//#if mc >= 12109
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //#endif
@@ -38,7 +39,7 @@ public abstract class BaseScreen extends Screen {
 		return false;
 	}
 
-	protected void addButton(BaseButton button) {
+	protected void addButton(AbstractButton button) {
 		//#if mc >= 11802
 		addRenderableWidget(button);
 		//#else
@@ -115,7 +116,7 @@ public abstract class BaseScreen extends Screen {
 	}
 	//#endif
 
-	//#if mc >= 12111
+	//#if mc >= 12109
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		return super.mouseClicked(event, doubleClick) || event.button() == Compat.LEFT_BUTTON && clicked(event.x(), event.y());

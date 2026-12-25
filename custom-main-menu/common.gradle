@@ -83,7 +83,7 @@ sourceSets.main {
 }
 
 def values = [version: project.version, minecraft_version: mc, java_version: props.java,
-	forge_major: (props.forge ?: '').tokenize('.')[0], neoforge_version: (props.neoforge ?: '').tokenize('.').take(2).join('.'),
+	forge_major: (props.forge ?: '0').tokenize('.')[0], neoforge_version: (props.neoforge ?: '').tokenize('.').take(2).join('.'),
 	fabric_api_id: number < 12000 ? 'fabric' : 'fabric-api']
 processResources {
 	inputs.properties values
@@ -97,7 +97,7 @@ processResources {
 	filesMatching('custommainmenu.mixins.json') {
 		// Mixin in some Forge versions does not know the newest Java levels
 		filter { it.replace('JAVA_8', "JAVA_${Math.min(props.java as int, 21)}") }
-		if (number < 12111) filter { it.contains('GuiGraphicsAccessor') ? '' : it }
+		if (number < 12106) filter { it.contains('GuiGraphicsAccessor') ? '' : it }
 		if (loader == 'forge' && number < 12100) filter { it.contains('"package"') ? it + '\n  "refmap": "custommainmenu.refmap.json",' : it }
 	}
 	filesMatching('pack.mcmeta') {

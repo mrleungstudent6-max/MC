@@ -6,7 +6,7 @@ import net.minecraft.resources.Identifier;
 //#if mc >= 12001
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
-//#if mc >= 12111
+//#if mc >= 12106
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import lumien.custommainmenu.mixin.GuiGraphicsAccessor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -22,11 +22,14 @@ import com.mojang.blaze3d.vertex.Tesselator;
 //#if mc < 11903
 import com.mojang.math.Vector3f;
 //#endif
-//#if mc >= 11802 && mc < 12111
+//#if mc >= 11802 && mc < 12106
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
 //#endif
-//#if mc >= 12101 && mc < 12111
+//#if mc >= 12102 && mc < 12106
+import net.minecraft.client.renderer.RenderType;
+//#endif
+//#if mc == 12101
 import com.mojang.blaze3d.vertex.BufferUploader;
 //#endif
 //#if mc >= 260401
@@ -43,7 +46,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-//#elif mc >= 12111
+//#elif mc >= 12106
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -71,13 +74,22 @@ public final class Gfx {
 
 	public void quads(Identifier texture, Quads quads) {
 		if (quads.count() == 0) return;
-		//#if mc >= 12111
+		//#if mc >= 12106
 		((GuiGraphicsAccessor) graphics).custommainmenu$renderState()
 		//#if mc >= 260000
 				.addGuiElement(new QuadsState(texture, quads, new Matrix3x2f(graphics.pose())));
 		//#else
 				.submitGuiElement(new QuadsState(texture, quads, new Matrix3x2f(graphics.pose())));
 		//#endif
+		//#elif mc >= 12102
+		graphics.flush(); // text drawn before must stay below
+		org.joml.Matrix4f pose = graphics.pose().last().pose();
+		graphics.drawSpecial(source -> {
+			com.mojang.blaze3d.vertex.VertexConsumer buffer = source.getBuffer(RenderType.guiTextured(texture));
+			for (int i = 0; i < quads.count(); i++) {
+				buffer.addVertex(pose, quads.x(i), quads.y(i), 0).setUv(quads.u(i), quads.v(i)).setColor(quads.color(i));
+			}
+		});
 		//#else
 		//#if mc >= 12001
 		graphics.flush(); // text drawn before must stay below
@@ -162,7 +174,7 @@ public final class Gfx {
 	}
 
 	public void push() {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		graphics.pose().pushMatrix();
 		//#elif mc >= 12001
 		graphics.pose().pushPose();
@@ -172,7 +184,7 @@ public final class Gfx {
 	}
 
 	public void pop() {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		graphics.pose().popMatrix();
 		//#elif mc >= 12001
 		graphics.pose().popPose();
@@ -182,7 +194,7 @@ public final class Gfx {
 	}
 
 	public void translate(float x, float y) {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		graphics.pose().translate(x, y);
 		//#elif mc >= 12001
 		graphics.pose().translate(x, y, 0);
@@ -192,7 +204,7 @@ public final class Gfx {
 	}
 
 	public void scale(float factor) {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		graphics.pose().scale(factor, factor);
 		//#elif mc >= 12001
 		graphics.pose().scale(factor, factor, 1);
@@ -202,7 +214,7 @@ public final class Gfx {
 	}
 
 	public void rotate(float degrees) {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		graphics.pose().rotate((float) Math.toRadians(degrees));
 		//#elif mc >= 12001
 		graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(degrees));
@@ -213,7 +225,7 @@ public final class Gfx {
 
 	/** Moves what follows (until {@link #pop}) in front of everything drawn before; newer versions do that by themselves. */
 	public void toFront() {
-		//#if mc < 12111
+		//#if mc < 12106
 		//#if mc >= 12001
 		graphics.pose().translate(0, 0, 400);
 		//#else
@@ -265,8 +277,10 @@ public final class Gfx {
 	private void sprite(Identifier sprite, int x, int y, int width, int height) {
 		//#if mc >= 260401
 		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height);
-		//#elif mc >= 12111
+		//#elif mc >= 12106
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+		//#elif mc >= 12102
+		graphics.blitSprite(RenderType::guiTextured, sprite, x, y, width, height);
 		//#else
 		RenderSystem.enableBlend();
 		graphics.blitSprite(sprite, x, y, width, height);
@@ -274,7 +288,7 @@ public final class Gfx {
 	}
 	//#endif
 
-	//#if mc >= 12111
+	//#if mc >= 12106
 	private static final class QuadsState implements GuiElementRenderState {
 		private final TextureSetup texture;
 		private final Quads quads;
@@ -287,7 +301,11 @@ public final class Gfx {
 			this.texture = TextureSetup.singleTexture(handle.textureView(), handle.sampler());
 			//#else
 			AbstractTexture handle = Minecraft.getInstance().getTextureManager().getTexture(id);
+			//#if mc >= 12111
 			this.texture = TextureSetup.singleTexture(handle.getTextureView(), handle.getSampler());
+			//#else
+			this.texture = TextureSetup.singleTexture(handle.getTextureView());
+			//#endif
 			//#endif
 			this.quads = quads;
 			this.pose = pose;
@@ -303,9 +321,18 @@ public final class Gfx {
 		}
 
 		@Override
+		//#if mc >= 12109
 		public void buildVertices(VertexConsumer buffer) {
+		//#else
+		public void buildVertices(VertexConsumer buffer, float z) {
+		//#endif
 			for (int i = 0; i < quads.count(); i++) {
-				buffer.addVertexWith2DPose(pose, quads.x(i), quads.y(i)).setUv(quads.u(i), quads.v(i)).setColor(quads.color(i));
+				//#if mc >= 12109
+				buffer.addVertexWith2DPose(pose, quads.x(i), quads.y(i))
+				//#else
+				buffer.addVertexWith2DPose(pose, quads.x(i), quads.y(i), z)
+				//#endif
+						.setUv(quads.u(i), quads.v(i)).setColor(quads.color(i));
 			}
 		}
 

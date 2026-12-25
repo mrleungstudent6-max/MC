@@ -26,7 +26,8 @@ public enum Options {
 	TOOLTIPS,
 	SOUNDS,
 	WEB_CONTENT,
-	RELOAD_HOTKEY;
+	RELOAD_HOTKEY,
+	TMCRASHES_BUTTON;
 
 	private boolean value = true;
 

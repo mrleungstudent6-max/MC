@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 /** Switches for the whole mod and each part of the menus. */
 public final class ConfigScreen extends BaseScreen {
 	private static final int TOP = 30;
-	private static final int ROW = 23;
+	private static final int ROW = 21;
 	private static final int GAP = 6;
 	private static final int MAX_BUTTON_WIDTH = 180;
 

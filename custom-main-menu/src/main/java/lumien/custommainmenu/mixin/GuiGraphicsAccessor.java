@@ -1,4 +1,4 @@
-//#if mc >= 12111
+//#if mc >= 12106
 package lumien.custommainmenu.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;

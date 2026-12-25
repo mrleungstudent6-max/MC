@@ -27,6 +27,8 @@
   "custommainmenu.option.web_content.tooltip": "從網際網路載入圖片及文字（web:）",
   "custommainmenu.option.reload_hotkey": "Ctrl+R 重新載入",
   "custommainmenu.option.reload_hotkey.tooltip": "在選單按 Ctrl+R 重新載入選單檔案，\n加按 Shift 會一併重新載入資源包",
+  "custommainmenu.option.tmcrashes_button": "TmCrashes 按鈕",
+  "custommainmenu.option.tmcrashes_button.tooltip": "已安裝 TmCrashes 時，在選單顯示它的按鈕",
   "custommainmenu.config.title": "自訂主選單設定",
   "custommainmenu.config.reload": "重新載入選單",
   "custommainmenu.config.folder": "選單資料夾",

@@ -73,7 +73,11 @@ import net.minecraft.network.chat.TextComponent;
 
 /** Everything whose name or signature depends on the Minecraft version and that is not drawing. */
 public final class Compat {
+	//#if mc >= 260300
+	public static final int LEFT_BUTTON = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+	//#else
 	public static final int LEFT_BUTTON = 0;
+	//#endif
 	private static int textureCounter;
 
 	private Compat() {}
@@ -87,7 +91,7 @@ public final class Compat {
 	}
 
 	public static String minecraftVersion() {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		return SharedConstants.getCurrentVersion().name();
 		//#else
 		return SharedConstants.getCurrentVersion().getName();
@@ -114,7 +118,7 @@ public final class Compat {
 	}
 
 	public static boolean isShiftDown() {
-		//#if mc >= 12111
+		//#if mc >= 12109
 		return Minecraft.getInstance().hasShiftDown();
 		//#else
 		return Screen.hasShiftDown();
@@ -138,7 +142,7 @@ public final class Compat {
 	}
 
 	public static void press(AbstractButton button) {
-		//#if mc >= 12111
+		//#if mc >= 12109
 		//#if mc >= 260401
 		button.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0, false));
 		//#else
@@ -168,7 +172,7 @@ public final class Compat {
 				return new TextureContents(NativeImage.read(png), null);
 			}
 		});
-		//#elif mc >= 12111
+		//#elif mc >= 12105
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> name, NativeImage.read(new ByteArrayInputStream(png))));
 		//#else
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(NativeImage.read(new ByteArrayInputStream(png))));
@@ -259,7 +263,7 @@ public final class Compat {
 				setScreen(new SelectWorldScreen(parent));
 				break;
 			case "singleplayer.createworld":
-				//#if mc >= 12111
+				//#if mc >= 12109
 				CreateWorldScreen.openFresh(minecraft, () -> setScreen(parent));
 				//#elif mc >= 11900
 				CreateWorldScreen.openFresh(minecraft, parent);

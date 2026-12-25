@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 //#if mc >= 11802
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 //#endif
-//#if mc >= 12111
+//#if mc >= 12109
 import net.minecraft.client.input.InputWithModifiers;
 //#endif
 
@@ -57,7 +57,7 @@ public abstract class BaseButton extends AbstractButton {
 		else super.playDownSound(sounds);
 	}
 
-	//#if mc >= 12111
+	//#if mc >= 12109
 	@Override
 	public void onPress(InputWithModifiers input) {
 		press();

@@ -19,6 +19,8 @@ import net.minecraft.resources.Identifier;
 
 /** A menu described by a json file. */
 public final class MenuScreen extends BaseScreen {
+	/** Text of the button that TmCrashes adds to the normal title screen. */
+	private static final String TMCRASHES = "TmCrashes";
 	private static final int BLACK = 0xFF000000;
 
 	private final String name;
@@ -38,13 +40,15 @@ public final class MenuScreen extends BaseScreen {
 		labels.clear();
 		buttons.clear();
 		TitleScreen title = null;
+		boolean tmCrashes = name.equals(MenuConfigs.MAIN) && Options.TMCRASHES_BUTTON.get();
 		for (MenuConfig.Button button : config.buttons) {
 			AbstractButton wrapped = null;
 			if (button.wrapped != null) {
-				if (title == null) {
-					title = new TitleScreen();
-					Compat.initScreen(title, width, height);
+				if (button.wrapped.equals(TMCRASHES)) {
+					if (!Options.TMCRASHES_BUTTON.get()) continue;
+					tmCrashes = false; // the menu file places it
 				}
+				if (title == null) title = createTitle();
 				wrapped = findButton(title, button.wrapped);
 				if (wrapped == null) {
 					CustomMainMenu.LOG.debug("The title screen has no button {}", button.wrapped);
@@ -55,8 +59,18 @@ public final class MenuScreen extends BaseScreen {
 			buttons.add(widget);
 			addButton(widget);
 		}
+		if (tmCrashes) {
+			AbstractButton button = findButton(title != null ? title : createTitle(), TMCRASHES);
+			if (button != null) addButton(button);
+		}
 		for (MenuConfig.Label label : config.labels) labels.add(new MenuLabel(this, label, label.x(width), label.y(height)));
 		if (Options.CONFIG_BUTTON.get()) addButton(new ConfigButton(this, width));
+	}
+
+	private TitleScreen createTitle() {
+		TitleScreen title = new TitleScreen();
+		Compat.initScreen(title, width, height);
+		return title;
 	}
 
 	/** Finds a button of the normal title screen, including those of other mods, by its text or 1.12 id. */
