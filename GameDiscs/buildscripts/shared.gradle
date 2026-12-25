@@ -27,8 +27,6 @@ sourceSets.main {
     java.exclude isOverridden('java')
     resources.srcDirs = (versionDirs + sharedDirs).collect { "$it/src/main/resources" }
     resources.exclude isOverridden('resources')
-    // Shared resources that this Minecraft version must not have
-    if (project.findProperty('exclude_resources')) resources.exclude project.exclude_resources.split(',')
 }
 
 // The smoke test mod, see README. It is only on the classpath with -Psmoke and never part of the release jar.

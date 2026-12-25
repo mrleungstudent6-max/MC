@@ -126,12 +126,14 @@ public final class SmokeTest {
 
     private static void loot(ServerPlayer player) throws Exception {
         onServer(() -> {
-            command("clear @a");
-            for (int i = 0; i < 60; i++) command("loot give @a loot minecraft:chests/simple_dungeon");
-        });
-        onServer(() -> {
-            if (count("game_disc") == 0) throw new IllegalStateException("No disc in 60 chests");
-            System.out.println("SMOKE discs in 60 chests: " + count("game_disc"));
+            int discs = 0;
+            for (int i = 0; i < 60; i++) {
+                command("clear @a"); // A full inventory would drop the discs
+                command("loot give @a loot minecraft:chests/simple_dungeon");
+                discs += count("game_disc");
+            }
+            System.out.println("SMOKE discs in 60 chests: " + discs);
+            if (discs == 0 || discs > 40) throw new IllegalStateException(discs + " discs in 60 chests");
             command("summon minecraft:skeleton ~ ~5 ~ {NoAI:1b,Tags:[\"gd\"]}");
         });
         String[][] mobs = {{"bee", "flappy_bird"}, {"slime", "slime"}, {"frog", "froggie"}, {"rabbit", "rabbit"}};
@@ -162,7 +164,6 @@ public final class SmokeTest {
         System.out.println("SMOKE done: recipes");
     }
 
-    /** Also looks at item entities, a full inventory drops them */
     private static int count(String name) {
         var server = mc().getSingleplayerServer();
         var player = server.getPlayerList().getPlayers().get(0);

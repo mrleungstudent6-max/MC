@@ -15,8 +15,8 @@
 | 1.21.11 | 只 build 到 | 只 build 到 | 只 build 到 | 21 |
 | 26.1.2 | ✔ 測試通過 | 只 build 到 | 未完成 | 25 |
 | 26.2 | ✔ 測試通過 | 只 build 到 | 只 build 到 | 25 |
-| 26.3 | 只 build 到 | 只 build 到 | 只 build 到 | 25 |
-| 26.4.1 | 只 build 到 | 只 build 到 | 只 build 到 | 25 |
+| 26.3 | ✔ 測試通過，jar 重新砌緊 | 測試緊，jar 重新砌緊 | 測試緊，jar 重新砌緊 | 25 |
+| 26.4.1 | ✔ 測試通過 | 只 build 到 | 只 build 到 | 25 |
 
 「只 build 到」即係 compile 成功、有 jar，但未喺遊戲入面試過。Jar 喺 `dist/`，Fabric 版需要 Fabric API。
 

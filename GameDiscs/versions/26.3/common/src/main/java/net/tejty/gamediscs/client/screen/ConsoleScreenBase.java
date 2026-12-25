@@ -1,5 +1,6 @@
 package net.tejty.gamediscs.client.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -36,13 +37,30 @@ public abstract class ConsoleScreenBase extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        boolean handled = consoleKeyPressed(event.key());
+        boolean handled = consoleKeyPressed(consoleKey(event));
         return super.keyPressed(event) || handled;
     }
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        boolean handled = consoleKeyReleased(event.key());
+        boolean handled = consoleKeyReleased(consoleKey(event));
         return super.keyReleased(event) || handled;
+    }
+
+    /**
+     * This Minecraft version uses SDL key codes, the console screen uses the GLFW ones of the older versions
+     */
+    private static int consoleKey(KeyEvent event) {
+        return switch (event.key()) {
+            case InputConstants.KEY_W -> 87;
+            case InputConstants.KEY_A -> 65;
+            case InputConstants.KEY_S -> 83;
+            case InputConstants.KEY_D -> 68;
+            case InputConstants.KEY_Q -> 81;
+            case InputConstants.KEY_R -> 82;
+            case InputConstants.KEY_SPACE -> 32;
+            case InputConstants.KEY_RETURN -> 257;
+            default -> -1;
+        };
     }
 }
