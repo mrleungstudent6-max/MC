@@ -82,7 +82,7 @@ python3 smoke/dedicated.py <server 資料夾> . 26.4.1 fabric 25600 <takelava ja
 
 ### 介紹影片
 
-`smoke/video/` 用 Fabric 26.4.1 自動拍攝同剪接 約 64 秒介紹影片，遊戲由程式撳掣玩。`versions/26.4.1/fabric/run/mods/` 要有真嘅 takelava jar。需要 Xvfb、xdotool、ffmpeg、Pillow 同 Noto Sans CJK：
+`smoke/video/` 用 Fabric 26.4.1 自動拍攝同剪接 約 68 秒介紹影片，遊戲由程式撳掣玩。`versions/26.4.1/fabric/run/mods/` 要有真嘅 takelava jar。需要 Xvfb、xdotool、ffmpeg、Pillow 同 Noto Sans CJK：
 
 ```bash
 GAMEDISCS_VIDEO=/tmp/video xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :26.4.1:fabric:runClient -Pmc=26.4.1 -Ploader=fabric -Psmoke -Pvideo
@@ -90,6 +90,12 @@ GAMEDISCS_VIDEO=/tmp/video xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :26
 
 ```bash
 python3 smoke/video/video.py /tmp/video
+```
+
+英文配音用 Kokoro（合成人聲，Apache 2.0）喺本機生成，需要嘅檔案寫喺 `voice.py` 開頭：
+
+```bash
+python3 smoke/video/voice.py /tmp/video <kokoro 資料夾>
 ```
 
 視窗要係 1920x1080：喺 `run/options.txt` 設定 `overrideWidth` 同 `overrideHeight`。重拍後要按 log 入面嘅時間更新 `video_film.py`。

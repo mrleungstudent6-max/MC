@@ -22,5 +22,5 @@ FILM = [
     ("pong", 2.0, 3.9, "sides", ("pong_no_anim", "Pong", "乒乓", [("First to 10 points wins", "先得 10 分勝出")], [("Move: W / S", "移動：W / S")])),
     ("froggie", 6.0, 4.2, "sides", ("froggie", "Froggie", "青蛙過河", [("Cross the rails and the river", "越過路軌和河流")], [("Jump: W A S D", "跳躍：W A S D")])),
     ("rabbit", 3.0, 5.4, "sides", ("rabbit", "Rabbit", "兔子跑酷", [("Jump over the cacti", "跳過仙人掌"), ("Beat your best score!", "打破最高分！")], [("Jump: SPACE", "跳躍：空白鍵")])),
-    ("title", .4, 5.0, "card", END),
+    ("title", .4, 9.2, "card", END),
 ]

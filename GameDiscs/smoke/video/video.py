@@ -66,7 +66,7 @@ def sides(file, disc, name, zh_name, lines, keys):
 def segment(job):
     n, (clip, start, length, kind, text) = job
     inputs = ["-ss", str(start * SLOW), "-t", str(length * SLOW + 1), "-i", f"{OUT}/{clip}.mkv"]
-    graph = f"[0:v]setpts=(PTS-STARTPTS)/{SLOW},fps=30,tpad=stop_mode=clone:stop_duration=1"
+    graph = f"[0:v]setpts=(PTS-STARTPTS)/{SLOW},fps=30,tpad=stop_mode=clone:stop_duration=6"
     images = []
     if kind == "card":
         card(f"{OUT}/i{n}_1.png", text); images = [(0, 99)]
