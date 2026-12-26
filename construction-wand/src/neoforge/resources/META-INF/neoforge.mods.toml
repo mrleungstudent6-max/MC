@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mixins]]
+config="constructionwand.mixins.json"
+
+[[mods]]
+modId="constructionwand"
+version="${version}"
+displayName="Construction Wand"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/construction-wand"
+${banner_key}="logo.png"
+authors="ThetaDev"
+description='''
+Construction Wands make building easier!
+
+With a Construction Wand you can place multiple blocks (up to 1024) at once, extending your build on the side you are
+facing. If that is not enough: you can upgrade your wand with additional cores, allowing you to place a block
+behind the block you are facing, conjure blocks in mid air or destroy lots of blocks very fast.
+'''
+
+[[dependencies.constructionwand]]
+modId="neoforge"
+type="required"
+versionRange="[${neoforge},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.constructionwand]]
+modId="minecraft"
+type="required"
+versionRange="[${mc}]"
+ordering="NONE"
+side="BOTH"

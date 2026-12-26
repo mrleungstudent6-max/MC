@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "constructionwand",
+  "version": "${version}",
+  "name": "Construction Wand",
+  "description": "Construction Wands make building easier! Place up to 1024 blocks at once, build behind blocks and in mid air or destroy lots of blocks very fast.",
+  "authors": [
+    "ThetaDev"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/construction-wand",
+    "sources": "https://github.com/Theta-Dev/ConstructionWand"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "thetadev.constructionwand.fabric.ConstructionWandFabric"
+    ],
+    "client": [
+      "thetadev.constructionwand.fabric.ConstructionWandFabricClient"
+    ],
+    "modmenu": [
+      "thetadev.constructionwand.fabric.ModMenuIntegration"
+    ],
+    "jei_mod_plugin": [
+      "thetadev.constructionwand.integrations.jei.ConstructionWandJeiPlugin"
+    ]
+  },
+  "mixins": [
+    "constructionwand.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "fabric-api": "*",
+    "minecraft": "${mc}",
+    "java": ">=${java}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

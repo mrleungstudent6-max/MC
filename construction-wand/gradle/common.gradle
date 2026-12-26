@@ -1,0 +1,76 @@
+// Applied by every target: version properties, preprocessing, resources, jar naming.
+def (mcVer, loader) = [project.name.substring(0, project.name.lastIndexOf('-')), project.name.substring(project.name.lastIndexOf('-') + 1)]
+def props = new Properties()
+rootProject.file("versions/${mcVer}.properties").withInputStream { props.load(it) }
+ext.v = props
+ext.loader = loader
+
+group = 'thetadev.constructionwand'
+version = "${mod_version}+${mcVer}-${loader}" + (rootProject.hasProperty('selftest') ? '-selftest' : '')
+base { archivesName = 'constructionwand' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = props.java as int
+    options.compilerArgs << '-Xmaxerrs' << '500'
+}
+
+int num = props.num as int
+// -Pselftest adds src/selftest/java, a test suite that runs inside the game. Never part of release jars.
+boolean selftest = rootProject.hasProperty('selftest')
+ext.selftest = selftest
+ext.quickPlay = rootProject.hasProperty('joinServer') ? ['--quickPlayMultiplayer', "localhost:${20000 + num % 1000 + ['fabric', 'neoforge', 'forge'].indexOf(loader) * 1000}".toString()]
+        : ['--quickPlaySingleplayer', 'wandtest']
+def pre = tasks.register('preprocess', cw.Preprocess) {
+    sources.from(rootProject.file('src/common/java'), rootProject.file("src/${loader}/java"))
+    if (selftest) sources.from(rootProject.file('src/selftest/java'))
+    symbols.set([MC: num, FABRIC: loader == 'fabric' ? 1 : 0, NEOFORGE: loader == 'neoforge' ? 1 : 0, FORGE: loader == 'forge' ? 1 : 0,
+                 JEI: props.containsKey("jei_${loader}".toString()) ? 1 : 0, SELFTEST: selftest ? 1 : 0])
+    // Mojang renamed ResourceLocation in 1.21.11; sources use the new name.
+    replacements.set(num < 12111 ? ['net.minecraft.resources.Identifier': 'net.minecraft.resources.ResourceLocation',
+                                    'Identifier': 'ResourceLocation'] : [:])
+    output = layout.buildDirectory.dir('generated/preprocessed')
+}
+sourceSets.main {
+    java.srcDirs = [pre]
+    resources.srcDirs = [rootProject.file('src/common/resources'), rootProject.file("src/${loader}/resources")]
+    if (num < 12104) resources.srcDir rootProject.file('src/legacy/resources')
+    else resources.srcDir rootProject.file('src/modern/resources')
+}
+def tokens = [version: "${mod_version}".toString(), mc: mcVer, java: props.java,
+              // logoFile shows a warning screen on newer NeoForge versions
+              banner_key: num >= 260100 ? 'bannerFile' : 'logoFile',
+              // Forge's Mixin does not know anything newer
+              mixin_java: loader == 'forge' ? '21' : props.java, fabric_loader: fabric_loader,
+              fabric_api: props.fabric_api, neoforge: props.neoforge, forge_major: props.forge.split('-')[1].split('\\.')[0]]
+tasks.named('processResources') {
+    inputs.properties tokens
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'constructionwand.mixins.json']) { expand tokens }
+    // Condition of the recipe_unlocked trigger, renamed in 26.3
+    inputs.property 'num', num
+    if (num >= 260300) filesMatching('data/*/advancement/**') { filter { it.replace('"recipe": ', '"recipes": ') } }
+    from rootProject.file('LICENSE')
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+if (props.containsKey("jei_${loader}".toString())) {
+    dependencies.add(loader == 'fabric' && mcVer.startsWith('1.') ? 'modCompileOnly' : 'compileOnly',
+            "maven.modrinth:jei:${props["jei_${loader}".toString()]}")
+}
+
+// tools/client_tests.sh runs several clients at once, each on its own virtual display
+if (selftest && rootProject.hasProperty('displayBase')) {
+    int display = (rootProject.displayBase as int) + rootProject.subprojects.toList().indexOf(project)
+    tasks.withType(JavaExec).configureEach {
+        environment 'DISPLAY', ":${display}"
+        environment 'LIBGL_ALWAYS_SOFTWARE', '1'
+        // 26.3+: Xvfb has no sRGB visuals for GLX
+        environment 'SDL_VIDEO_FORCE_EGL', '1'
+    }
+}

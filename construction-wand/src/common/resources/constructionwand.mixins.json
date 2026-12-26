@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "thetadev.constructionwand.mixin",
+  "compatibilityLevel": "JAVA_${mixin_java}",
+  "mixins": [
+    "ItemStackMixin"
+  ],
+  "client": [
+    "LevelRendererMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

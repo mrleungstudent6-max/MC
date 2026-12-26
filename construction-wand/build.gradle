@@ -1,0 +1,13 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version "${mdg_version}" apply false
+    id 'net.minecraftforge.gradle' version "${forgegradle_version}" apply false
+}
+
+// Collects every built jar in one folder.
+tasks.register('dist', Copy) {
+    subprojects.each { p -> from(p.layout.buildDirectory.dir('libs')) { include '*.jar'; exclude '*-dev.jar', '*-sources.jar', '*-selftest.jar' } }
+    into 'dist'
+}
+subprojects { p -> rootProject.tasks.named('dist') { dependsOn "${p.path}:build" } }

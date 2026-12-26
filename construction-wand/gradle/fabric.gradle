@@ -1,0 +1,26 @@
+def unobf = !project.name.startsWith('1.')
+apply plugin: unobf ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+apply from: rootProject.file('gradle/common.gradle')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${v.mc}"
+    if (!unobf) mappings loom.officialMojangMappings()
+    def impl = unobf ? 'implementation' : 'modImplementation'
+    def only = unobf ? 'compileOnly' : 'modCompileOnly'
+    add(impl, "net.fabricmc:fabric-loader:${fabric_loader}")
+    add(impl, "net.fabricmc.fabric-api:fabric-api:${v.fabric_api}")
+    add(only, "maven.modrinth:modmenu:${v.modmenu}") { transitive = false }
+    if (selftest) add(unobf ? 'runtimeOnly' : 'modRuntimeOnly', "maven.modrinth:modmenu:${v.modmenu}") { transitive = false }
+}
+loom.runs.configureEach { runDir = "run-${name}" }
+if (selftest) loom.runs.named('client') { programArgs(*quickPlay) }
+
+// Production like client: remapped jar, no development environment. Run by tools/client_tests.sh with PROD=1.
+if (selftest) {
+    tasks.register('runProdClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        mods.from(configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${v.fabric_api}") { transitive = false }))
+        runDir = layout.projectDirectory.dir('run-client')
+        programArgs.addAll(*quickPlay)
+        useXVFB = false // uses DISPLAY
+    }
+}

@@ -1,0 +1,31 @@
+apply plugin: 'java'
+apply plugin: 'net.minecraftforge.gradle'
+apply from: rootProject.file('gradle/common.gradle')
+
+minecraft {
+    if (v.num as int < 260000) mappings channel: 'official', version: v.mc
+    runs {
+        register('client') {
+            workingDir = layout.projectDirectory.dir('run-client')
+            if (selftest) args(*quickPlay)
+        }
+        register('server') { workingDir = layout.projectDirectory.dir('run-server'); args '--nogui' }
+        configureEach { args '--mixin.config', 'constructionwand.mixins.json' }
+    }
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${v.forge}")
+}
+tasks.named('jar') { manifest.attributes('MixinConfigs': 'constructionwand.mixins.json') }
+// Forge wants the classes and resources of a mod in the same directory for development runs
+sourceSets.main {
+    def dir = layout.buildDirectory.dir('merged')
+    output.resourcesDir = dir
+    java.destinationDirectory = dir
+}

@@ -1,0 +1,16 @@
+apply plugin: 'java-library'
+apply plugin: 'net.neoforged.moddev'
+apply from: rootProject.file('gradle/common.gradle')
+
+neoForge {
+    version = v.neoforge
+    runs {
+        client {
+            client()
+            gameDirectory = layout.projectDirectory.dir('run-client')
+            if (selftest) programArguments.addAll(*quickPlay)
+        }
+        server { server() }
+    }
+    mods { constructionwand { sourceSet sourceSets.main } }
+}
