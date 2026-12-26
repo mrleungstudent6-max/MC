@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "custommainmenu",
+  "version": "${version}",
+  "name": "Custom Main Menu",
+  "description": "Allows you to edit the main menu using json. Port of the mod by lumien.",
+  "authors": ["lumien"],
+  "contact": { "sources": "https://github.com/lumien231/Custom-Main-Menu" },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["lumien.custommainmenu.loader.FabricEntry"],
+    "modmenu": ["lumien.custommainmenu.loader.ModMenuEntry"]
+  },
+  "mixins": ["custommainmenu.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "${fabric_api_id}": "*"
+  },
+  "suggests": { "modmenu": "*" }
+}

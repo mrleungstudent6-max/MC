@@ -1,0 +1,48 @@
+// Forge 1.16.5. Needs an older Gradle, so it has its own wrapper; run it with JDK 17:
+// cd forge-fg6 && ./gradlew build
+plugins {
+	id 'net.minecraftforge.gradle' version '6.0.54'
+}
+ext.mc = '1.16.5'
+ext.loader = 'forge'
+apply from: '../common.gradle'
+
+minecraft {
+	mappings channel: 'official', version: mc
+	runs {
+		client {
+			workingDirectory file("run/$mc")
+			args '-mixin.config=custommainmenu.mixins.json'
+			mods { custommainmenu { source sourceSets.main } }
+		}
+	}
+}
+
+dependencies {
+	minecraft "net.minecraftforge:forge:$mc-${props.forge}"
+	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// Lets @Inject, @Shadow etc. find their targets under the SRG names used outside the dev environment
+def refmap = layout.buildDirectory.file('mixin/custommainmenu.refmap.json').get().asFile
+def shadows = layout.buildDirectory.file('mixin/shadows.tsrg').get().asFile
+afterEvaluate {
+	compileJava {
+		dependsOn 'createMcpToSrg'
+		def names = createMcpToSrg.output.get().asFile
+		inputs.file names
+		outputs.files refmap, shadows
+		options.compilerArgs += ["-AreobfTsrgFile=$names", "-AoutTsrgFile=$shadows", "-AoutRefMapFile=$refmap", '-AmappingTypes=tsrg', '-AdefaultObfuscationEnv=searge']
+	}
+	reobfJar {
+		dependsOn compileJava
+		extraMappings.from shadows
+	}
+}
+
+jar {
+	from refmap
+	dependsOn compileJava
+	manifest.attributes 'MixinConfigs': 'custommainmenu.mixins.json'
+	finalizedBy 'reobfJar'
+}

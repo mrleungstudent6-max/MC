@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "lumien.custommainmenu.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "GuiGraphicsAccessor",
+    "SetScreenMixin",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

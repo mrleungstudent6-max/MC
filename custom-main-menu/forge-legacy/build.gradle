@@ -1,0 +1,22 @@
+// Forge 1.18.2 - 1.20.1: ./gradlew -p forge-legacy build -Pmc=1.20.1
+plugins {
+	id 'net.neoforged.moddev.legacyforge' version '2.0.151'
+}
+ext.mc = findProperty('mc') ?: '1.20.1'
+ext.loader = 'forge'
+apply from: '../common.gradle'
+
+legacyForge {
+	version = "$mc-${props.forge}"
+	mods { custommainmenu { sourceSet sourceSets.main } }
+	runs { client { client(); gameDirectory = file("run/$mc") } }
+}
+
+mixin {
+	add sourceSets.main, 'custommainmenu.refmap.json'
+	config 'custommainmenu.mixins.json'
+}
+
+dependencies { annotationProcessor 'org.spongepowered:mixin:0.8.5:processor' }
+
+jar { manifest.attributes 'MixinConfigs': 'custommainmenu.mixins.json' }
