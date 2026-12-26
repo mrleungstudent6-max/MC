@@ -4,8 +4,8 @@
 
 | Jar | Loader | 結果 |
 |---|---|---|
-| `bmcpalegardenpatcher-fabric-1.20.1-0.3.0.jar` | Fabric Loader 0.20.1（無 Fabric API） | 去到 Done，通過 |
-| `bmcpalegardenpatcher-neoforge-1.20.1-0.3.0.jar` | NeoForge 47.1.106 | 去到 Done，通過 |
+| `bmcpalegardenpatcher-fabric-1.20.1-0.3.0_projectid-1902564.jar` | Fabric Loader 0.20.1（無 Fabric API） | 去到 Done，通過 |
+| `bmcpalegardenpatcher-neoforge-1.20.1-0.3.0_projectid-1902564.jar` | NeoForge 47.1.106 | 去到 Done，通過 |
 
 用一個假的 `biomeswevegone` 2.5.0 probe mod，經 reflection 呼叫 `ResourceLocation(String)`（parse）
 和 `tryParse`，兩條路徑結果相同：

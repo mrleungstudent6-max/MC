@@ -4,8 +4,8 @@
 
 | Jar | Loader | SHA-256 |
 |---|---|---|
-| `bmcpalegardenpatcher-fabric-1.21.1-0.3.0.jar` | Fabric Loader 0.20.1 | `9739d9f19cd91ef541ea36f295d7b13e91b7ccb76482830d213f79901129d4b0` |
-| `bmcpalegardenpatcher-forge-1.21.1-0.3.0.jar` | Forge 52.1.22 | `40de8460f2ae755c586037362be08e046bb2711f4a9af0c348437facd421a36f` |
+| `bmcpalegardenpatcher-fabric-1.21.1-0.3.0_projectid-1902564.jar` | Fabric Loader 0.20.1 | `9739d9f19cd91ef541ea36f295d7b13e91b7ccb76482830d213f79901129d4b0` |
+| `bmcpalegardenpatcher-forge-1.21.1-0.3.0_projectid-1902564.jar` | Forge 52.1.22 | `40de8460f2ae755c586037362be08e046bb2711f4a9af0c348437facd421a36f` |
 
 NeoForge 1.21.1 請用 upstream 版本。
 

@@ -4,8 +4,8 @@
 
 | Jar | Loader | 結果 | SHA-256 |
 |---|---|---|---|
-| `bmcpalegardenpatcher-fabric-1.18.2-0.3.0.jar` | Fabric Loader 0.20.1 | 通過 | `783564eaeac38e4f5caa33ace2aef3293a0d0290b124ef7786bcad4699cacaff` |
-| `bmcpalegardenpatcher-forge-1.18.2-0.3.0.jar` | Forge 40.3.12 | 通過 | `74e0cfbb8dde49c48dbe5876cba8a7b56f4a77439329c24dea976d8ecf83ef0c` |
+| `bmcpalegardenpatcher-fabric-1.18.2-0.3.0_projectid-1902564.jar` | Fabric Loader 0.20.1 | 通過 | `783564eaeac38e4f5caa33ace2aef3293a0d0290b124ef7786bcad4699cacaff` |
+| `bmcpalegardenpatcher-forge-1.18.2-0.3.0_projectid-1902564.jar` | Forge 40.3.12 | 通過 | `74e0cfbb8dde49c48dbe5876cba8a7b56f4a77439329c24dea976d8ecf83ef0c` |
 
 ## 測試方法
 

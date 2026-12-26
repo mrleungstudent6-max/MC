@@ -40,7 +40,7 @@ Forge 原本對我們的 mod 印出 `Missing metadata in pack` 和 `Missing data
 ## SHA-256
 
 ```
-ebf69ba49768be1bf0f0ff16bd9886b24149bac3bb348245c364a783590671c4  bmcpalegardenpatcher-fabric-26.1.2-0.3.0.jar
-0e7ed4adddcad630366cdc133b1c604e4e37a2d259ee7a3d9784d536c360ae1f  bmcpalegardenpatcher-forge-26.1.2-0.3.0.jar
-d801f4182de005c09295aa73ee9d9ad7f5e30eae0d28073435be0cedff48bb5e  bmcpalegardenpatcher-neoforge-26.1.2-0.3.0.jar
+ebf69ba49768be1bf0f0ff16bd9886b24149bac3bb348245c364a783590671c4  bmcpalegardenpatcher-fabric-26.1.2-0.3.0_projectid-1902564.jar
+0e7ed4adddcad630366cdc133b1c604e4e37a2d259ee7a3d9784d536c360ae1f  bmcpalegardenpatcher-forge-26.1.2-0.3.0_projectid-1902564.jar
+d801f4182de005c09295aa73ee9d9ad7f5e30eae0d28073435be0cedff48bb5e  bmcpalegardenpatcher-neoforge-26.1.2-0.3.0_projectid-1902564.jar
 ```

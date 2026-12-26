@@ -2,12 +2,12 @@
 
 | Loader | Jar | Tested on |
 |---|---|---|
-| Fabric | `bmcpalegardenpatcher-fabric-1.19.2-0.3.0.jar` | dedicated server, Fabric Loader 0.20.1, Java 17 |
-| Forge | `bmcpalegardenpatcher-forge-1.19.2-0.3.0.jar` | dedicated server, Forge 43.5.2, Java 17 |
+| Fabric | `bmcpalegardenpatcher-fabric-1.19.2-0.3.0_projectid-1902564.jar` | dedicated server, Fabric Loader 0.20.1, Java 17 |
+| Forge | `bmcpalegardenpatcher-forge-1.19.2-0.3.0_projectid-1902564.jar` | dedicated server, Forge 43.5.2, Java 17 |
 
 ```
-9baff600aeb8f5fdcd6a502431b6103296d2784e44abbde8780f0427269e283b  bmcpalegardenpatcher-fabric-1.19.2-0.3.0.jar
-861299998f9f8dc2af740624a5a90d6b0610eaf8883462bae12f20afaea9a1ab  bmcpalegardenpatcher-forge-1.19.2-0.3.0.jar
+9baff600aeb8f5fdcd6a502431b6103296d2784e44abbde8780f0427269e283b  bmcpalegardenpatcher-fabric-1.19.2-0.3.0_projectid-1902564.jar
+861299998f9f8dc2af740624a5a90d6b0610eaf8883462bae12f20afaea9a1ab  bmcpalegardenpatcher-forge-1.19.2-0.3.0_projectid-1902564.jar
 ```
 
 ## Results

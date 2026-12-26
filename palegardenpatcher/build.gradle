@@ -89,6 +89,7 @@ public final class BuildInfo {
 
     tasks.named('jar') {
         if (meta == 'forge') manifest.attributes('MixinConfigs': 'bmcpalegardenpatcher.mixins.json')
+        archiveFileName = "bmcpalegardenpatcher-$loader-$mc-${project.version}_projectid-${rootProject.curseforge_project_id}.jar"
         // Collected per version so the jars are easy to find: dist/<minecraft>/
         destinationDirectory = rootProject.file("dist/$mc")
     }

@@ -32,7 +32,7 @@ Forge 首次測試時有 `Missing metadata in pack mod:bmcpalegardenpatcher`，�
 ## SHA-256
 
 ```
-94df7f86f3dac483934e9ba536a6a66ddcefce27a4f3fa23cff91806f228caf2  bmcpalegardenpatcher-fabric-1.21.11-0.3.0.jar
-8ce5e2a3d7ddb5e0c70f88437d0cea8c01186bb253ae7b9677f0273403aff1cc  bmcpalegardenpatcher-forge-1.21.11-0.3.0.jar
-8c75f188313f065c7b89029a055d42fc706c655770be520960b9e3e26619ef3b  bmcpalegardenpatcher-neoforge-1.21.11-0.3.0.jar
+94df7f86f3dac483934e9ba536a6a66ddcefce27a4f3fa23cff91806f228caf2  bmcpalegardenpatcher-fabric-1.21.11-0.3.0_projectid-1902564.jar
+8ce5e2a3d7ddb5e0c70f88437d0cea8c01186bb253ae7b9677f0273403aff1cc  bmcpalegardenpatcher-forge-1.21.11-0.3.0_projectid-1902564.jar
+8c75f188313f065c7b89029a055d42fc706c655770be520960b9e3e26619ef3b  bmcpalegardenpatcher-neoforge-1.21.11-0.3.0_projectid-1902564.jar
 ```
