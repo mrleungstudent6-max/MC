@@ -220,7 +220,7 @@ public final class ConfigScreen extends Screen {
 	//#elif mc >= 12001
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		//#if mc < 12100
+		//#if mc < 12002
 		renderBackground(graphics);
 		//#endif
 		super.render(graphics, mouseX, mouseY, partialTick);

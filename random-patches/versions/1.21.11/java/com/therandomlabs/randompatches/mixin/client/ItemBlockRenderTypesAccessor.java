@@ -13,4 +13,12 @@ public interface ItemBlockRenderTypesAccessor {
 	static Map<Block, ChunkSectionLayer> randompatches$layers() {
 		throw new AssertionError();
 	}
+
+	//#if forge
+	/** Forge reads its own copy of the map. */
+	@Accessor(value = "BLOCK_RENDER_TYPES", remap = false)
+	static Map<net.minecraft.core.Holder.Reference<Block>, java.util.Collection<ChunkSectionLayer>> randompatches$forgeLayers() {
+		throw new AssertionError();
+	}
+	//#endif
 }

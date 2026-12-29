@@ -28,7 +28,7 @@ public final class Compat {
 	}
 
 	public static String minecraftVersion() {
-		//#if mc >= 12111
+		//#if mc >= 12106
 		return SharedConstants.getCurrentVersion().name();
 		//#else
 		return SharedConstants.getCurrentVersion().getName();

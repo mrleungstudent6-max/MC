@@ -1,0 +1,60 @@
+// Forge 1.20.4, the last one with obfuscated names in the game (SRG): cd forge-1.20.4 && ./gradlew build
+// Needs ForgeGradle 6, so this project has its own Gradle 8 (Java 17 - 23)
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '6.0.54'
+}
+ext.mc = findProperty('mc') ?: '1.20.4'
+ext.loader = 'forge'
+apply from: '../common.gradle'
+
+// Forge wants the classes and resources of a mod in one folder
+sourceSets.configureEach {
+	def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+	output.resourcesDir = dir
+	java.destinationDirectory = dir
+}
+
+minecraft {
+	mappings channel: 'official', version: mc
+	copyIdeResources = false
+	runs {
+		configureEach {
+			args '--mixin.config', 'randompatches.mixins.json'
+			mods { randompatches { source sourceSets.main } }
+		}
+		client { workingDirectory file("run/$mc") }
+		server {
+			workingDirectory file("run/$mc-server")
+			args '--nogui'
+		}
+	}
+}
+
+repositories { maven { url = 'https://maven.neoforged.net/releases' } } // for the annotation processor
+
+dependencies {
+	minecraft "net.minecraftforge:forge:$mc-${props.forge}"
+	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// The annotation processor writes the names for the released game to a refmap
+def refmap = layout.buildDirectory.file('mixin/randompatches.refmap.json').get().asFile
+def mixinNames = layout.buildDirectory.file('mixin/names.tsrg').get().asFile
+def toSrg = tasks.named('createMcpToSrg')
+compileJava {
+	dependsOn toSrg
+	doFirst { refmap.parentFile.mkdirs() }
+	outputs.files refmap, mixinNames
+	options.compilerArgumentProviders.add({
+		["-AreobfTsrgFile=${toSrg.get().output.get().asFile}", "-AoutTsrgFile=$mixinNames", "-AoutRefMapFile=$refmap", '-AdefaultObfuscationEnv=searge', '-AmappingTypes=tsrg'].collect { it.toString() }
+	} as CommandLineArgumentProvider)
+}
+
+jar {
+	dependsOn compileJava
+	from refmap
+	manifest.attributes 'MixinConfigs': 'randompatches.mixins.json'
+	finalizedBy 'reobfJar'
+}
+afterEvaluate { tasks.named('reobfJar') { extraMappings.from mixinNames } }

@@ -48,6 +48,14 @@ public final class ClientHandler {
 		} else {
 			ItemBlockRenderTypesAccessor.randompatches$layers().remove(Blocks.WATER_CAULDRON);
 		}
+		//#if forge
+		var cauldron = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getDelegateOrThrow(Blocks.WATER_CAULDRON);
+		if (RandomPatches.config().clientBugFixes.fixWaterInCauldronsRenderingAsOpaque) {
+			ItemBlockRenderTypesAccessor.randompatches$forgeLayers().put(cauldron, java.util.EnumSet.of(ChunkSectionLayer.TRANSLUCENT));
+		} else {
+			ItemBlockRenderTypesAccessor.randompatches$forgeLayers().remove(cauldron);
+		}
+		//#endif
 	}
 
 	public static String windowTitle(Minecraft minecraft) {

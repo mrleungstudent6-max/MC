@@ -11,9 +11,11 @@ Upstream: https://github.com/TheRandomLabs/RandomPatches, branch `1.16-fabric` (
 ## Building
 
 `JAVA_HOME` = JDK 25; JDK 17 and 21 must be installed too.
-Fabric 1.18.2 - 1.21.11 `fabric-legacy`, Fabric 26.x `fabric`, Forge 1.18.2 - 1.20.1 `forge-legacy`, Forge 1.21.1+ `forge`, NeoForge 1.21.1+ `neoforge`:
+Fabric 1.18.2 - 1.21.11 `fabric-legacy`, Fabric 26.x `fabric`, Forge 1.18.2 - 1.20.1 `forge-legacy`, Forge 1.21.1+ `forge`, NeoForge 1.20.4+ `neoforge`:
 
     ./gradlew -p neoforge build -Pmc=26.4.1
+
+Forge 1.20.4 needs ForgeGradle 6 and Gradle 8, run it with JDK 21: `./forge-1.20.4/gradlew -p forge-1.20.4 build`.
 
 If Maven Central refuses requests, copy `tools/central-mirror.gradle` to `~/.gradle/init.d/`.
 

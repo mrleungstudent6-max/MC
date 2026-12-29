@@ -7,7 +7,12 @@ import com.therandomlabs.randompatches.client.ConfigScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+//#if mc >= 12100
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+//#else
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.ConfigScreenHandler;
+//#endif
 //#else
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -26,7 +31,20 @@ import net.minecraftforge.fml.IExtensionPoint;
 
 @Mod(RandomPatches.MOD_ID)
 public final class ForgeEntry {
-	//#if neoforge
+	//#if neoforge && mc < 12100
+	public ForgeEntry(ModContainer container) {
+		RandomPatches.init();
+		if (FMLEnvironment.dist == Dist.CLIENT) Client.init(container);
+	}
+
+	/** Separate class, so that a server never loads client classes. */
+	private static final class Client {
+		static void init(ModContainer container) {
+			container.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+					() -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> new ConfigScreen(parent)));
+		}
+	}
+	//#elif neoforge
 	public ForgeEntry() {
 		RandomPatches.init();
 	}
